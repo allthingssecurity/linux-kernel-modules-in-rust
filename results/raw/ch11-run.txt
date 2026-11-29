@@ -1,0 +1,118 @@
+# knest1 (n2-standard-2), host kernel 7.0.0-1018-gcp, QEMU 8.2.2; guest: vng 1.22 -r /boot/vmlinuz-7.0.0-44-generic -device edu; 2026-11-29. Command: ./run.sh (code/ch11-pci). Login name replaced by 'user'.
+== kernel 7.0.0-44-generic, edu at 0000:00:0a.0
+$ lspci -nn -s 0000:00:0a.0
+00:0a.0 Unclassified device [00ff]: Device [1234:11e8] (rev 10)
+$ cat /sys/bus/pci/devices/0000:00:0a.0/class
+0x00ff00
+== step 1
+$ sudo setpci -s 0000:00:0a.0 COMMAND
+0103
+$ sudo insmod edu1/ch11_edu1.ko
+ch11_edu1: loading out-of-tree module taints kernel.
+ch11_edu1: module verification failed: signature and/or required key missing - tainting kernel
+ch11_edu1 0000:00:0a.0: probe: 0x1234:0x11e8 rev 0x10 class 0x00ff00
+ch11_edu1 0000:00:0a.0: BAR0 at 0xfea00000, 1024 KiB
+$ readlink /sys/bus/pci/devices/0000:00:0a.0/driver
+../../../bus/pci/drivers/ch11_edu1
+$ sudo setpci -s 0000:00:0a.0 COMMAND
+0103
+$ echo 0000:00:0a.0 | sudo tee /sys/bus/pci/drivers/ch11_edu1/unbind
+0000:00:0a.0
+ch11_edu1 0000:00:0a.0: remove
+$ sudo setpci -s 0000:00:0a.0 COMMAND
+0103
+$ sudo rmmod ch11_edu1
+== step 2
+$ sudo setpci -s 0000:00:0a.0 COMMAND
+0103
+$ sudo insmod edu2/ch11_edu2.ko
+ch11_edu2 0000:00:0a.0: id 0x010000ed: edu version 1.0
+ch11_edu2 0000:00:0a.0: liveness: wrote 0x00000000, read 0xffffffff
+ch11_edu2 0000:00:0a.0: liveness: wrote 0x12345678, read 0xedcba987
+$ readlink /sys/bus/pci/devices/0000:00:0a.0/driver
+../../../bus/pci/drivers/ch11_edu2
+$ grep -B1 ch11 /proc/iomem
+  fea00000-feafffff : 0000:00:0a.0
+    fea00000-feafffff : ch11_edu2
+$ sudo setpci -s 0000:00:0a.0 COMMAND
+0103
+$ echo 0000:00:0a.0 | sudo tee /sys/bus/pci/drivers/ch11_edu2/unbind
+0000:00:0a.0
+ch11_edu2 0000:00:0a.0: remove
+$ sudo setpci -s 0000:00:0a.0 COMMAND
+0103
+$ sudo rmmod ch11_edu2
+== step 3
+$ sudo setpci -s 0000:00:0a.0 COMMAND
+0103
+$ sudo insmod edu3/ch11_edu3.ko
+ch11_edu3 0000:00:0a.0: id 0x010000ed: edu version 1.0
+ch11_edu3 0000:00:0a.0: liveness: wrote 0x00000000, read 0xffffffff
+ch11_edu3 0000:00:0a.0: liveness: wrote 0x12345678, read 0xedcba987
+ch11_edu3 0000:00:0a.0: 5! = 120
+ch11_edu3 0000:00:0a.0: 10! = 3628800
+ch11_edu3 0000:00:0a.0: 12! = 479001600
+ch11_edu3 0000:00:0a.0: 13! = 1932053504 (wrapped: 13! > u32::MAX)
+$ readlink /sys/bus/pci/devices/0000:00:0a.0/driver
+../../../bus/pci/drivers/ch11_edu3
+$ grep -B1 ch11 /proc/iomem
+  fea00000-feafffff : 0000:00:0a.0
+    fea00000-feafffff : ch11_edu3
+$ sudo setpci -s 0000:00:0a.0 COMMAND
+0103
+$ echo 0000:00:0a.0 | sudo tee /sys/bus/pci/drivers/ch11_edu3/unbind
+0000:00:0a.0
+ch11_edu3 0000:00:0a.0: remove
+$ sudo setpci -s 0000:00:0a.0 COMMAND
+0103
+$ sudo rmmod ch11_edu3
+== step 4
+$ sudo setpci -s 0000:00:0a.0 COMMAND
+0103
+$ sudo insmod edu4/ch11_edu4.ko
+ch11_edu4 0000:00:0a.0: id 0x010000ed: edu version 1.0
+ch11_edu4 0000:00:0a.0: liveness: wrote 0x00000000, read 0xffffffff
+ch11_edu4 0000:00:0a.0: liveness: wrote 0x12345678, read 0xedcba987
+ch11_edu4 0000:00:0a.0: irq: raised 0xc0de, saw 0xc0de, left 0x0
+ch11_edu4 0000:00:0a.0: irq: 10! = 3628800, interrupt 0x1, 2 so far
+$ readlink /sys/bus/pci/devices/0000:00:0a.0/driver
+../../../bus/pci/drivers/ch11_edu4
+$ grep ch11 /proc/interrupts
+ 38:          2          0 PCI-MSI-0000:00:0a.0   0-edge      ch11_edu4
+$ grep -B1 ch11 /proc/iomem
+  fea00000-feafffff : 0000:00:0a.0
+    fea00000-feafffff : ch11_edu4
+$ sudo setpci -s 0000:00:0a.0 COMMAND
+0507
+$ echo 0000:00:0a.0 | sudo tee /sys/bus/pci/drivers/ch11_edu4/unbind
+0000:00:0a.0
+ch11_edu4 0000:00:0a.0: remove
+$ sudo setpci -s 0000:00:0a.0 COMMAND
+0107
+$ sudo rmmod ch11_edu4
+== step 5
+$ sudo setpci -s 0000:00:0a.0 COMMAND
+0107
+$ sudo insmod edu5/ch11_edu5.ko
+ch11_edu5 0000:00:0a.0: id 0x010000ed: edu version 1.0
+ch11_edu5 0000:00:0a.0: liveness: wrote 0x00000000, read 0xffffffff
+ch11_edu5 0000:00:0a.0: liveness: wrote 0x12345678, read 0xedcba987
+ch11_edu5 0000:00:0a.0: irq: raised 0xc0de, saw 0xc0de, left 0x0
+ch11_edu5 0000:00:0a.0: irq: 10! = 3628800, interrupt 0x1, 2 so far
+ch11_edu5 0000:00:0a.0: dma: buffer at bus address 0x3d49000
+ch11_edu5 0000:00:0a.0: dma: to edu 100 ms, back 100 ms: "ch11: from RAM to edu and back"
+$ readlink /sys/bus/pci/devices/0000:00:0a.0/driver
+../../../bus/pci/drivers/ch11_edu5
+$ grep ch11 /proc/interrupts
+ 38:          4          0 PCI-MSI-0000:00:0a.0   0-edge      ch11_edu5
+$ grep -B1 ch11 /proc/iomem
+  fea00000-feafffff : 0000:00:0a.0
+    fea00000-feafffff : ch11_edu5
+$ sudo setpci -s 0000:00:0a.0 COMMAND
+0507
+$ echo 0000:00:0a.0 | sudo tee /sys/bus/pci/drivers/ch11_edu5/unbind
+0000:00:0a.0
+ch11_edu5 0000:00:0a.0: remove
+$ sudo setpci -s 0000:00:0a.0 COMMAND
+0107
+$ sudo rmmod ch11_edu5

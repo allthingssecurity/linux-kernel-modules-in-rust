@@ -1,0 +1,3 @@
+# The first version of module_notifier.rs, with a user that shows its bug.
+obj-m := chainstop.o
+chainstop-y := chainstop_main.o notifier_helper.o

@@ -1,0 +1,483 @@
+# kmicro (e2-micro, 2 shared vCPUs, 1 GB + 2 GB swap, us-central1-a, free tier), Ubuntu 24.04, created with free-vm.sh kmicro, setup-vm.sh kmicro, rust-kernel.sh kmicro; kernel 7.0.0-44-generic; 2026-11-29; ch17 run.sh step by step (~/ch17all.sh, REV=3dbdc13bd4b313b3d94c0f719378a4641a39db46 = the book's master; the documented short REV=3dbdc13bd4b3 fails, log ch17-shortrev). Steps 1-7 complete. build-check.sh patch (-j2 as written) thrashed: two rustc (bindings, uapi) in make prepare for 34 min with 75 s and 60 s of CPU, swap 1 GB, 97-99% iowait; killed at 10:22 UTC (log ch17-kill). Retried with a verifier copy at -j1 under a 20-minute cap (log ch17-j1): finished, output complete. vmstat summary + every 20th sample in log ch17-vmsum
+######## log: ch17-shortrev
+######## fetch-src.sh
+fatal: couldn't find remote ref 3dbdc13bd4b3
+Command exited with non-zero status 128
+fetch-src.sh: 1.03 s wall, 0.01 s user, 29312 KB max RSS
+VRUN rc=128 secs=1
+######## log: ch17
+######## fetch-src.sh
+warning: filtering not recognized by server, ignoring
+From https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux
+ * branch                3dbdc13bd4b313b3d94c0f719378a4641a39db46 -> FETCH_HEAD
+3dbdc13bd4b313b3d94c0f719378a4641a39db46 2026-11-28 Merge tag 'block-7.4-20261127' of git://git.kernel.org/pub/scm/linux/kernel/git/axboe/linux
+Preparing worktree (detached HEAD 028ef9c96)
+HEAD is now at 028ef9c96 Linux 7.0
+028ef9c96 2026-04-12 Linux 7.0
+/rust/
+/scripts/
+/Documentation/rust/
+/Documentation/process/
+/Documentation/dev-tools/checkpatch.rst
+/MAINTAINERS
+/Makefile
+/fs/debugfs/
+/include/linux/debugfs.h
+/samples/rust/
+/init/Kconfig
+/drivers/gpu/nova-core/
+fetch-src.sh: 138.78 s wall, 98.86 s user, 246460 KB max RSS
+######## master-tree.sh
+Preparing worktree (new branch 'ch17-debugfs-owner')
+Already on 'ch17-debugfs-owner'
+3dbdc13bd 2026-11-28 Merge tag 'block-7.4-20261127' of git://git.kernel.org/pub/scm/linux/kernel/git/axboe/linux
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following additional packages will be installed:
+  lib32gcc-s1 lib32stdc++6 libc6-i386 libclang-20-dev libclang-common-20-dev
+  libclang-rt-20-dev libclang1-20 libllvm20
+The following NEW packages will be installed:
+  bindgen-0.71 lib32gcc-s1 lib32stdc++6 libc6-i386 libclang-20-dev
+  libclang-common-20-dev libclang-rt-20-dev libclang1-20 libllvm20
+0 upgraded, 9 newly installed, 0 to remove and 12 not upgraded.
+Need to get 80.1 MB of archives.
+After this operation, 582 MB of additional disk space will be used.
+Get:1 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-updates/main amd64 libllvm20 amd64 1:20.1.2-0ubuntu1~24.04.3 [30.6 MB]
+Get:2 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-updates/universe amd64 libclang1-20 amd64 1:20.1.2-0ubuntu1~24.04.3 [8318 kB]
+Get:3 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-updates/universe amd64 libclang-common-20-dev amd64 1:20.1.2-0ubuntu1~24.04.3 [782 kB]
+Get:4 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-updates/universe amd64 libclang-20-dev amd64 1:20.1.2-0ubuntu1~24.04.3 [30.6 MB]
+Get:5 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-updates/universe amd64 bindgen-0.71 amd64 0.71.1+dfsg0-0ubuntu0.2 [2085 kB]
+Get:6 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-updates/main amd64 libc6-i386 amd64 2.39-0ubuntu8.12 [2787 kB]
+Get:7 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-updates/main amd64 lib32gcc-s1 amd64 14.2.0-4ubuntu2~24.04.1 [92.3 kB]
+Get:8 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-updates/main amd64 lib32stdc++6 amd64 14.2.0-4ubuntu2~24.04.1 [814 kB]
+Get:9 http://us-central1.gce.archive.ubuntu.com/ubuntu noble-updates/universe amd64 libclang-rt-20-dev amd64 1:20.1.2-0ubuntu1~24.04.3 [4086 kB]
+debconf: unable to initialize frontend: Dialog
+debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Teletype
+dpkg-preconfigure: unable to re-open stdin: 
+Fetched 80.1 MB in 55s (1456 kB/s)
+Selecting previously unselected package libllvm20:amd64.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 158303 files and directories currently installed.)
+Preparing to unpack .../0-libllvm20_1%3a20.1.2-0ubuntu1~24.04.3_amd64.deb ...
+Unpacking libllvm20:amd64 (1:20.1.2-0ubuntu1~24.04.3) ...
+Selecting previously unselected package libclang1-20.
+Preparing to unpack .../1-libclang1-20_1%3a20.1.2-0ubuntu1~24.04.3_amd64.deb ...
+Unpacking libclang1-20 (1:20.1.2-0ubuntu1~24.04.3) ...
+Selecting previously unselected package libclang-common-20-dev:amd64.
+Preparing to unpack .../2-libclang-common-20-dev_1%3a20.1.2-0ubuntu1~24.04.3_amd64.deb ...
+Unpacking libclang-common-20-dev:amd64 (1:20.1.2-0ubuntu1~24.04.3) ...
+Selecting previously unselected package libclang-20-dev.
+Preparing to unpack .../3-libclang-20-dev_1%3a20.1.2-0ubuntu1~24.04.3_amd64.deb ...
+Unpacking libclang-20-dev (1:20.1.2-0ubuntu1~24.04.3) ...
+Selecting previously unselected package bindgen-0.71.
+Preparing to unpack .../4-bindgen-0.71_0.71.1+dfsg0-0ubuntu0.2_amd64.deb ...
+Unpacking bindgen-0.71 (0.71.1+dfsg0-0ubuntu0.2) ...
+Selecting previously unselected package libc6-i386.
+Preparing to unpack .../5-libc6-i386_2.39-0ubuntu8.12_amd64.deb ...
+Unpacking libc6-i386 (2.39-0ubuntu8.12) ...
+Selecting previously unselected package lib32gcc-s1.
+Preparing to unpack .../6-lib32gcc-s1_14.2.0-4ubuntu2~24.04.1_amd64.deb ...
+Unpacking lib32gcc-s1 (14.2.0-4ubuntu2~24.04.1) ...
+Selecting previously unselected package lib32stdc++6.
+Preparing to unpack .../7-lib32stdc++6_14.2.0-4ubuntu2~24.04.1_amd64.deb ...
+Unpacking lib32stdc++6 (14.2.0-4ubuntu2~24.04.1) ...
+Selecting previously unselected package libclang-rt-20-dev:amd64.
+Preparing to unpack .../8-libclang-rt-20-dev_1%3a20.1.2-0ubuntu1~24.04.3_amd64.deb ...
+Unpacking libclang-rt-20-dev:amd64 (1:20.1.2-0ubuntu1~24.04.3) ...
+Setting up libclang-common-20-dev:amd64 (1:20.1.2-0ubuntu1~24.04.3) ...
+Setting up libllvm20:amd64 (1:20.1.2-0ubuntu1~24.04.3) ...
+Setting up libc6-i386 (2.39-0ubuntu8.12) ...
+Setting up libclang1-20 (1:20.1.2-0ubuntu1~24.04.3) ...
+Setting up lib32gcc-s1 (14.2.0-4ubuntu2~24.04.1) ...
+Setting up lib32stdc++6 (14.2.0-4ubuntu2~24.04.1) ...
+Setting up libclang-20-dev (1:20.1.2-0ubuntu1~24.04.3) ...
+Setting up bindgen-0.71 (0.71.1+dfsg0-0ubuntu0.2) ...
+Setting up libclang-rt-20-dev:amd64 (1:20.1.2-0ubuntu1~24.04.3) ...
+Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+debconf: unable to initialize frontend: Dialog
+debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Teletype
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+Pending kernel upgrade
+----------------------
+
+Newer kernel available
+
+The currently running kernel version is 7.0.0-44-generic which is not the 
+expected kernel version 7.0.0-1018-gcp.
+
+Restarting the system to load the new kernel will not be handled automatically, 
+so you should consider rebooting.
+
+bindgen 0.71.1
+master-tree.sh: 221.30 s wall, 86.98 s user, 422536 KB max RSS
+######## tools.sh
+== rustfmt with the kernel's .rustfmt.toml
+edition = "2021"
+newline_style = "Unix"
+16 hunks differ
+Diff in /home/user/ch17-tools/rlog9/ring.rs:57:
+     }
+ 
+     /// The same line as `format`, for debugfs; odd bytes are escaped.
+-    pub(crate) fn show(
+-        &self,
+-        f: &mut kernel::fmt::Formatter<'_>,
+-    ) -> kernel::fmt::Result {
++    pub(crate) fn show(&self, f: &mut kernel::fmt::Formatter<'_>) -> kernel::fmt::Result {
+         let sec = self.time_ns / 1_000_000_000;
+         let nsec = self.time_ns % 1_000_000_000;
+         write!(f, "{} {}.{:09} {} ", self.seq, sec, nsec, self.pid)?;
+Diff in /home/user/ch17-tools/rlog9/rlog9.rs:23:
+     },
+     time::{
+         hrtimer::{
+-            ArcHrTimerHandle, HrTimer, HrTimerCallback, HrTimerCallbackContext,
+-            HrTimerPointer, HrTimerRestart, RelativeSoftMode,
++            ArcHrTimerHandle, HrTimer, HrTimerCallback, HrTimerCallbackContext, HrTimerPointer,
++            HrTimerRestart, RelativeSoftMode,
+         },
+         ClockSource, Delta, Monotonic, RealTime,
+     },
+Diff in /home/user/ch17-tools/rlog9/rlog9.rs:34:
+== rustfmt with the book's settings (max_width = 80)
+clean
+== plain build
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Skipping BTF generation for rlog9.ko due to unavailability of vmlinux
+1260872 rlog9.ko
+== CLIPPY=1
+      1 warning: the compiler differs from the one used to build the kernel
+      1 warning: casts from `u32` to `i64` can be expressed infallibly using `From`
+      1 warning: 1 warning emitted
+3 warnings
+== W=1
+      1 warning: the compiler differs from the one used to build the kernel
+1 warnings
+== checkpatch.pl -f (v7.0) on rlog9.rs
+total: 0 errors, 0 warnings, 0 checks, 571 lines checked
+
+rlog9.rs has no obvious style problems and is ready for submission.
+== make rustdoc for the external module
+make[2]: *** No rule to make target 'rustdoc'.  Stop.
+make[1]: *** [/usr/src/linux-headers-7.0.0-44-generic/Makefile:248: __sub-make] Error 2
+make: *** [Makefile:248: __sub-make] Error 2
+tools.sh: 54.42 s wall, 33.02 s user, 261444 KB max RSS
+######## rustdoc.sh
+rendered: 44 HTML files
+all.html
+constant.__LOG_PREFIX.html
+enum.DEVICE.html
+fn.dbg_limit.html
+fn.dbg_records.html
+fn.dbg_set_limit.html
+fn.dbg_stats.html
+fn.limit_show.html
+fn.nonblocking.html
+fn.register_owned.html
+ rlog9 - Rust if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>` `).join("")) This old brows
+rustdoc.sh: 14.61 s wall, 10.39 s user, 365680 KB max RSS
+######## make-patch.sh
+0001-rust-debugfs-keep-file_operations-out-of-module-memo.patch
+
+ rust/kernel/debugfs/entry.rs    |   4 +-
+ rust/kernel/debugfs/file_ops.rs | 276 ++++++++++++++++++++++++++++++----------
+ 2 files changed, 208 insertions(+), 72 deletions(-)
+make-patch.sh: 25.92 s wall, 1.81 s user, 129136 KB max RSS
+######## check-patch.sh
+== the patch
+From b20ca89a427b622bc44c5b08b77f454d81cb57f8 Mon Sep 17 00:00:00 2001
+From: "A. Reader" <a.reader@example.org>
+Date: Sun, 29 Nov 2026 08:53:03 +0000
+Subject: [RFC PATCH] rust: debugfs: keep file_operations out of module memory
+
+The file_operations tables that the debugfs abstraction builds are
+generic over the data type, so each one is monomorphized into the module
+that creates the file and placed in that module's .rodata. None of them
+sets ->owner, so an open debugfs file does not pin the module.
+
+The debugfs proxy refuses ->read and ->write once a file is removed, but
+full_proxy_release() still calls ->release of the real table, and
+---
+
+Notes:
+    RFC: compile-tested only (x86_64 defconfig + RUST + DEBUG_FS, the two
+    debugfs samples and nova-core, rustc 1.91.1, CLIPPY=1). Not yet run: the
+    reproducer above, KUnit/doctests, other architectures.
+
+ rust/kernel/debugfs/entry.rs    |   4 +-
+ rust/kernel/debugfs/file_ops.rs | 276 ++++++++++++++++++++++++--------
+ 2 files changed, 208 insertions(+), 72 deletions(-)
+
+diff --git a/rust/kernel/debugfs/entry.rs b/rust/kernel/debugfs/entry.rs
+== checkpatch.pl --strict (master)
+WARNING: Unknown commit id '5e40b591cb46', maybe rebased or not pulled?
+#46: 
+Fixes: 5e40b591cb46 ("rust: debugfs: Add support for read-only files")
+
+ERROR: Missing Signed-off-by: line(s)
+
+total: 1 errors, 1 warnings, 0 checks, 394 lines checked
+
+NOTE: For some of the reported defects, checkpatch may be able to
+      mechanically convert to the typical style using --fix or --fix-inplace.
+
+/home/user/code/ch17-design/patch/out/0001-rust-debugfs-keep-file_operations-out-of-module-memo.patch has style problems, please review.
+
+NOTE: If any of the errors are false positives, please report
+      them to the maintainer, see CHECKPATCH in MAINTAINERS.
+== get_maintainer.pl (master)
+fatal: ambiguous argument '5e40b591cb46': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+"Rafael J. Wysocki" <rafael@kernel.org>
+Danilo Krummrich <dakr@kernel.org>
+Johan Hovold <johan@kernel.org>
+Miguel Ojeda <ojeda@kernel.org>
+Boqun Feng <boqun@kernel.org>
+Gary Guo <gary@garyguo.net>
+"Björn Roy Baron" <bjorn3_gh@protonmail.com>
+Benno Lossin <lossin@kernel.org>
+Andreas Hindborg <a.hindborg@kernel.org>
+Alice Ryhl <aliceryhl@google.com>
+Trevor Gross <tmgross@umich.edu>
+Daniel Almeida <daniel.almeida@collabora.com>
+Tamir Duberstein <tamird@kernel.org>
+Alexandre Courbot <acourbot@nvidia.com>
+"Onur Özkan" <work@onurozkan.dev>
+driver-core@lists.linux.dev
+rust-for-linux@vger.kernel.org
+== git apply --check against v7.0
+    mode: u16,
+    _phantom: PhantomData<T>,
+}
+
+error: patch failed: rust/kernel/debugfs/file_ops.rs:24
+error: rust/kernel/debugfs/file_ops.rs: patch does not apply
+== git apply --check against master
+Checking patch rust/kernel/debugfs/entry.rs...
+Checking patch rust/kernel/debugfs/file_ops.rs...
+check-patch.sh: 16.73 s wall, 9.60 s user, 41096 KB max RSS
+######## build-check.sh base
+debconf: unable to initialize frontend: Dialog
+debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Teletype
+dpkg-preconfigure: unable to re-open stdin: 
+debconf: unable to initialize frontend: Dialog
+debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Teletype
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+debconf: unable to initialize frontend: Dialog
+debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Teletype
+dpkg-preconfigure: unable to re-open stdin: 
+debconf: unable to initialize frontend: Dialog
+debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Teletype
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+debconf: unable to initialize frontend: Dialog
+debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Teletype
+dpkg-preconfigure: unable to re-open stdin: 
+debconf: unable to initialize frontend: Dialog
+debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Teletype
+
+Restarting services...
+ systemctl restart packagekit.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+debconf: unable to initialize frontend: Dialog
+debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Teletype
+dpkg-preconfigure: unable to re-open stdin: 
+debconf: unable to initialize frontend: Dialog
+debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Teletype
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+== tree (base)
+3dbdc13bd Merge tag 'block-7.4-20261127' of git://git.kernel.org/pub/scm/linux/kernel/git/axboe/linux
+== config
+CONFIG_CC_IS_GCC=y
+CONFIG_RUST=y
+CONFIG_RUSTC_VERSION_TEXT="rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball)"
+CONFIG_BINDGEN_VERSION_TEXT="bindgen 0.71.1"
+CONFIG_NOVA_CORE=m
+CONFIG_DEBUG_FS=y
+CONFIG_SAMPLE_RUST_DEBUGFS=m
+CONFIG_SAMPLE_RUST_DEBUGFS_SCOPED=m
+== what was compiled (from /home/user/ch17-build-base.full.log)
+  CLIPPY L rust/kernel.o
+  CLIPPY [M] drivers/gpu/nova-core/nova_core.o
+  CLIPPY [M] samples/rust/rust_debugfs.o
+  CLIPPY [M] samples/rust/rust_debugfs_scoped.o
+== warnings and errors
+0 diagnostics
+== samples/rust/rust_debugfs.o: table entries pointing at seq_read, simple_open, single_release
+  8 in '.rela.rodata'
+== samples/rust/rust_debugfs.o: debugfs tables it imports
+== drivers/gpu/nova-core/nova_core.o: table entries pointing at seq_read, simple_open, single_release
+  1 in '.rela.rodata'
+== drivers/gpu/nova-core/nova_core.o: debugfs tables it imports
+seconds: 734
+build-check.sh base: 3189.30 s wall, 1230.85 s user, 659304 KB max RSS
+######## build-check.sh patch
+== tree (patch)
+b20ca89a4 rust: debugfs: keep file_operations out of module memory
+== config
+CONFIG_CC_IS_GCC=y
+CONFIG_RUST=y
+CONFIG_RUSTC_VERSION_TEXT="rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball)"
+CONFIG_BINDGEN_VERSION_TEXT="bindgen 0.71.1"
+CONFIG_NOVA_CORE=m
+CONFIG_DEBUG_FS=y
+CONFIG_SAMPLE_RUST_DEBUGFS=m
+CONFIG_SAMPLE_RUST_DEBUGFS_SCOPED=m
+Command terminated by signal 15
+build-check.sh patch: 2212.54 s wall, 0.33 s user, 40980 KB max RSS
+Terminated
+Terminated
+make[3]: *** [/home/user/src/ch17-master/rust/Makefile:790: rust/bindings.o] Terminated
+make[2]: *** [/home/user/src/ch17-master/Makefile:1423: prepare] Terminated
+make[1]: *** [/home/user/src/ch17-master/Makefile:248: __sub-make] Terminated
+make: *** [Makefile:248: __sub-make] Terminated
+######## log: ch17-kill
+######## evidence at kill time (2026-11-29T10:22:46Z): build-check.sh patch, make -j2 prepare thrashing
+    PID   RSS    VSZ     ELAPSED     TIME COMMAND
+  32635 350576 1192088     34:19 00:01:15 /usr/lib/rust-1.91/bin/rustc --edition=2021 -Zbinary_dep_depinfo=y -
+  32637 265872 1050048     34:19 00:01:00 /usr/lib/rust-1.91/bin/rustc --edition=2021 -Zbinary_dep_depinfo=y -
+    189 27252 289004    02:12:41 00:00:00 /sbin/multipathd -d -s
+pid 32635: VmRSS:	 350524 kB VmSwap:	 352052 kB 
+pid 32637: VmRSS:	 265884 kB VmSwap:	 236676 kB 
+               total        used        free      shared  buff/cache   available
+Mem:             953         883          54           0         128          70
+Swap:           2047        1023        1024
+NAME      TYPE SIZE USED PRIO
+/swapfile file   2G   1G   -1
+oom lines in dmesg: 0
+######## log: ch17-j1
+34:$MK -s -j1 prepare
+37:$MK -j1 CLIPPY=1 rust/ samples/rust/ drivers/gpu/nova-core/nova_core.o \
+== tree (patch)
+b20ca89a4 rust: debugfs: keep file_operations out of module memory
+== config
+CONFIG_CC_IS_GCC=y
+CONFIG_RUST=y
+CONFIG_RUSTC_VERSION_TEXT="rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball)"
+CONFIG_BINDGEN_VERSION_TEXT="bindgen 0.71.1"
+CONFIG_NOVA_CORE=m
+CONFIG_DEBUG_FS=y
+CONFIG_SAMPLE_RUST_DEBUGFS=m
+CONFIG_SAMPLE_RUST_DEBUGFS_SCOPED=m
+== what was compiled (from /home/user/ch17-build-patch.full.log)
+  CLIPPY L rust/kernel.o
+  CLIPPY [M] drivers/gpu/nova-core/nova_core.o
+  CLIPPY [M] samples/rust/rust_debugfs.o
+  CLIPPY [M] samples/rust/rust_debugfs_scoped.o
+== warnings and errors
+0 diagnostics
+== samples/rust/rust_debugfs.o: table entries pointing at seq_read, simple_open, single_release
+  none
+== samples/rust/rust_debugfs.o: debugfs tables it imports
+                 U kernel::debugfs::BLOB_READ_WRITE_FOPS
+                 U kernel::debugfs::SEQ_READ_FOPS
+                 U kernel::debugfs::SEQ_READ_WRITE_FOPS
+== drivers/gpu/nova-core/nova_core.o: table entries pointing at seq_read, simple_open, single_release
+  none
+== drivers/gpu/nova-core/nova_core.o: debugfs tables it imports
+                 U kernel::debugfs::BLOB_READ_FOPS
+seconds: 579
+build-check-j1.sh patch: 1200.01 s wall, 209.93 s user, 705764 KB max RSS
+exit (124 = hit the 20-minute cap): see above
+ 2  0     78     70      2    414    0    0  2977   508  700  188 29  2 57 12  0  0 2026-11-29 10:44:16
+ 1  0     79     88      1    335    0    0   589   619  201   47 11  1 79  9  0  0 2026-11-29 10:44:46
+ 2  0     78     44      2    382    0    0  1849     5  283  175 12  1 40 47  0  0 2026-11-29 10:45:16
+VRUN rc=0 secs=1200
+######## log: ch17-vmsum
+ch17-vmstat: max swpd 1024 MB at 0 2026-11-29, max wa 99%, samples 433
+ch17-j1-vmstat: max swpd 587 MB at 0 2026-11-29, max wa 99%, samples 42
+ 1  0     54    235     52    448    0    0  7088  3656  551  387 14  8 36 43  0  0 2026-11-29 08:50:13
+ 0  1     59    274     25    421    0    0   687  3341  574  562  6  4 69 21  0  0 2026-11-29 08:55:14
+ 2  0     61    165     46    512    0    0  2169   246  287  110 23  3  0 73  0  0 2026-11-29 09:00:15
+ 0  3    543     50      2    351    1    4  2079  4125 1530  527  9  3  0 87  0  0 2026-11-29 09:05:15
+ 1  2    550     47      1    333    1    0   799    48  277  124 11  1  0 88  0  0 2026-11-29 09:10:16
+ 0  1    552    199      1    459    4    0  3867    15 1190  799  2  2 40 56  0  0 2026-11-29 09:15:16
+ 0  1    722     44      1    160    1    0  1512   106  823  534  4  1 50 46  0  0 2026-11-29 09:20:16
+ 0  2    279    117      1    222    4    0  5437    34 1448 1000 11  4  1 85  0  0 2026-11-29 09:25:16
+ 1  1    666    253      4    260    1    0  4379     3  858  667  2  2 18 78  0  0 2026-11-29 09:30:16
+ 1  1     81     73     47    447    0    0 25270    92 1603  624 35  6 16 43  0  0 2026-11-29 09:35:16
+ 0  4    821    141      0    158    1    0  1995     0  597  482  0  1  1 98  0  0 2026-11-29 09:40:16
+ 0  1    737     88      0    141    5    5  9514  5059 2462 1652  7  3 19 71  0  0 2026-11-29 09:45:16
+ 0  5    372     93      0     95    2    3  3086  2773  795  530  2  1  1 95  0  0 2026-11-29 09:50:16
+ 0  2    650     76      1    144    0    2  1714  1808  575  337  2  1  1 95  0  0 2026-11-29 09:55:17
+ 0  2    807     57      1    140    1    1   562   952  393  210  1  1  1 98  0  0 2026-11-29 10:00:17
+ 0  3    909     55      0     91    1    1  1118   782  397  216  3  1  0 97  0  0 2026-11-29 10:05:17
+ 0  4   1010     53      0     75    1    0  1085   280  322  204  1  1  1 97  0  0 2026-11-29 10:10:17
+ 0  3   1024     60      1     86    1    0  1245   308  395  294  0  1  1 98  0  0 2026-11-29 10:15:17
+ 0  2   1023     53      0    122    0    0   513    52  289  205  1  0  3 96  0  0 2026-11-29 10:20:17

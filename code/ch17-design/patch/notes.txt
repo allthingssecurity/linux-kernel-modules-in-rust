@@ -1,0 +1,3 @@
+RFC: compile-tested only (x86_64 defconfig + RUST + DEBUG_FS, the two
+debugfs samples and nova-core, rustc 1.91.1, CLIPPY=1). Not yet run: the
+reproducer above, KUnit/doctests, other architectures.

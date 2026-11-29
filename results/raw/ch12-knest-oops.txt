@@ -1,0 +1,73 @@
+# knest2 (n2-standard-2), virtme-ng guest running chapter 14's 7.0 test kernel; code/ch12-block/knest-lifetime.sh, then scripts/faddr2line on that tree's vmlinux; 2026-11-29
+# 7.0.0 (chapter 14 test kernel: KASAN, lockdep), 2026-11-29
+== lsmod with /dev/rblk0 and /dev/ram0 open
+Module                  Size  Used by
+brd                    28672  1
+rblk                   53248  0
+== rmmod brd
+rmmod: ERROR: Module brd is in use
+== rmmod rblk
+rmmod rblk: succeeded
+ram0
+== close the descriptor
+Killed
+== full dmesg
+rblk: rblk0: 16 MiB, 1 queue(s) of 256
+brd: module loaded
+BUG: unable to handle page fault for address: fffffbfff8064003
+#PF: supervisor read access in kernel mode
+#PF: error_code(0x0000) - not-present page
+PGD 127ff7067 P4D 127ff7067 PUD 127ff3067 PMD 1002a8067 PTE 0
+Oops: Oops: 0000 [#1] SMP KASAN NOPTI
+CPU: 1 UID: 0 PID: 791 Comm: lifetime.sh Tainted: G           O     N  7.0.0 #1 PREEMPT(lazy) 
+Tainted: [O]=OOT_MODULE, [N]=TEST
+Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+RIP: 0010:bdev_release+0x3e6/0x510
+Code: 4d 8d be 88 00 00 00 4c 89 f8 48 c1 e8 03 80 3c 28 00 74 08 4c 89 ff e8 e8 f4 c2 ff 4d 8b 3f 49 83 c7 18 4c 89 f8 48 c1 e8 03 <80> 3c 28 00 74 08 4c 89 ff e8 cc f4 c2 ff 4d 8b 1f 4d 85 db 74 09
+RSP: 0018:ffff88810aaa7d90 EFLAGS: 00010a06
+RAX: 1ffffffff8064003 RBX: ffff888102f3b000 RCX: 0000000000000001
+RDX: dffffc0000000000 RSI: 0000000000000004 RDI: ffff888100429288
+RBP: dffffc0000000000 R08: ffff88810042928b R09: 1ffff11020085251
+R10: dffffc0000000000 R11: ffffed1020085252 R12: ffff888100428b80
+R13: 1ffff11020e42522 R14: ffff888102f3b000 R15: ffffffffc0320018
+FS:  00007fac265ec740(0000) GS:ffff88817d471000(0000) knlGS:0000000000000000
+CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+CR2: fffffbfff8064003 CR3: 0000000105df6001 CR4: 0000000000372ef0
+Call Trace:
+ <TASK>
+ blkdev_release+0x11/0x20
+ __fput+0x31c/0x7a0
+ fput_close_sync+0x96/0x110
+ __x64_sys_close+0x80/0xc0
+ do_syscall_64+0x143/0xf80
+ ? trace_irq_disable+0x36/0x130
+ ? entry_SYSCALL_64_after_hwframe+0x77/0x7f
+ ? clear_bhb_loop+0x40/0x90
+ entry_SYSCALL_64_after_hwframe+0x77/0x7f
+RIP: 0033:0x7fac26705984
+Code: 00 f7 d8 64 89 01 48 83 c8 ff c3 66 2e 0f 1f 84 00 00 00 00 00 90 f3 0f 1e fa 80 3d c5 56 0f 00 00 74 13 b8 03 00 00 00 0f 05 <48> 3d 00 f0 ff ff 77 3c c3 0f 1f 00 55 48 89 e5 48 83 ec 10 89 7d
+RSP: 002b:00007fff52b2a5e8 EFLAGS: 00000202 ORIG_RAX: 0000000000000003
+RAX: ffffffffffffffda RBX: 0000000000000003 RCX: 00007fac26705984
+RDX: 8c75f6264b6c58ed RSI: 0000000000000000 RDI: 000000000000000b
+RBP: 00007fff52b2a610 R08: 0000000000000004 R09: 0000000000000008
+R10: 0000557c67ddc7d0 R11: 0000000000000202 R12: 0000557c67ddcb20
+R13: 0000000000000001 R14: 0000000000000001 R15: 0000000000000000
+ </TASK>
+Modules linked in: brd [last unloaded: rblk(O)]
+CR2: fffffbfff8064003
+---[ end trace 0000000000000000 ]---
+RIP: 0010:bdev_release+0x3e6/0x510
+Code: 4d 8d be 88 00 00 00 4c 89 f8 48 c1 e8 03 80 3c 28 00 74 08 4c 89 ff e8 e8 f4 c2 ff 4d 8b 3f 49 83 c7 18 4c 89 f8 48 c1 e8 03 <80> 3c 28 00 74 08 4c 89 ff e8 cc f4 c2 ff 4d 8b 1f 4d 85 db 74 09
+RSP: 0018:ffff88810aaa7d90 EFLAGS: 00010a06
+RAX: 1ffffffff8064003 RBX: ffff888102f3b000 RCX: 0000000000000001
+RDX: dffffc0000000000 RSI: 0000000000000004 RDI: ffff888100429288
+RBP: dffffc0000000000 R08: ffff88810042928b R09: 1ffff11020085251
+R10: dffffc0000000000 R11: ffffed1020085252 R12: ffff888100428b80
+R13: 1ffff11020e42522 R14: ffff888102f3b000 R15: ffffffffc0320018
+FS:  00007fac265ec740(0000) GS:ffff88817d471000(0000) knlGS:0000000000000000
+CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+CR2: fffffbfff8064003 CR3: 0000000105df6001 CR4: 0000000000372ef0
+note: lifetime.sh[791] exited with irqs disabled
+bdev_release+0x3e6/0x510:
+blkdev_put_whole at block/bdev.c:736
+(inlined by) bdev_release at block/bdev.c:1160

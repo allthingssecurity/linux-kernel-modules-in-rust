@@ -1,0 +1,38 @@
+# kmod3, Ubuntu 7.0.0-44-generic, 2026-11-29: first build of rblk (code/ch12-block/build.sh)
+make -C /lib/modules/7.0.0-44-generic/build M=/home/user/code/ch12-block/rblk RUSTC=rustc-1.91 BINDGEN=bindgen-0.65 RUSTFMT=rustfmt-1.91 modules
+make[1]: Entering directory '/usr/src/linux-headers-7.0.0-44-generic'
+make[2]: Entering directory '/home/user/code/ch12-block/rblk'
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  RUSTC [M] rblk.o
+error[E0425]: cannot find value `EOPNOTSUPP` in this scope
+   --> rblk.rs:138:25
+    |
+138 |         _ => return Err(EOPNOTSUPP),
+    |                         ^^^^^^^^^^
+    |
+   --> /build/linux-hwe-7.0-mbPsIk/linux-hwe-7.0-7.0.0/rust/kernel/error.rs:82:5
+    |
+    = note: similarly named constant `ENOTSUPP` defined here
+help: a constant with a similar name exists
+    |
+138 -         _ => return Err(EOPNOTSUPP),
+138 +         _ => return Err(ENOTSUPP),
+    |
+help: consider importing this constant
+    |
+  4 + use crate::bindings::EOPNOTSUPP;
+    |
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0425`.
+make[4]: *** [/usr/src/linux-headers-7.0.0-44-generic/scripts/Makefile.build:358: rblk.o] Error 1
+make[3]: *** [/usr/src/linux-headers-7.0.0-44-generic/Makefile:2140: .] Error 2
+make[2]: Leaving directory '/home/user/code/ch12-block/rblk'
+make[1]: Leaving directory '/usr/src/linux-headers-7.0.0-44-generic'
+make[2]: *** [/usr/src/linux-headers-7.0.0-44-generic/Makefile:248: __sub-make] Error 2
+make[1]: *** [Makefile:248: __sub-make] Error 2
+make: *** [Makefile:5: all] Error 2
+

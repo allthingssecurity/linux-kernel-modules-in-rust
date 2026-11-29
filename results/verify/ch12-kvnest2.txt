@@ -1,0 +1,366 @@
+# kvnest2 (n2-standard-4), chapter 14 test kernel 7.0 (#5) in vng 1.22 via knest.sh (2 vCPUs, 4 GiB), 2026-11-29
+# fio and cyclictest were missing on a nest-vm.sh VM; installed with apt (fio 3.36, rt-tests), now in nest-vm.sh.
+# knest-lifetime: same oops (bdev_release+0x3e6, R15 = module area + 0x18: ffffffffc0038018). rnull-pin: same. leak: rblk identical (12->48, 48->72); null_blk 48->54 (book 55), brd 54->48 (book 49).
+##### knest-build.sh
+  LD [M]  rblk.ko
+  BTF [M] rblk.ko
+make[1]: Leaving directory '/home/user/code/ch12-block/rblk'
+make: Leaving directory '/home/user/kernel/linux-7.0'
+-rw-rw-r-- 1 user user 1040456 Nov 29 07:44 rblk.ko
+##### ./knest.sh ./knest-lifetime.sh
+# 7.0.0 (chapter 14 test kernel: KASAN, lockdep), 2026-11-29
+== lsmod with /dev/rblk0 and /dev/ram0 open
+Module                  Size  Used by
+brd                    28672  1
+rblk                   53248  0
+== rmmod brd
+rmmod: ERROR: Module brd is in use
+== rmmod rblk
+rmmod rblk: succeeded
+ram0
+== close the descriptor
+Killed
+== full dmesg
+rblk: rblk0: 16 MiB, 1 queue(s) of 256
+insmod (793) used greatest stack depth: 26056 bytes left
+brd: module loaded
+BUG: unable to handle page fault for address: fffffbfff8007003
+#PF: supervisor read access in kernel mode
+#PF: error_code(0x0000) - not-present page
+PGD 127ff5067 P4D 127ff5067 PUD 127ff1067 PMD 1002a7067 PTE 0
+Oops: Oops: 0000 [#1] SMP KASAN NOPTI
+CPU: 1 UID: 0 PID: 790 Comm: lifetime.sh Tainted: G           O     N  7.0.0 #5 PREEMPT(lazy) 
+Tainted: [O]=OOT_MODULE, [N]=TEST
+Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+RIP: 0010:bdev_release+0x3e6/0x510
+Code: 4d 8d be 88 00 00 00 4c 89 f8 48 c1 e8 03 80 3c 28 00 74 08 4c 89 ff e8 e8 f4 c2 ff 4d 8b 3f 49 83 c7 18 4c 89 f8 48 c1 e8 03 <80> 3c 28 00 74 08 4c 89 ff e8 cc f4 c2 ff 4d 8b 1f 4d 85 db 74 09
+RSP: 0018:ffff888109f27d90 EFLAGS: 00010a06
+RAX: 1ffffffff8007003 RBX: ffff88810b86c000 RCX: 0000000000000001
+RDX: dffffc0000000000 RSI: 0000000000000004 RDI: ffff888100580708
+RBP: dffffc0000000000 R08: ffff88810058070b R09: 1ffff110200b00e1
+R10: dffffc0000000000 R11: ffffed10200b00e2 R12: ffff888100580000
+R13: 1ffff1102059338a R14: ffff88810b86c000 R15: ffffffffc0038018
+FS:  00007f1692ccd740(0000) GS:ffff888192671000(0000) knlGS:0000000000000000
+CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+CR2: fffffbfff8007003 CR3: 0000000104f21001 CR4: 0000000000372ef0
+Call Trace:
+ <TASK>
+ blkdev_release+0x11/0x20
+ __fput+0x31c/0x7a0
+ fput_close_sync+0x96/0x110
+ __x64_sys_close+0x80/0xc0
+ do_syscall_64+0x143/0xf80
+ ? trace_irq_disable+0x36/0x130
+ ? entry_SYSCALL_64_after_hwframe+0x77/0x7f
+ ? clear_bhb_loop+0x40/0x90
+ entry_SYSCALL_64_after_hwframe+0x77/0x7f
+RIP: 0033:0x7f1692de6984
+Code: 00 f7 d8 64 89 01 48 83 c8 ff c3 66 2e 0f 1f 84 00 00 00 00 00 90 f3 0f 1e fa 80 3d c5 56 0f 00 00 74 13 b8 03 00 00 00 0f 05 <48> 3d 00 f0 ff ff 77 3c c3 0f 1f 00 55 48 89 e5 48 83 ec 10 89 7d
+RSP: 002b:00007ffdc8719eb8 EFLAGS: 00000202 ORIG_RAX: 0000000000000003
+RAX: ffffffffffffffda RBX: 0000000000000003 RCX: 00007f1692de6984
+RDX: 7f678de7db175f70 RSI: 0000000000000000 RDI: 000000000000000b
+RBP: 00007ffdc8719ee0 R08: 0000000000000004 R09: 0000000000000008
+R10: 00005603ee64d7d0 R11: 0000000000000202 R12: 00005603ee64db20
+R13: 0000000000000001 R14: 0000000000000001 R15: 0000000000000000
+ </TASK>
+Modules linked in: brd [last unloaded: rblk(O)]
+CR2: fffffbfff8007003
+---[ end trace 0000000000000000 ]---
+RIP: 0010:bdev_release+0x3e6/0x510
+Code: 4d 8d be 88 00 00 00 4c 89 f8 48 c1 e8 03 80 3c 28 00 74 08 4c 89 ff e8 e8 f4 c2 ff 4d 8b 3f 49 83 c7 18 4c 89 f8 48 c1 e8 03 <80> 3c 28 00 74 08 4c 89 ff e8 cc f4 c2 ff 4d 8b 1f 4d 85 db 74 09
+RSP: 0018:ffff888109f27d90 EFLAGS: 00010a06
+RAX: 1ffffffff8007003 RBX: ffff88810b86c000 RCX: 0000000000000001
+RDX: dffffc0000000000 RSI: 0000000000000004 RDI: ffff888100580708
+RBP: dffffc0000000000 R08: ffff88810058070b R09: 1ffff110200b00e1
+R10: dffffc0000000000 R11: ffffed10200b00e2 R12: ffff888100580000
+R13: 1ffff1102059338a R14: ffff88810b86c000 R15: ffffffffc0038018
+FS:  00007f1692ccd740(0000) GS:ffff888192671000(0000) knlGS:0000000000000000
+CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+CR2: fffffbfff8007003 CR3: 0000000104f21001 CR4: 0000000000372ef0
+note: lifetime.sh[790] exited with irqs disabled
+##### ./knest.sh ./knest-rnull-pin.sh
+Module                  Size  Used by
+rnull_mod              94208  2
+rmmod: ERROR: Module rnull_mod is in use
+rnull_mod              94208  0
+rmmod rnull_mod: succeeded after rmdir
+##### ./knest.sh ./knest-checks.sh
+# 7.0.0 (chapter 14 test kernel: KASAN, lockdep), 2026-11-29
+rblk x30: bdev_cache 12 -> 48, request_queue 12 -> 48
+null_blk x30: bdev_cache 48 -> 54, request_queue 48 -> 54
+brd x30: bdev_cache 54 -> 48, request_queue 54 -> 48
+rblk x30: bdev_cache 48 -> 72, request_queue 48 -> 72
+== lsmod with /dev/rblk0 and /dev/ram0 open
+Module                  Size  Used by
+brd                    28672  1
+rblk                   53248  0
+== rmmod brd
+rmmod: ERROR: Module brd is in use
+== rmmod rblk
+rmmod rblk: succeeded
+ram0
+== close the descriptor
+Killed
+== dmesg after the close
+rblk: rblk0: 16 MiB, 1 queue(s) of 256
+brd: module loaded
+BUG: unable to handle page fault for address: fffffbfff801d003
+#PF: supervisor read access in kernel mode
+#PF: error_code(0x0000) - not-present page
+PGD 128ff7067 P4D 128ff7067 PUD 128ff3067 PMD 1002a8067 PTE 0
+Oops: Oops: 0000 [#1] SMP KASAN NOPTI
+CPU: 0 UID: 0 PID: 3972 Comm: lifetime.sh Tainted: G           O     N  7.0.0 #5 PREEMPT(lazy) 
+Tainted: [O]=OOT_MODULE, [N]=TEST
+Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+RIP: 0010:bdev_release+0x3e6/0x510
+Code: 4d 8d be 88 00 00 00 4c 89 f8 48 c1 e8 03 80 3c 28 00 74 08 4c 89 ff e8 e8 f4 c2 ff 4d 8b 3f 49 83 c7 18 4c 89 f8 48 c1 e8 03 <80> 3c 28 00 74 08 4c 89 ff e8 cc f4 c2 ff 4d 8b 1f 4d 85 db 74 09
+RSP: 0018:ffff8881066ffd90 EFLAGS: 00010a06
+RAX: 1ffffffff801d003 RBX: ffff8881023fe000 RCX: 0000000000000000
+RDX: dffffc0000000000 RSI: 0000000000000004 RDI: ffff88810b766e88
+RBP: dffffc0000000000 R08: ffff88810b766e8b R09: 1ffff110216ecdd1
+R10: dffffc0000000000 R11: ffffed10216ecdd2 R12: ffff88810b766780
+R13: 1ffff1102031471a R14: ffff8881023fe000 R15: ffffffffc00e8018
+FS:  00007f9f63b80740(0000) GS:ffff888182f71000(0000) knlGS:0000000000000000
+CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+CR2: fffffbfff801d003 CR3: 0000000103319001 CR4: 0000000000372ef0
+Call Trace:
+ <TASK>
+ blkdev_release+0x11/0x20
+ __fput+0x31c/0x7a0
+ fput_close_sync+0x96/0x110
+ __x64_sys_close+0x80/0xc0
+ do_syscall_64+0x143/0xf80
+ ? trace_irq_disable+0x36/0x130
+ ? entry_SYSCALL_64_after_hwframe+0x77/0x7f
+ ? clear_bhb_loop+0x40/0x90
+ entry_SYSCALL_64_after_hwframe+0x77/0x7f
+RIP: 0033:0x7f9f63c99984
+Code: 00 f7 d8 64 89 01 48 83 c8 ff c3 66 2e 0f 1f 84 00 00 00 00 00 90 f3 0f 1e fa 80 3d c5 56 0f 00 00 74 13 b8 03 00 00 00 0f 05 <48> 3d 00 f0 ff ff 77 3c c3 0f 1f 00 55 48 89 e5 48 83 ec 10 89 7d
+RSP: 002b:00007ffcaa83fe48 EFLAGS: 00000202 ORIG_RAX: 0000000000000003
+RAX: ffffffffffffffda RBX: 0000000000000003 RCX: 00007f9f63c99984
+RDX: a2297e1a5d30d4d1 RSI: 0000000000000000 RDI: 000000000000000b
+RBP: 00007ffcaa83fe70 R08: 0000000000000004 R09: 0000000000000008
+R10: 000055e4166117d0 R11: 0000000000000202 R12: 000055e416611b20
+R13: 0000000000000001 R14: 0000000000000001 R15: 0000000000000000
+ </TASK>
+Modules linked in: brd [last unloaded: rblk(O)]
+CR2: fffffbfff801d003
+---[ end trace 0000000000000000 ]---
+RIP: 0010:bdev_release+0x3e6/0x510
+Code: 4d 8d be 88 00 00 00 4c 89 f8 48 c1 e8 03 80 3c 28 00 74 08 4c 89 ff e8 e8 f4 c2 ff 4d 8b 3f 49 83 c7 18 4c 89 f8 48 c1 e8 03 <80> 3c 28 00 74 08 4c 89 ff e8 cc f4 c2 ff 4d 8b 1f 4d 85 db 74 09
+RSP: 0018:ffff8881066ffd90 EFLAGS: 00010a06
+RAX: 1ffffffff801d003 RBX: ffff8881023fe000 RCX: 0000000000000000
+RDX: dffffc0000000000 RSI: 0000000000000004 RDI: ffff88810b766e88
+RBP: dffffc0000000000 R08: ffff88810b766e8b R09: 1ffff110216ecdd1
+R10: dffffc0000000000 R11: ffffed10216ecdd2 R12: ffff88810b766780
+R13: 1ffff1102031471a R14: ffff8881023fe000 R15: ffffffffc00e8018
+FS:  00007f9f63b80740(0000) GS:ffff888182f71000(0000) knlGS:0000000000000000
+CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+CR2: fffffbfff801d003 CR3: 0000000103319001 CR4: 0000000000372ef0
+note: lifetime.sh[3972] exited with irqs disabled
+
+######## ./knest.sh './knest-bench.sh 0|1|2' on kvnest2 (n2-standard-4 host; guest 2 vCPUs, 4 GiB), then ./summary.sh
+# vs results/raw/ch12-knest-bench-summary.txt: same order. rnull vs null_blk nomem -3.1..-0.9% (book -2.9..+0.8); rblk copy=0 vs null_blk nomem -2.8..+0.2% (book -7.4..+0.6); rblk vs null_blk mem +0.6..+5.8% (book +2..+6); rblk vs brd -9.9..-6.3% (book -1.5..-8); cyclictest worst per run median 734 us, max 4257 us over 144 runs (book 0.4 ms, 7.9 ms).
+target         engine   rw        qd   kIOPS         min-max  p50 us   p99 us  ct us
+rnull          io_uring randread   1    73.6    71.9-75.3      11.84     46.3   2702
+rnull          io_uring randread  32    72.2    72.0-74.8     432.13    593.9   2536
+rnull          io_uring randwrite  1    71.0    70.6-72.1      12.35     47.4   1148
+rnull          io_uring randwrite 32    70.0    69.3-70.5     448.51    610.3   1086
+rnull          libaio   randread   1    63.0    61.1-63.9      13.63     54.5    946
+rnull          libaio   randread  32    62.4    61.1-64.0     501.76    749.6   1005
+rnull          libaio   randwrite  1    62.0    61.7-62.4      13.63     57.1   1118
+rnull          libaio   randwrite 32    62.2    61.9-63.1     493.57    741.4   2229
+nullblk-nomem  io_uring randread   1    74.8    73.2-76.1      11.46     47.9   1169
+nullblk-nomem  io_uring randread  32    74.0    73.7-75.8     419.84    577.5   1074
+nullblk-nomem  io_uring randwrite  1    71.6    70.9-72.2      12.10     47.9    908
+nullblk-nomem  io_uring randwrite 32    70.9    68.7-71.1     444.42    593.9    460
+nullblk-nomem  libaio   randread   1    64.2    62.7-65.7      13.38     52.0   1078
+nullblk-nomem  libaio   randread  32    63.9    60.4-65.4     485.38    708.6   3807
+nullblk-nomem  libaio   randwrite  1    63.5    61.9-64.5      13.50     55.5   1232
+nullblk-nomem  libaio   randwrite 32    64.2    61.4-64.5     489.47    675.8    999
+rblk-nocopy    io_uring randread   1    73.4    69.8-75.1      11.84     47.4   4257
+rblk-nocopy    io_uring randread  32    73.8    68.7-75.4     428.03    544.8    862
+rblk-nocopy    io_uring randwrite  1    70.1    68.5-71.7      12.22     51.5   1850
+rblk-nocopy    io_uring randwrite 32    71.0    69.0-71.4     444.42    569.3   3578
+rblk-nocopy    libaio   randread   1    62.4    56.5-63.8      13.63     55.0   2745
+rblk-nocopy    libaio   randread  32    63.4    60.6-63.5     493.57    692.2   1065
+rblk-nocopy    libaio   randwrite  1    61.9    60.0-63.1      13.76     55.0   2485
+rblk-nocopy    libaio   randwrite 32    62.9    60.0-63.3     497.66    659.5    790
+rblk           io_uring randread   1    67.3    66.7-68.8      12.86     51.5    671
+rblk           io_uring randread  32    67.2    66.8-67.9     468.99    610.3   4249
+rblk           io_uring randwrite  1    66.1    65.6-66.1      13.12     54.5   4149
+rblk           io_uring randwrite 32    65.4    63.5-66.0     481.28    626.7   1025
+rblk           libaio   randread   1    58.2    55.8-59.0      14.78     60.7   1959
+rblk           libaio   randread  32    56.8    55.5-58.7     536.58    823.3    929
+rblk           libaio   randwrite  1    57.5    56.9-58.9      14.78     60.7    694
+rblk           libaio   randwrite 32    56.3    55.7-58.5     544.77    798.7    698
+nullblk        io_uring randread   1    65.7    65.1-65.9      13.25     58.1    379
+nullblk        io_uring randread  32    65.6    65.2-65.8     477.18    675.8    856
+nullblk        io_uring randwrite  1    62.4    62.2-63.7      13.63     60.2    869
+nullblk        io_uring randwrite 32    62.0    60.9-63.2     505.86    716.8    899
+nullblk        libaio   randread   1    55.2    54.2-56.7      15.17     69.1   1467
+nullblk        libaio   randread  32    55.5    53.1-56.6     569.34    815.1   1032
+nullblk        libaio   randwrite  1    56.3    54.2-57.7      15.04     62.2    998
+nullblk        libaio   randwrite 32    55.9    55.2-56.3     552.96    823.3   3646
+brd            io_uring randread   1    73.6    73.2-74.5      11.84     50.9    959
+brd            io_uring randread  32    74.5    72.2-74.5     423.94    561.1    887
+brd            io_uring randwrite  1    71.8    71.5-73.1      12.10     50.4   1433
+brd            io_uring randwrite 32    72.2    71.5-72.9     436.22    577.5   1095
+brd            libaio   randread   1    62.2    61.1-63.9      13.63     59.6   2089
+brd            libaio   randread  32    61.9    61.7-62.8     501.76    733.2    945
+brd            libaio   randwrite  1    62.9    62.1-64.4      13.63     57.6    788
+brd            libaio   randwrite 32    61.5    61.3-62.0     505.86    766.0   1205
+===
+# guest kernel 7.0.0: chapter 14 test kernel (KASAN, lockdep)
+# virtme-ng 7.0.0 2026-11-29 fio fio-3.36
+# target engine rw qd pass iops lat_p50_us lat_p99_us cyclictest_max_us
+rnull          io_uring randread   1 1 75259 11.71 45.31  310
+rnull          io_uring randread  32 1 72029 432.13 593.92  2536
+rnull          io_uring randwrite  1 1 72068 12.22 46.85  233
+rnull          io_uring randwrite 32 1 70493 440.32 643.07  1086
+rnull          libaio   randread   1 1 62959 13.63 54.53  332
+rnull          libaio   randread  32 1 61127 501.76 765.95  878
+rnull          libaio   randwrite  1 1 61998 13.76 56.58  213
+rnull          libaio   randwrite 32 1 61892 505.86 741.38  2229
+nullblk-nomem  io_uring randread   1 1 73215 11.46 51.97  987
+nullblk-nomem  io_uring randread  32 1 73967 423.94 577.54  1074
+nullblk-nomem  io_uring randwrite  1 1 71628 12.10 47.87  189
+nullblk-nomem  io_uring randwrite 32 1 71088 440.32 593.92  460
+nullblk-nomem  libaio   randread   1 1 64224 13.50 51.97  401
+nullblk-nomem  libaio   randread  32 1 60411 505.86 757.76  3807
+nullblk-nomem  libaio   randwrite  1 1 61895 13.76 55.55  205
+nullblk-nomem  libaio   randwrite 32 1 61350 501.76 765.95  999
+rblk-nocopy    io_uring randread   1 1 69786 11.84 54.53  961
+rblk-nocopy    io_uring randread  32 1 75382 419.84 536.58  862
+rblk-nocopy    io_uring randwrite  1 1 71747 12.22 46.85  1850
+rblk-nocopy    io_uring randwrite 32 1 68952 452.61 618.50  502
+rblk-nocopy    libaio   randread   1 1 62433 13.63 55.04  2745
+rblk-nocopy    libaio   randread  32 1 60551 505.86 765.95  1065
+rblk-nocopy    libaio   randwrite  1 1 61878 14.02 55.04  183
+rblk-nocopy    libaio   randwrite 32 1 60026 518.14 765.95  790
+rblk           io_uring randread   1 1 68841 12.74 51.46  475
+rblk           io_uring randread  32 1 66847 473.09 610.30  305
+rblk           io_uring randwrite  1 1 66055 13.12 56.06  4149
+rblk           io_uring randwrite 32 1 63514 493.57 708.61  1025
+rblk           libaio   randread   1 1 58233 14.91 58.62  172
+rblk           libaio   randread  32 1 55466 561.15 823.30  870
+rblk           libaio   randwrite  1 1 57470 14.91 59.14  242
+rblk           libaio   randwrite 32 1 56268 561.15 798.72  282
+nullblk        io_uring randread   1 1 65945 13.12 58.11  379
+nullblk        io_uring randread  32 1 65228 477.18 692.22  535
+nullblk        io_uring randwrite  1 1 62438 13.63 60.16  178
+nullblk        io_uring randwrite 32 1 60867 505.86 765.95  650
+nullblk        libaio   randread   1 1 56704 15.30 61.18  190
+nullblk        libaio   randread  32 1 53064 585.73 864.26  1032
+nullblk        libaio   randwrite  1 1 56273 15.17 61.70  306
+nullblk        libaio   randwrite 32 1 55187 561.15 823.30  837
+brd            io_uring randread   1 1 73605 11.84 50.94  959
+brd            io_uring randread  32 1 74539 423.94 552.96  357
+brd            io_uring randwrite  1 1 71511 12.10 50.43  984
+brd            io_uring randwrite 32 1 71526 440.32 577.54  385
+brd            libaio   randread   1 1 62152 13.76 59.65  2089
+brd            libaio   randread  32 1 61678 509.95 733.18  618
+brd            libaio   randwrite  1 1 62059 13.89 57.60  200
+brd            libaio   randwrite 32 1 61327 505.86 765.95  1205
+# guest kernel 7.0.0: chapter 14 test kernel (KASAN, lockdep)
+# virtme-ng 7.0.0 2026-11-29 fio fio-3.36
+# target engine rw qd pass iops lat_p50_us lat_p99_us cyclictest_max_us
+rnull          io_uring randread   1 2 73578 11.84 46.34  2702
+rnull          io_uring randread  32 2 74825 415.74 593.92  1035
+rnull          io_uring randwrite  1 2 70998 12.35 47.36  1148
+rnull          io_uring randwrite 32 2 70018 448.51 593.92  536
+rnull          libaio   randread   1 2 61062 13.63 59.65  860
+rnull          libaio   randread  32 2 64013 485.38 708.61  1005
+rnull          libaio   randwrite  1 2 61676 13.50 57.60  1118
+rnull          libaio   randwrite 32 2 62162 493.57 757.76  554
+nullblk-nomem  io_uring randread   1 2 76102 11.46 45.82  284
+nullblk-nomem  io_uring randread  32 2 75758 415.74 552.96  843
+nullblk-nomem  io_uring randwrite  1 2 72217 12.22 46.34  442
+nullblk-nomem  io_uring randwrite 32 2 70880 444.42 577.54  183
+nullblk-nomem  libaio   randread   1 2 65707 13.25 51.97  1078
+nullblk-nomem  libaio   randread  32 2 63855 485.38 708.61  211
+nullblk-nomem  libaio   randwrite  1 2 64541 13.25 54.02  1232
+nullblk-nomem  libaio   randwrite 32 2 64545 485.38 675.84  229
+rblk-nocopy    io_uring randread   1 2 75057 11.71 46.85  4257
+rblk-nocopy    io_uring randread  32 2 68726 448.51 692.22  840
+rblk-nocopy    io_uring randwrite  1 2 70061 12.35 51.46  165
+rblk-nocopy    io_uring randwrite 32 2 70992 444.42 569.34  464
+rblk-nocopy    libaio   randread   1 2 63775 13.63 53.50  239
+rblk-nocopy    libaio   randread  32 2 63444 493.57 692.22  894
+rblk-nocopy    libaio   randwrite  1 2 63093 13.76 53.50  2485
+rblk-nocopy    libaio   randwrite 32 2 62904 497.66 659.46  214
+rblk           io_uring randread   1 2 66727 12.86 56.58  568
+rblk           io_uring randread  32 2 67154 468.99 659.46  4249
+rblk           io_uring randwrite  1 2 66122 13.12 54.53  994
+rblk           io_uring randwrite 32 2 65968 477.18 626.69  668
+rblk           libaio   randread   1 2 59000 14.53 60.67  1959
+rblk           libaio   randread  32 2 58749 536.58 716.80  355
+rblk           libaio   randwrite  1 2 58896 14.66 60.67  694
+rblk           libaio   randwrite 32 2 58548 536.58 708.61  694
+nullblk        io_uring randread   1 2 65081 13.25 60.16  225
+nullblk        io_uring randread  32 2 65589 477.18 675.84  856
+nullblk        io_uring randwrite  1 2 62189 13.50 62.72  869
+nullblk        io_uring randwrite 32 2 62036 505.86 692.22  899
+nullblk        libaio   randread   1 2 55155 14.91 71.17  1467
+nullblk        libaio   randread  32 2 55482 569.34 815.10  726
+nullblk        libaio   randwrite  1 2 57710 15.04 62.21  466
+nullblk        libaio   randwrite 32 2 55909 552.96 839.68  3646
+brd            io_uring randread   1 2 73214 11.71 52.99  234
+brd            io_uring randread  32 2 72187 432.13 626.69  793
+brd            io_uring randwrite  1 2 71760 12.22 50.43  256
+brd            io_uring randwrite 32 2 72150 436.22 593.92  1095
+brd            libaio   randread   1 2 61099 13.63 63.23  418
+brd            libaio   randread  32 2 61895 501.76 790.53  945
+brd            libaio   randwrite  1 2 64392 13.38 58.11  217
+brd            libaio   randwrite 32 2 62050 509.95 749.57  1011
+# guest kernel 7.0.0: chapter 14 test kernel (KASAN, lockdep)
+# virtme-ng 7.0.0 2026-11-29 fio fio-3.36
+# target engine rw qd pass iops lat_p50_us lat_p99_us cyclictest_max_us
+rnull          io_uring randread   1 3 71862 11.97 47.87  735
+rnull          io_uring randread  32 3 72191 432.13 634.88  936
+rnull          io_uring randwrite  1 3 70639 12.35 48.90  945
+rnull          io_uring randwrite 32 3 69275 452.61 610.30  892
+rnull          libaio   randread   1 3 63907 13.63 54.02  946
+rnull          libaio   randread  32 3 62362 501.76 749.57  618
+rnull          libaio   randwrite  1 3 62402 13.63 57.09  245
+rnull          libaio   randwrite 32 3 63071 493.57 716.80  2051
+nullblk-nomem  io_uring randread   1 3 74830 11.58 47.87  1169
+nullblk-nomem  io_uring randread  32 3 73733 419.84 651.26  912
+nullblk-nomem  io_uring randwrite  1 3 70871 12.10 52.99  908
+nullblk-nomem  io_uring randwrite 32 3 68749 460.80 626.69  235
+nullblk-nomem  libaio   randread   1 3 62712 13.38 63.23  500
+nullblk-nomem  libaio   randread  32 3 65431 481.28 659.46  414
+nullblk-nomem  libaio   randwrite  1 3 63476 13.50 56.06  747
+nullblk-nomem  libaio   randwrite 32 3 64162 489.47 667.65  282
+rblk-nocopy    io_uring randread   1 3 73427 11.84 47.36  1081
+rblk-nocopy    io_uring randread  32 3 73822 428.03 544.77  288
+rblk-nocopy    io_uring randwrite  1 3 68482 12.22 54.02  640
+rblk-nocopy    io_uring randwrite 32 3 71424 444.42 561.15  3578
+rblk-nocopy    libaio   randread   1 3 56537 13.76 72.19  1290
+rblk-nocopy    libaio   randread  32 3 63547 493.57 643.07  345
+rblk-nocopy    libaio   randwrite  1 3 60044 13.76 60.67  881
+rblk-nocopy    libaio   randwrite 32 3 63348 493.57 643.07  338
+rblk           io_uring randread   1 3 67330 12.99 50.94  671
+rblk           io_uring randread  32 3 67856 464.90 593.92  732
+rblk           io_uring randwrite  1 3 65634 13.25 54.02  789
+rblk           io_uring randwrite 32 3 65446 481.28 610.30  962
+rblk           libaio   randread   1 3 55786 14.78 65.28  793
+rblk           libaio   randread  32 3 56835 536.58 823.30  929
+rblk           libaio   randwrite  1 3 56890 14.78 62.21  547
+rblk           libaio   randwrite 32 3 55736 544.77 823.30  698
+nullblk        io_uring randread   1 3 65670 13.25 57.60  209
+nullblk        io_uring randread  32 3 65790 481.28 618.50  238
+nullblk        io_uring randwrite  1 3 63709 13.76 56.58  601
+nullblk        io_uring randwrite 32 3 63194 493.57 716.80  394
+nullblk        libaio   randread   1 3 54182 15.17 69.12  664
+nullblk        libaio   randread  32 3 56599 552.96 806.91  672
+nullblk        libaio   randwrite  1 3 54166 15.04 75.26  998
+nullblk        libaio   randwrite 32 3 56252 552.96 765.95  1087
+brd            io_uring randread   1 3 74540 11.84 48.90  224
+brd            io_uring randread  32 3 74495 423.94 561.15  887
+brd            io_uring randwrite  1 3 73093 11.97 49.92  1433
+brd            io_uring randwrite 32 3 72857 436.22 569.34  366
+brd            libaio   randread   1 3 63943 13.50 56.58  823
+brd            libaio   randread  32 3 62755 501.76 724.99  469
+brd            libaio   randwrite  1 3 62944 13.63 57.09  788
+brd            libaio   randwrite 32 3 61534 497.66 782.34  174

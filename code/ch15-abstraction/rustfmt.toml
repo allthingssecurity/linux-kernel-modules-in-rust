@@ -1,0 +1,4 @@
+# The book prints listings at 80 columns; the kernel tree uses the
+# rustfmt default of 100. Everything else is rustfmt's defaults.
+edition = "2021"
+max_width = 80

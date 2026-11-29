@@ -1,0 +1,12 @@
+# kmod1 (e2-standard-2), Ubuntu 24.04, kernel 7.0.0-44-generic, 2026-11-29
+$ sh ~/code/ch02-lab/rustfmt.sh
+$ dpkg -L rustfmt-1.91 rust-1.91-clippy | grep bin/
+/usr/lib/rust-1.91/bin/cargo-fmt
+/usr/lib/rust-1.91/bin/rustfmt
+/usr/lib/rust-1.91/bin/cargo-clippy
+/usr/lib/rust-1.91/bin/clippy-driver
+$ rustfmt-1.91 --check rust_hello.rs
+/home/user/code/ch02-lab/rustfmt.sh: 8: rustfmt-1.91: not found
+exit 127
+$ /usr/lib/rust-1.91/bin/rustfmt --check --edition 2021 rust_hello.rs
+exit 0

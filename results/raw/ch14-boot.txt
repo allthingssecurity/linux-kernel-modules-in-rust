@@ -1,0 +1,38 @@
+# knest2 (n2-standard-4, Ubuntu 24.04, host kernel 7.0.0-1018-gcp), 2026-11-29, test kernel in vng 1.22
+$ /usr/bin/time ./vm.sh guest/bootcheck.sh
+wall 31.33 s
+ng 7.0.0 #1 SMP PREEMPT_DYNAMIC Sun Nov 29 01:57:44 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+virtme_hostname=virtme-ng nr_open=1048576 virtme_link_mods=/home/user/kernel/linux-7.0/.virtme_mods/lib/modules/0.0.0 virtme_rw_overlay0=/etc virtme_rw_overlay1=/lib virtme_rw_overlay2=/home virtme_rw_overlay3=/opt virtme_rw_overlay4=/srv virtme_rw_overlay5=/usr virtme_rw_overlay6=/var console=ttyS0 earlyprintk=serial,ttyS0,115200 quiet loglevel=0 panic=-1 virtme.exec=`S0RJUj0vaG9tZS9JMDc0NTYwL2tlcm5lbC9saW51eC03LjAgZ3Vlc3QvYm9vdGNoZWNrLnNo` virtme_chdir=home/user/code/ch14-debug rootfstype=9p rootflags=version=9p2000.L,trans=virtio,access=any raid=noautodetect ro quiet loglevel=0 init=/usr/lib/python3/dist-packages/virtme/guest/virtme-init
+2
+modprobe rnull_mod: ok
+modprobe null_blk: ok
+modprobe brd: ok
+modprobe ax88796b_rust: ok
+modprobe rust_minimal: ok
+Module                  Size  Used by
+rust_minimal           24576  0
+ax88796b_rust          20480  0
+brd                    28672  0
+null_blk              122880  0
+rnull_mod              94208  0
+nodev	binder
+[    0.181891] rcu: 	RCU lockdep checking is enabled.
+[    0.216441] ... MAX_LOCKDEP_SUBCLASSES:  8
+[    0.216447] ... MAX_LOCKDEP_KEYS:        8192
+[    0.216453] ... MAX_LOCKDEP_ENTRIES:     32768
+[    0.216455] ... MAX_LOCKDEP_CHAINS:      65536
+[    0.995962] Initialise system trusted keyrings
+[   18.541708] rust_binder: Loaded Rust Binder.
+[   18.754985]     # Subtest: rust_kernel_str
+[   18.760067] # rust_kernel_str: pass:7 fail:0 skip:0 total:7
+[   18.760095] ok 1 rust_kernel_str
+[   18.760161]     # Subtest: rust_kernel_kunit
+[   18.760592]     # rust_test_kunit_example_test.speed: normal
+[   18.760607]     ok 1 rust_test_kunit_example_test
+[   18.760927]     # rust_test_kunit_in_kunit_test.speed: normal
+[   18.760942]     ok 2 rust_test_kunit_in_kunit_test
+[   18.761357]     # rust_test_kunit_always_disabled_test.speed: normal
+[   18.761373]     ok 3 rust_test_kunit_always_disabled_test # SKIP 
+[   18.761386] # rust_kernel_kunit: pass:2 fail:0 skip:1 total:3
+[   18.761415] ok 2 rust_kernel_kunit
+[   18.761487]     # Subtest: rust_kernel_bitmap

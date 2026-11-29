@@ -1,0 +1,33 @@
+# kmod3, 2026-11-29: code/ch13-real/get-asahi.sh (asahi-7.0.13-1, commit 030248d39b40), then
+# code/ch13-real/count.sh ~/src/linux-7.0 ~/src/asahi (v7.0 tarball, sha256 bb7f6d80...91f0)
+what           files   lines  unsafe  SAFETY bindings c_lines
+binder            18    9328     139     153       68    1143
+nova-core         36   10564      30      83        3       0
+nova-drm           4     212       0       0        0       0
+tyr                6     620       0       3        0       0
+ax88796b           1     133       0       0        0       0
+qt2025             1     110       0       0        0       0
+drm_panic_qr       1    1016       3       3        0       0
+rnull              2     361       0       0        0       0
+asahi-agx         45   20949      89     114        2       0
+# abstractions they use
+kernel-crate     146   47882    1521    1805     1864       0
+block              6     974      36      40       53       0
+net-phy            2    1131      41      43       60       0
+list               4    2179      73      87        0       0
+drm                6     997      53      60       84       0
+# C, for comparison
+binder.c       9366 lines (binder.c, binder_alloc.c/.h, binder_internal.h)
+ax88796b.c     130 lines
+null_blk       3327 lines
+brd.c          443 lines
+# same script on the v7.0.14 tarball (Ubuntu 7.0.0-44's nominal base), counted on the Mac (text only), drivers rows
+binder            18    9349     139     153       68    1143
+nova-core         36   10551      22      75        3       0
+nova-drm           4     212       0       0        0       0
+tyr                6     620       0       3        0       0
+ax88796b           1     133       0       0        0       0
+qt2025             1     110       0       0        0       0
+drm_panic_qr       1    1016       3       3        0       0
+rnull              2     361       0       0        0       0
+# Asahi's own rust/kernel at asahi-7.0.13-1: 165 files, 53998 lines (upstream v7.0: 146 files, 47882 lines)

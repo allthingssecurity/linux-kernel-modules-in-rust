@@ -1,0 +1,99 @@
+# kmod1 (e2-standard-2), Ubuntu 7.0.0-44-generic, rustc 1.91.1, 2026-11-29
+# master = 3dbdc13bd4b3 (2026-11-28). code/ch17-design/patch/make-patch.sh, then check-patch.sh
+0001-rust-debugfs-keep-file_operations-out-of-module-memo.patch
+
+ rust/kernel/debugfs/entry.rs    |   4 +-
+ rust/kernel/debugfs/file_ops.rs | 276 ++++++++++++++++++++++++++++++----------
+ 2 files changed, 208 insertions(+), 72 deletions(-)
+== the patch
+From 2ae75ca7935a3c003ee6496c4e57889518a4680f Mon Sep 17 00:00:00 2001
+From: "A. Reader" <a.reader@example.org>
+Date: Sun, 29 Nov 2026 03:57:42 +0000
+Subject: [RFC PATCH] rust: debugfs: keep file_operations out of module memory
+
+The file_operations tables that the debugfs abstraction builds are
+generic over the data type, so each one is monomorphized into the module
+that creates the file and placed in that module's .rodata. None of them
+sets ->owner, so an open debugfs file does not pin the module.
+
+The debugfs proxy refuses ->read and ->write once a file is removed, but
+full_proxy_release() still calls ->release of the real table, and
+---
+
+Notes:
+    RFC: compile-tested only (x86_64 defconfig + RUST + DEBUG_FS, the two
+    debugfs samples and nova-core, rustc 1.91.1, CLIPPY=1). Not yet run: the
+    reproducer above, KUnit/doctests, other architectures.
+
+ rust/kernel/debugfs/entry.rs    |   4 +-
+ rust/kernel/debugfs/file_ops.rs | 276 ++++++++++++++++++++++++--------
+ 2 files changed, 208 insertions(+), 72 deletions(-)
+
+diff --git a/rust/kernel/debugfs/entry.rs b/rust/kernel/debugfs/entry.rs
+== checkpatch.pl --strict (master)
+WARNING: Unknown commit id '5e40b591cb46', maybe rebased or not pulled?
+#46: 
+Fixes: 5e40b591cb46 ("rust: debugfs: Add support for read-only files")
+
+ERROR: Missing Signed-off-by: line(s)
+
+total: 1 errors, 1 warnings, 0 checks, 394 lines checked
+
+NOTE: For some of the reported defects, checkpatch may be able to
+      mechanically convert to the typical style using --fix or --fix-inplace.
+
+/home/user/code/ch17-design/patch/out/0001-rust-debugfs-keep-file_operations-out-of-module-memo.patch has style problems, please review.
+
+NOTE: If any of the errors are false positives, please report
+      them to the maintainer, see CHECKPATCH in MAINTAINERS.
+== get_maintainer.pl (master)
+fatal: ambiguous argument '5e40b591cb46': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+"Rafael J. Wysocki" <rafael@kernel.org>
+Danilo Krummrich <dakr@kernel.org>
+Johan Hovold <johan@kernel.org>
+Miguel Ojeda <ojeda@kernel.org>
+Boqun Feng <boqun@kernel.org>
+Gary Guo <gary@garyguo.net>
+"Björn Roy Baron" <bjorn3_gh@protonmail.com>
+Benno Lossin <lossin@kernel.org>
+Andreas Hindborg <a.hindborg@kernel.org>
+Alice Ryhl <aliceryhl@google.com>
+Trevor Gross <tmgross@umich.edu>
+Daniel Almeida <daniel.almeida@collabora.com>
+Tamir Duberstein <tamird@kernel.org>
+Alexandre Courbot <acourbot@nvidia.com>
+"Onur Özkan" <work@onurozkan.dev>
+driver-core@lists.linux.dev
+rust-for-linux@vger.kernel.org
+== git apply --check against v7.0
+    mode: u16,
+    _phantom: PhantomData<T>,
+}
+
+error: patch failed: rust/kernel/debugfs/file_ops.rs:24
+error: rust/kernel/debugfs/file_ops.rs: patch does not apply
+== git apply --check against master
+Checking patch rust/kernel/debugfs/entry.rs...
+Checking patch rust/kernel/debugfs/file_ops.rs...
+# get_maintainer.pl --rolestats --nogit --nogit-fallback:
+Greg Kroah-Hartman <gregkh@linuxfoundation.org> (maintainer:DRIVER CORE, KOBJECTS, DEBUGFS AND SYSFS)
+"Rafael J. Wysocki" <rafael@kernel.org> (maintainer:DRIVER CORE, KOBJECTS, DEBUGFS AND SYSFS)
+Danilo Krummrich <dakr@kernel.org> (maintainer:DRIVER CORE, KOBJECTS, DEBUGFS AND SYSFS)
+Johan Hovold <johan@kernel.org> (maintainer:DRIVER CORE, KOBJECTS, DEBUGFS AND SYSFS)
+Miguel Ojeda <ojeda@kernel.org> (maintainer:RUST)
+Boqun Feng <boqun@kernel.org> (reviewer:RUST)
+Gary Guo <gary@garyguo.net> (reviewer:RUST)
+"Björn Roy Baron" <bjorn3_gh@protonmail.com> (reviewer:RUST)
+Benno Lossin <lossin@kernel.org> (reviewer:RUST)
+Andreas Hindborg <a.hindborg@kernel.org> (reviewer:RUST)
+Alice Ryhl <aliceryhl@google.com> (reviewer:RUST)
+Trevor Gross <tmgross@umich.edu> (reviewer:RUST)
+Daniel Almeida <daniel.almeida@collabora.com> (reviewer:RUST)
+Tamir Duberstein <tamird@kernel.org> (reviewer:RUST)
+Alexandre Courbot <acourbot@nvidia.com> (reviewer:RUST)
+"Onur Özkan" <work@onurozkan.dev> (reviewer:RUST)
+driver-core@lists.linux.dev (open list:DRIVER CORE, KOBJECTS, DEBUGFS AND SYSFS)
+rust-for-linux@vger.kernel.org (open list:RUST)

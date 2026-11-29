@@ -1,0 +1,21 @@
+# knest1 (n2-standard-2), QEMU 8.2.2, guest kernel 7.0.0-44-generic via vng 1.22; 2026-11-29.
+# Experiment: ch11_edu5 with DMA_BITS changed from 28 to 64 (module renamed ch11_xmask64),
+# loaded in a 1 GiB guest and in a 4 GiB guest (MEM=1G / MEM=4G ./vng-edu.sh).
+# The "EDU: clamping" lines are printed by QEMU itself (hw/misc/edu.c, edu_clamp_addr) on its stdout.
+== guest with 1G
+ch11_xmask64 0000:00:0a.0: id 0x010000ed: edu version 1.0
+ch11_xmask64 0000:00:0a.0: liveness: wrote 0x00000000, read 0xffffffff
+ch11_xmask64 0000:00:0a.0: liveness: wrote 0x12345678, read 0xedcba987
+ch11_xmask64 0000:00:0a.0: irq: raised 0xc0de, saw 0xc0de, left 0x0
+ch11_xmask64 0000:00:0a.0: irq: 10! = 3628800, interrupt 0x1, 2 so far
+ch11_xmask64 0000:00:0a.0: dma: buffer at bus address 0x502a000
+ch11_xmask64 0000:00:0a.0: dma: to edu 100 ms, back 99 ms: "ch11: from RAM to edu and back"
+== guest with 4G
+EDU: clamping DMA 0x00000001041de000 to 0x00000000041de000!
+EDU: clamping DMA 0x00000001041de800 to 0x00000000041de800!
+ch11_xmask64 0000:00:0a.0: id 0x010000ed: edu version 1.0
+ch11_xmask64 0000:00:0a.0: liveness: wrote 0x00000000, read 0xffffffff
+ch11_xmask64 0000:00:0a.0: liveness: wrote 0x12345678, read 0xedcba987
+ch11_xmask64 0000:00:0a.0: irq: raised 0xc0de, saw 0xc0de, left 0x0
+ch11_xmask64 0000:00:0a.0: irq: 10! = 3628800, interrupt 0x1, 2 so far
+ch11_xmask64 0000:00:0a.0: probe with driver ch11_xmask64 failed with error -5

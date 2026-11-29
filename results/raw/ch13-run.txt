@@ -1,0 +1,64 @@
+# kmod3, Ubuntu 7.0.0-44-generic, 2026-11-29: code/ch13-real/run.sh, third run (binder_linux still loaded from the first: it cannot be unloaded)
+-rwxrwxr-x 2 user user 526048 Nov 29 02:40 target/release/binderctl
+== config
+# CONFIG_RUST_PHYLIB_ABSTRACTIONS is not set
+CONFIG_AX88796B_PHY=m
+CONFIG_DRM_PANIC_SCREEN="user"
+# CONFIG_DRM_PANIC_SCREEN_QR_CODE is not set
+CONFIG_ANDROID_BINDER_IPC=m
+# CONFIG_ANDROID_BINDER_IPC_RUST is not set
+CONFIG_ANDROID_BINDERFS=m
+CONFIG_ANDROID_BINDER_DEVICES=""
+# CONFIG_BLK_DEV_RUST_NULL is not set
+# CONFIG_NOVA_CORE is not set
+# CONFIG_DRM_NOVA is not set
+== modinfo binder_linux
+filename:       /lib/modules/7.0.0-44-generic/kernel/drivers/android/binder_linux.ko.zst
+license:        GPL v2
+description:    Driver for Android binder device
+author:         Google, Inc.
+depends:        
+intree:         Y
+parm:           alloc_debug_mask:uint
+parm:           debug_mask:uint
+parm:           devices:charp
+binder_linux: 1251 symbols, 0 Rust (_RN...), e.g. __tp_func_binder_ioctl
+== modinfo ax88796b
+filename:       /lib/modules/7.0.0-44-generic/kernel/drivers/net/phy/ax88796b.ko.zst
+license:        GPL
+author:         Michael Schmitz <schmitzmic@gmail.com>
+description:    Asix PHY driver
+depends:        
+intree:         Y
+ax88796b: 51 symbols, 0 Rust (_RN...), e.g. __pfx_asix_ax88772a_read_status
+== load binder_linux, mount binderfs
+binder_linux 253952 0 [permanent], Live 0x0000000000000000
+binder /dev/binderfs binder rw,relatime,max=1048576,stats=global 0 0
+total 0
+crw------- 1 root root 238, 0 Nov 29 02:58 binder-control
+drwxr-xr-x 3 root root      0 Nov 29 02:58 binder_logs
+drwxr-xr-x 2 root root      0 Nov 29 02:58 features
+== a device of our own
+added /dev/binderfs/kmodbook: char 238:1
+/dev/binderfs/kmodbook: protocol version 8
+crw------- 1 root root 238, 0 Nov 29 02:58 binder-control
+drwxr-xr-x 3 root root      0 Nov 29 02:58 binder_logs
+drwxr-xr-x 2 root root      0 Nov 29 02:58 features
+crw------- 1 root root 238, 1 Nov 29 02:58 kmodbook
+failed_transaction_log
+proc
+state
+state_hashed
+stats
+transaction_log
+transactions
+transactions_hashed
+binder stats:
+proc: active 0 total 3
+thread: active 0 total 3
+rmmod: ERROR: ../libkmod/libkmod-module.c:856 kmod_module_remove_module() could not remove 'binder_linux': Device or resource busy
+rmmod: ERROR: could not remove module binder_linux: Device or resource busy
+== load ax88796b
+Asix Electronics AX88772A
+Asix Electronics AX88772C
+Asix Electronics AX88796B

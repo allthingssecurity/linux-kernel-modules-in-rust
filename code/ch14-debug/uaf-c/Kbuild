@@ -1,0 +1,3 @@
+# The C module with the bug, and its fixed Rust twin. `make borrow` tries
+# the Rust version that keeps the C design; it does not compile.
+obj-m := $(or $(MODS),uafc.o uafc_arc.o)

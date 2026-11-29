@@ -1,0 +1,31 @@
+# kmod1 (e2-standard-2), Ubuntu 24.04, kernel 7.0.0-44-generic, 2026-11-29 (link removed for the run, restored after)
+$ sh ~/code/ch02-lab/dangling.sh
+$ ls -l /usr/src/linux-headers-7.0.0-44-generic/rust
+/usr/src/linux-headers-7.0.0-44-generic/rust -> ../linux-hwe-7.0-lib-rust-7.0.0-44-generic/rust
+$ ls /usr/src/linux-headers-7.0.0-44-generic/rust/
+ls: cannot access '/usr/src/linux-headers-7.0.0-44-generic/rust/': No such file or directory
+$ make
+make -C /lib/modules/7.0.0-44-generic/build M=/home/user/code/probe/hello RUSTC=/usr/lib/rust-1.91/bin/rustc RUSTFMT=/usr/lib/rust-1.91/bin/rustfmt CLIPPY_DRIVER=/usr/lib/rust-1.91/bin/clippy-driver BINDGEN=bindgen-0.65 modules
+make[1]: Entering directory '/usr/src/linux-headers-7.0.0-44-generic'
+make[2]: Entering directory '/home/user/code/probe/hello'
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  RUSTC [M] rust_hello.o
+error[E0463]: can't find crate for `core`
+  |
+  = note: the `target` target may not be installed
+  = help: consider downloading the target with `rustup target add target`
+  = help: consider building the standard library from source with `cargo build -Zbuild-std`
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0463`.
+make[4]: *** [/usr/src/linux-headers-7.0.0-44-generic/scripts/Makefile.build:358: rust_hello.o] Error 1
+make[3]: *** [/usr/src/linux-headers-7.0.0-44-generic/Makefile:2140: .] Error 2
+make[2]: *** [/usr/src/linux-headers-7.0.0-44-generic/Makefile:248: __sub-make] Error 2
+make[2]: Leaving directory '/home/user/code/probe/hello'
+make[1]: *** [Makefile:248: __sub-make] Error 2
+make[1]: Leaving directory '/usr/src/linux-headers-7.0.0-44-generic'
+make: *** [Makefile:8: all] Error 2
+make failed: 2

@@ -1,0 +1,162 @@
+# kmicro (e2-micro, 2 shared vCPUs, 1 GB + 2 GB swap, us-central1-a, free tier), Ubuntu 24.04, created with free-vm.sh kmicro, setup-vm.sh kmicro, rust-kernel.sh kmicro; kernel 7.0.0-44-generic; 2026-11-29; e2-VM parts only: ~/ch12all.sh (check-kernel.sh, build.sh clean and clippy, timed; run.sh; leak.sh rblk/null_blk/brd 30), then ~/ch12small.sh: bench.sh on a verifier copy with every target at 256 MiB (the book's 1 GiB per target cannot fit in 953 MiB RAM; rblk allocates all pages at load with GFP_KERNEL), 1 pass x 5 s, memory-backed null_blk left out (gb=1 minimum, random writes would allocate up to 1 GiB). perf.sh not run (same 1 GiB targets). knest/lifetime parts skipped (test kernel / may oops)
+######## log: ch12
+## check-kernel.sh
+== 7.0.0-44-generic: block and Rust options
+CONFIG_RUST=y
+CONFIG_BLOCK=y
+CONFIG_CONFIGFS_FS=y
+CONFIG_BLK_DEV_NULL_BLK=m
+# CONFIG_BLK_DEV_RUST_NULL is not set
+CONFIG_BLK_DEV_RAM=m
+== kernel crate functions exported for modules (block::mq)
+_RNvMs_NtNtNtCsgPTuNF2M8XD_6kernel5block2mq8gen_diskNtB4_14GenDiskBuilder18logical_block_size
+_RNvMs_NtNtNtCsgPTuNF2M8XD_6kernel5block2mq8gen_diskNtB4_14GenDiskBuilder19physical_block_size
+_RNvMs_NtNtNtCsgPTuNF2M8XD_6kernel5block2mq8gen_diskNtB4_14GenDiskBuilder19validate_block_size
+_RNvNvMs_NtNtNtCsgPTuNF2M8XD_6kernel5block2mq8gen_diskNtB6_14GenDiskBuilder5build5CLASS
+== C helpers the abstractions call
+rust_helper_blk_mq_rq_to_pdu
+rust_helper_blk_mq_rq_from_pdu
+== the same symbols in the running kernel
+3
+## build.sh (clean, timed)
+make[1]: Leaving directory '/usr/src/linux-headers-7.0.0-44-generic'
+rustfmt: clean
+-rw-rw-r-- 1 user user 1033296 Nov 29 08:14 rblk.ko
+build.sh: 3.67 s wall, 220596 KB max RSS
+## build.sh clippy (timed)
+make -C /lib/modules/7.0.0-44-generic/build M=/home/user/code/ch12-block/rblk RUSTC=/usr/lib/rust-1.91/bin/rustc RUSTFMT=/usr/lib/rust-1.91/bin/rustfmt CLIPPY_DRIVER=/usr/lib/rust-1.91/bin/clippy-driver BINDGEN=bindgen-0.65 modules
+warning: the compiler differs from the one used to build the kernel
+rustfmt: clean
+make -C /lib/modules/7.0.0-44-generic/build M=/home/user/code/ch12-block/rblk RUSTC=/usr/lib/rust-1.91/bin/rustc RUSTFMT=/usr/lib/rust-1.91/bin/rustfmt CLIPPY_DRIVER=/usr/lib/rust-1.91/bin/clippy-driver BINDGEN=bindgen-0.65 modules
+warning: the compiler differs from the one used to build the kernel
+  CLIPPY [M] rblk.o
+build.sh clippy: 5.87 s wall, 245220 KB max RSS
+## free before run.sh
+               total        used        free      shared  buff/cache   available
+Mem:             953         331         110           0         620         622
+Swap:           2047           6        2041
+## run.sh
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Skipping BTF generation for rblk.ko due to unavailability of vmlinux
+== modinfo
+description:    RAM-backed block device (chapter 12)
+license:        GPL
+name:           rblk
+parm:           copy:0: complete requests without moving data (u32)
+parm:           depth:Requests in flight per queue (u32)
+parm:           queues:Number of hardware queues (u32)
+parm:           size_mib:Disk size in MiB (u32)
+== dmesg
+rblk: rblk0: 256 MiB, 1 queue(s) of 256
+== lsblk and queue settings
+NAME   SIZE LOG-SEC PHY-SEC ROTA SCHED
+rblk0  256M    4096    4096    0 mq-deadline
+256
+124
+0
+== write a random file, read it back
+64 MiB: identical
+== fio verify, 4k and 128k random writes, io_uring, depth 32
+bs=4k: verify: (groupid=0, jobs=1): err= 0: pid=4470: Sun Nov 29 08:14:29 2026
+bs=4k: READ: bw=764MiB/s (801MB/s), 764MiB/s-764MiB/s (801MB/s-801MB/s), io=256MiB (268MB), run=335-335msec
+bs=4k: WRITE: bw=624MiB/s (655MB/s), 624MiB/s-624MiB/s (655MB/s-655MB/s), io=256MiB (268MB), run=410-410msec
+bs=128k: verify: (groupid=0, jobs=1): err= 0: pid=4478: Sun Nov 29 08:14:29 2026
+bs=128k: READ: bw=2876MiB/s (3016MB/s), 2876MiB/s-2876MiB/s (3016MB/s-3016MB/s), io=256MiB (268MB), run=89-89msec
+bs=128k: WRITE: bw=1369MiB/s (1435MB/s), 1369MiB/s-1369MiB/s (1435MB/s-1435MB/s), io=256MiB (268MB), run=187-187msec
+== misaligned buffers
+misaligned O_DIRECT: 64 writes+reads, 0 mismatches
+== ext4 on rblk0
+files survive umount/mount
+/dev/rblk0      224M  376K  206M   1% /mnt/rblk
+== lsmod while mounted
+Module                  Size  Used by
+rblk                   24576  0
+== unload
+EXT4-fs (rblk0): unmounting filesystem d510195a-cff4-4af8-a981-db65c1ae2f2f.
+EXT4-fs (rblk0): mounted filesystem d510195a-cff4-4af8-a981-db65c1ae2f2f r/w with ordered data mode. Quota mode: none.
+EXT4-fs (rblk0): unmounting filesystem d510195a-cff4-4af8-a981-db65c1ae2f2f.
+run.sh: 7.77 s wall
+## leak.sh (Ubuntu kernel)
+rblk x30: bdev_cache 24 -> 24, request_queue 168 -> 168
+null_blk x30: bdev_cache 24 -> 24, request_queue 168 -> 168
+brd x30: bdev_cache 24 -> 24, request_queue 168 -> 168
+               total        used        free      shared  buff/cache   available
+Mem:             953         315         582           0         162         637
+Swap:           2047          20        2027
+VRUN rc=0 secs=63
+######## log: ch12-small
+16:    rblk) sudo insmod rblk/rblk.ko size_mib=256; DEV=/dev/rblk0 ;;
+17:    rblk-nocopy) sudo insmod rblk/rblk.ko size_mib=256 copy=0
+22:    brd) sudo modprobe brd rd_nr=1 rd_size=262144; DEV=/dev/ram0 ;;
+36:        --size=256M --output=/dev/null
+MemAvailable before: MemAvailable:     650180 kB
+# kmicro.us-central1-a.c.my-project.internal 7.0.0-44-generic 2026-11-29 fio fio-3.36
+# target engine rw qd pass iops lat_p50_us lat_p99_us cyclictest_max_us
+rblk           io_uring randread   1 1 230622 3.60 9.66  191
+rblk           io_uring randread  32 1 197072 129.54 880.64  321
+rblk           io_uring randwrite  1 1 234058 3.57 9.41  168
+rblk           io_uring randwrite 32 1 226722 132.10 224.26  194
+rblk           libaio   randread   1 1 20514 4.83 12.48  219228
+rblk           libaio   randread  32 1 20555 175.10 329.73  219409
+rblk           libaio   randwrite  1 1 20386 4.83 14.40  219151
+rblk           libaio   randwrite 32 1 20687 171.01 354.30  219213
+brd            io_uring randread   1 1 31706 3.06 7.71  219305
+brd            io_uring randread  32 1 30634 112.13 230.40  219306
+brd            io_uring randwrite  1 1 31420 3.06 7.65  219387
+brd            io_uring randwrite 32 1 30592 115.20 238.59  220426
+brd            libaio   randread   1 1 23192 4.26 12.10  219802
+brd            libaio   randread  32 1 23442 156.67 284.67  219924
+brd            libaio   randwrite  1 1 23680 4.19 11.20  219842
+brd            libaio   randwrite 32 1 23698 150.53 309.25  219184
+rblk-nocopy    io_uring randread   1 1 31439 2.96 8.90  219315
+rblk-nocopy    io_uring randread  32 1 35637 100.86 189.44  219482
+rblk-nocopy    io_uring randwrite  1 1 33079 2.80 7.14  219728
+rblk-nocopy    io_uring randwrite 32 1 31364 111.10 232.45  219791
+rblk-nocopy    libaio   randread   1 1 25940 3.86 9.41  219424
+rblk-nocopy    libaio   randread  32 1 25780 138.24 264.19  218897
+rblk-nocopy    libaio   randwrite  1 1 25237 3.89 9.79  219146
+rblk-nocopy    libaio   randwrite 32 1 24377 144.38 276.48  219702
+nullblk-nomem  io_uring randread   1 1 33185 2.83 7.33  218899
+nullblk-nomem  io_uring randread  32 1 34903 100.86 205.82  219424
+nullblk-nomem  io_uring randwrite  1 1 34283 2.74 7.78  222367
+nullblk-nomem  io_uring randwrite 32 1 33275 101.89 220.16  219263
+nullblk-nomem  libaio   randread   1 1 25655 3.86 9.28  219249
+nullblk-nomem  libaio   randread  32 1 24857 144.38 284.67  219650
+nullblk-nomem  libaio   randwrite  1 1 25423 3.86 9.54  218949
+nullblk-nomem  libaio   randwrite 32 1 25202 142.34 272.38  219543
+target         engine   rw        qd   kIOPS         min-max  p50 us   p99 us  ct us
+rblk           io_uring randread   1   230.6   230.6-230.6      3.60      9.7    191
+rblk           io_uring randread  32   197.1   197.1-197.1    129.54    880.6    321
+rblk           io_uring randwrite  1   234.1   234.1-234.1      3.57      9.4    168
+rblk           io_uring randwrite 32   226.7   226.7-226.7    132.10    224.3    194
+rblk           libaio   randread   1    20.5    20.5-20.5       4.83     12.5 219228
+rblk           libaio   randread  32    20.6    20.6-20.6     175.10    329.7 219409
+rblk           libaio   randwrite  1    20.4    20.4-20.4       4.83     14.4 219151
+rblk           libaio   randwrite 32    20.7    20.7-20.7     171.01    354.3 219213
+brd            io_uring randread   1    31.7    31.7-31.7       3.06      7.7 219305
+brd            io_uring randread  32    30.6    30.6-30.6     112.13    230.4 219306
+brd            io_uring randwrite  1    31.4    31.4-31.4       3.06      7.7 219387
+brd            io_uring randwrite 32    30.6    30.6-30.6     115.20    238.6 220426
+brd            libaio   randread   1    23.2    23.2-23.2       4.26     12.1 219802
+brd            libaio   randread  32    23.4    23.4-23.4     156.67    284.7 219924
+brd            libaio   randwrite  1    23.7    23.7-23.7       4.19     11.2 219842
+brd            libaio   randwrite 32    23.7    23.7-23.7     150.53    309.2 219184
+rblk-nocopy    io_uring randread   1    31.4    31.4-31.4       2.96      8.9 219315
+rblk-nocopy    io_uring randread  32    35.6    35.6-35.6     100.86    189.4 219482
+rblk-nocopy    io_uring randwrite  1    33.1    33.1-33.1       2.80      7.1 219728
+rblk-nocopy    io_uring randwrite 32    31.4    31.4-31.4     111.10    232.4 219791
+rblk-nocopy    libaio   randread   1    25.9    25.9-25.9       3.86      9.4 219424
+rblk-nocopy    libaio   randread  32    25.8    25.8-25.8     138.24    264.2 218897
+rblk-nocopy    libaio   randwrite  1    25.2    25.2-25.2       3.89      9.8 219146
+rblk-nocopy    libaio   randwrite 32    24.4    24.4-24.4     144.38    276.5 219702
+nullblk-nomem  io_uring randread   1    33.2    33.2-33.2       2.83      7.3 218899
+nullblk-nomem  io_uring randread  32    34.9    34.9-34.9     100.86    205.8 219424
+nullblk-nomem  io_uring randwrite  1    34.3    34.3-34.3       2.74      7.8 222367
+nullblk-nomem  io_uring randwrite 32    33.3    33.3-33.3     101.89    220.2 219263
+nullblk-nomem  libaio   randread   1    25.7    25.7-25.7       3.86      9.3 219249
+nullblk-nomem  libaio   randread  32    24.9    24.9-24.9     144.38    284.7 219650
+nullblk-nomem  libaio   randwrite  1    25.4    25.4-25.4       3.86      9.5 218949
+nullblk-nomem  libaio   randwrite 32    25.2    25.2-25.2     142.34    272.4 219543
+VRUN rc=0 secs=294

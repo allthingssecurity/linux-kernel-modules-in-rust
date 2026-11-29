@@ -1,0 +1,8 @@
+obj-m := rlog9.o
+# make MODGET=1 builds the smaller workaround instead of the owner fix:
+# a module reference taken in open() and dropped in release().
+# Any --check-cfg turns checking on, so MODULE (used by module!) is listed.
+rustflags-y += --check-cfg='cfg(MODULE,rlog_modget)'
+ifeq ($(MODGET),1)
+rustflags-y += --cfg rlog_modget
+endif

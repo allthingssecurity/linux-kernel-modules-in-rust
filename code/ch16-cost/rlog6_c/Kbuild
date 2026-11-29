@@ -1,0 +1,1 @@
+obj-m := rlog6_c.o

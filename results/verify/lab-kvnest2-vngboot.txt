@@ -1,0 +1,9 @@
+# kvnest2 (n2-standard-4, NOT the n2-standard-2 the book names), host kernel 7.0.0-1018-gcp, QEMU 8.2.2, virtme-ng 1.22, 2026-11-29
+# Wall time of a full vng round trip (boot, run `true`, power off), vng defaults otherwise; run under locked.sh with the VM idle.
+$ for k in 7.0.0-44-generic 7.0.0-1018-gcp; do for i in 1 2 3; do /usr/bin/time -f "$k run $i: %e s" vng -r /boot/vmlinuz-$k -- true; done; done
+7.0.0-44-generic run 1: 7.98 s
+7.0.0-44-generic run 2: 8.02 s
+7.0.0-44-generic run 3: 8.08 s
+7.0.0-1018-gcp run 1: 7.74 s
+7.0.0-1018-gcp run 2: 8.07 s
+7.0.0-1018-gcp run 3: 7.88 s

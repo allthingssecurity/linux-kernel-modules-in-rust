@@ -1,0 +1,125 @@
+# kmod1 (e2-standard-2), Ubuntu 24.04, kernel 7.0.0-44-generic, 2026-11-29
+$ sh ~/code/ch03-first/cmdline.sh
+OBJTREE=/usr/src/linux-headers-7.0.0-44-generic
+RUST_MODFILE=./ch03_hello
+/usr/lib/rust-1.91/bin/rustc
+--edition=2021
+-Zbinary_dep_depinfo=y
+-Astable_features
+-Aunused_features
+-Dnon_ascii_idents
+-Dunsafe_op_in_unsafe_fn
+-Wmissing_docs
+-Wrust_2018_idioms
+-Wunreachable_pub
+-Wclippy::all
+-Wclippy::as_ptr_cast_mut
+-Wclippy::as_underscore
+-Wclippy::cast_lossless
+-Aclippy::collapsible_if
+-Aclippy::collapsible_match
+-Wclippy::ignored_unit_patterns
+-Wclippy::mut_mut
+-Wclippy::needless_bitwise_bool
+-Aclippy::needless_lifetimes
+-Wclippy::no_mangle_with_rust_abi
+-Wclippy::ptr_as_ptr
+-Wclippy::ptr_cast_constness
+-Wclippy::ref_as_ptr
+-Wclippy::undocumented_unsafe_blocks
+-Aclippy::uninlined_format_args
+-Wclippy::unnecessary_safety_comment
+-Wclippy::unnecessary_safety_doc
+-Aclippy::unwrap_or_default
+-Wrustdoc::missing_crate_level_docs
+-Wrustdoc::unescaped_backticks
+-Cpanic=abort
+-Cembed-bitcode=n
+-Clto=n
+-Cforce-unwind-tables=n
+-Ccodegen-units=1
+-Csymbol-mangling-version=v0
+-Crelocation-model=static
+-Zfunction-sections=n
+-Wclippy::float_arithmetic
+--target=/usr/src/linux-headers-7.0.0-44-generic/scripts/target.json
+-Ctarget-feature=-sse,-sse2,-sse3,-ssse3,-sse4.1,-sse4.2,-avx,-avx2
+-Ctarget-cpu=x86-64
+-Ztune-cpu=generic
+-Cno-redzone=y
+-Ccode-model=kernel
+-Zfunction-return=thunk-extern
+-Zpatchable-function-entry=16,16
+-Copt-level=2
+-Cdebug-assertions=n
+-Coverflow-checks=y
+-Cforce-frame-pointers=y
+-Zllvm_module_flag=frame-pointer:u32:2:max
+-Zdwarf-version=5
+-Cdebuginfo=2
+--cfg
+MODULE
+@/usr/src/linux-headers-7.0.0-44-generic/include/generated/rustc_cfg
+-Zallow-features=asm_const,asm_goto,arbitrary_self_types,lint_reasons,offset_of_nested,raw_ref_op,slice_ptr_len,strict_provenance,used_with_arg
+-Zcrate-attr=no_std
+-Zcrate-attr='feature(asm_const,asm_goto,arbitrary_self_types,lint_reasons,offset_of_nested,raw_ref_op,slice_ptr_len,strict_provenance,used_with_arg)'
+-Zunstable-options
+--extern
+pin_init
+--extern
+kernel
+--crate-type
+rlib
+-L
+/usr/src/linux-headers-7.0.0-44-generic/rust/
+--crate-name
+ch03_hello
+--sysroot=/dev/null
+--out-dir
+./
+--emit=dep-info=./.ch03_hello.o.d
+--emit=obj=ch03_hello.o
+ch03_hello.rs
+;
+/usr/src/linux-headers-7.0.0-44-generic/tools/objtool/objtool
+--hacks=jump_label
+--hacks=noinstr
+--hacks=skylake
+--prefix=16
+--retpoline
+--rethunk
+--sls
+--stackval
+--static-call
+--uaccess
+--link
+--module
+ch03_hello.o
+$ grep -n RUSTC_BOOTSTRAP /usr/src/linux-headers-7.0.0-44-generic/Makefile
+$ cat /usr/src/linux-headers-7.0.0-44-generic/scripts/target.json; rustc_cfg stats; ls -l rust/*.rmeta
+638:export RUSTC_BOOTSTRAP := 1
+{
+    "arch": "x86_64",
+    "rustc-abi": "x86-softfloat",
+    "data-layout": "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128",
+    "features": "-mmx,+soft-float,+retpoline-external-thunk,+retpoline-indirect-branches,+retpoline-indirect-calls,+harden-sls-ijmp,+harden-sls-ret",
+    "llvm-target": "x86_64-linux-gnu",
+    "supported-sanitizers": ["kcfi","kernel-address"],
+    "target-pointer-width": 64,
+    "emit-debug-gdb-scripts": false,
+    "frame-pointer": "may-omit",
+    "stack-probes": {"kind": "none"}
+}
+
+617761 /usr/src/linux-headers-7.0.0-44-generic/include/generated/rustc_cfg
+20337
+-rw-r--r-- 1 root root 33961885 Nov 10 17:13 /usr/src/linux-headers-7.0.0-44-generic/rust/libbindings.rmeta
+-rw-r--r-- 1 root root     3631 Nov 10 17:13 /usr/src/linux-headers-7.0.0-44-generic/rust/libbuild_error.rmeta
+-rw-r--r-- 1 root root     8857 Nov 10 17:13 /usr/src/linux-headers-7.0.0-44-generic/rust/libcompiler_builtins.rmeta
+-rw-r--r-- 1 root root 59191195 Nov 10 17:13 /usr/src/linux-headers-7.0.0-44-generic/rust/libcore.rmeta
+-rw-r--r-- 1 root root    10812 Nov 10 17:13 /usr/src/linux-headers-7.0.0-44-generic/rust/libffi.rmeta
+-rw-r--r-- 1 root root  7137859 Nov 10 17:13 /usr/src/linux-headers-7.0.0-44-generic/rust/libkernel.rmeta
+-rw-r--r-- 1 root root  2342304 Nov 10 17:13 /usr/src/linux-headers-7.0.0-44-generic/rust/libmacros.so
+-rw-r--r-- 1 root root   318996 Nov 10 17:13 /usr/src/linux-headers-7.0.0-44-generic/rust/libpin_init.rmeta
+-rw-r--r-- 1 root root 16025744 Nov 10 17:13 /usr/src/linux-headers-7.0.0-44-generic/rust/libpin_init_internal.so
+-rw-r--r-- 1 root root 20533157 Nov 10 17:13 /usr/src/linux-headers-7.0.0-44-generic/rust/libuapi.rmeta

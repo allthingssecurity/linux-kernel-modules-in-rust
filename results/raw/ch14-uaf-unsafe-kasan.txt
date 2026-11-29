@@ -1,0 +1,100 @@
+# knest2 (n2-standard-4), test kernel 7.0 in vng 1.22, 2 vCPUs, 2 GB; 2026-11-29
+$ guest/kasan.sh uaf-unsafe/uafc_unsafe.ko /dev/uafc_unsafe
+== trigger: read after the other file was closed
+0000000  \0   W 277 001 200 210 377 377 016 003  \0  \0 250  \0   v 006
+0000016   u   n   s   a   f   e  \n
+0000023
+
+== dmesg
+[   28.621429] ==================================================================
+[   28.621441] BUG: KASAN: slab-use-after-free in _RNvXs4_Csfka0qLsCe2j_11uafc_unsafeNtB5_6RawBufNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter+0xcd/0x300 [uafc_unsafe]
+[   28.621461] Read of size 8 at addr ffff8880043c4ac0 by task head/783
+
+[   28.621488] CPU: 1 UID: 0 PID: 783 Comm: head Tainted: G           O     N  7.0.0 #1 PREEMPT(lazy) 
+[   28.621494] Tainted: [O]=OOT_MODULE, [N]=TEST
+[   28.621495] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[   28.621498] Call Trace:
+[   28.621500]  <TASK>
+[   28.621503]  dump_stack_lvl+0x67/0x90
+[   28.621515]  print_report+0x171/0x7f0
+[   28.621521]  ? __virt_addr_valid+0x178/0x360
+[   28.621525]  ? __virt_addr_valid+0x30e/0x360
+[   28.621529]  ? _RNvXs4_Csfka0qLsCe2j_11uafc_unsafeNtB5_6RawBufNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter+0xcd/0x300 [uafc_unsafe]
+[   28.621534]  kasan_report+0x15e/0x1a0
+[   28.621538]  ? _RNvXs4_Csfka0qLsCe2j_11uafc_unsafeNtB5_6RawBufNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter+0xcd/0x300 [uafc_unsafe]
+[   28.621544]  _RNvXs4_Csfka0qLsCe2j_11uafc_unsafeNtB5_6RawBufNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter+0xcd/0x300 [uafc_unsafe]
+[   28.621559]  _RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCsfka0qLsCe2j_11uafc_unsafe6RawBufE9read_iterB14_+0x6a/0x180 [uafc_unsafe]
+[   28.621566]  ? finish_task_switch+0x6a0/0x740
+[   28.621572]  ? __asan_memset+0x22/0x50
+[   28.621578]  vfs_read+0x695/0x990
+[   28.621593]  ksys_read+0xbb/0x170
+[   28.621600]  do_syscall_64+0x143/0xf80
+[   28.621607]  ? entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[   28.621612]  ? clear_bhb_loop+0x40/0x90
+[   28.621619]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[   28.621624] RIP: 0033:0x7ff310280cf1
+[   28.621630] Code: 00 48 8b 15 29 81 0e 00 f7 d8 64 89 02 b8 ff ff ff ff eb bd e8 00 c4 01 00 f3 0f 1e fa 80 3d 55 03 0f 00 00 74 13 31 c0 0f 05 <48> 3d 00 f0 ff ff 77 4f c3 66 0f 1f 44 00 00 55 48 89 e5 48 83 ec
+[   28.621635] RSP: 002b:00007fffac26b098 EFLAGS: 00000246 ORIG_RAX: 0000000000000000
+[   28.621650] RAX: ffffffffffffffda RBX: 0000000000000040 RCX: 00007ff310280cf1
+[   28.621654] RDX: 0000000000000040 RSI: 00007fffac26b120 RDI: 0000000000000000
+[   28.621657] RBP: 00007fffac26b0c0 R08: 0000562440502277 R09: 0000000000000000
+[   28.621660] R10: 0000562440502265 R11: 0000000000000246 R12: 0000000000000040
+[   28.621663] R13: 00007fffac26b120 R14: 0000000000000000 R15: 0000562440502f8c
+[   28.621675]  </TASK>
+
+[   28.621734] Allocated by task 782:
+[   28.621747]  kasan_save_track+0x3e/0x80
+[   28.621754]  __kasan_kmalloc+0x72/0x90
+[   28.621761]  __kmalloc_node_track_caller_noprof+0x268/0x5d0
+[   28.621769]  krealloc_node_align_noprof+0x14f/0x340
+[   28.621776]  _RNvYNtNtNtCsgPTuNF2M8XD_6kernel5alloc9allocator7KmallocNtB6_9Allocator5allocCsfka0qLsCe2j_11uafc_unsafe+0x45/0xe2 [uafc_unsafe]
+[   28.621786]  _RNvXs4_Csfka0qLsCe2j_11uafc_unsafeNtB5_6RawBufNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice4open+0xc3/0x350 [uafc_unsafe]
+[   28.621794]  _RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCsfka0qLsCe2j_11uafc_unsafe6RawBufE4openB14_+0x69/0x100 [uafc_unsafe]
+[   28.621801]  misc_open+0x289/0x2e0
+[   28.621808]  chrdev_open+0x3ad/0x490
+[   28.621815]  do_dentry_open+0x3e7/0x1100
+[   28.621822]  vfs_open+0x3b/0x2c0
+[   28.621828]  path_openat+0x2084/0x2710
+[   28.621834]  do_file_open+0x19d/0x370
+[   28.621839]  do_sys_openat2+0x98/0x100
+[   28.621846]  __x64_sys_openat+0xf8/0x130
+[   28.621852]  do_syscall_64+0x143/0xf80
+[   28.621859]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
+
+[   28.621865] Freed by task 782:
+[   28.621868]  kasan_save_track+0x3e/0x80
+[   28.621871]  kasan_save_free_info+0x40/0x50
+[   28.621875]  __kasan_slab_free+0x3a/0x60
+[   28.621878]  kfree+0x136/0x4e0
+[   28.621900]  krealloc_node_align_noprof+0x1f8/0x340
+[   28.621904]  _RNvYNtNtNtCsgPTuNF2M8XD_6kernel5alloc9allocator7KmallocNtB6_9Allocator4freeCsfka0qLsCe2j_11uafc_unsafe+0x44/0xf0 [uafc_unsafe]
+[   28.621908]  _RNvXs4_Csfka0qLsCe2j_11uafc_unsafeNtB5_6RawBufNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice7release+0x86/0x1c0 [uafc_unsafe]
+[   28.621913]  _RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCsfka0qLsCe2j_11uafc_unsafe6RawBufE7releaseB14_+0x51/0x100 [uafc_unsafe]
+[   28.621917]  __fput+0x31c/0x7a0
+[   28.621922]  fput_close_sync+0x96/0x110
+[   28.621925]  __x64_sys_close+0x80/0xc0
+[   28.621929]  do_syscall_64+0x143/0xf80
+[   28.621933]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
+
+[   28.621938] The buggy address belongs to the object at ffff8880043c4a80
+                which belongs to the cache kmalloc-96 of size 96
+[   28.621941] The buggy address is located 64 bytes inside of
+                freed 96-byte region [ffff8880043c4a80, ffff8880043c4ae0)
+
+[   28.621947] The buggy address belongs to the physical page:
+[   28.621951] page: refcount:0 mapcount:0 mapping:0000000000000000 index:0x0 pfn:0x43c4
+[   28.621955] flags: 0x80000000000000(node=0|zone=1)
+[   28.621960] page_type: f5(slab)
+[   28.621964] raw: 0080000000000000 ffff888001041280 dead000000000100 dead000000000122
+[   28.621968] raw: 0000000000000000 0000000000200020 00000000f5000000 0000000000000000
+[   28.621970] page dumped because: kasan: bad access detected
+
+[   28.621974] Memory state around the buggy address:
+[   28.621977]  ffff8880043c4980: fa fb fb fb fb fb fb fb fb fb fb fb fc fc fc fc
+[   28.621980]  ffff8880043c4a00: 00 00 00 00 00 00 00 00 00 00 00 fc fc fc fc fc
+[   28.621982] >ffff8880043c4a80: fa fb fb fb fb fb fb fb fb fb fb fb fc fc fc fc
+[   28.621984]                                            ^
+[   28.621987]  ffff8880043c4b00: 00 00 00 00 00 00 00 00 00 00 00 fc fc fc fc fc
+[   28.621990]  ffff8880043c4b80: 00 00 00 00 00 00 00 00 00 00 00 fc fc fc fc fc
+[   28.621992] ==================================================================
+[   28.622073] Disabling lock debugging due to kernel taint

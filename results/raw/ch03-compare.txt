@@ -1,0 +1,38 @@
+# kmod1 (e2-standard-2), Ubuntu 24.04, kernel 7.0.0-44-generic, 2026-11-29
+$ sh ~/code/ch03-first/compare.sh
+== source lines (all, then without blank and comment lines)
+  44 hello/ch03_hello.rs
+  40 hello_c/ch03_hello_c.c
+  84 total
+hello/ch03_hello.rs: 35
+hello_c/ch03_hello_c.c: 29
+== .ko size
+hello/ch03_hello.ko: 765024 bytes, 11008 stripped
+hello_c/ch03_hello_c.ko: 328872 bytes, 7648 stripped
+== size (text data bss) of the stripped modules
+   2172	   1332	      4	   3508	    db4	/tmp/s.ko
+   1144	   1316	      4	   2464	    9a0	/tmp/s.ko
+== nm -u hello/ch03_hello.ko
+                 U _RNvNtCsgPTuNF2M8XD_6kernel12module_param13PARAM_OPS_U32
+                 U _RNvNtCsgPTuNF2M8XD_6kernel5print11call_printk
+                 U _RNvNtNtCsgPTuNF2M8XD_6kernel5print14format_strings3ERR
+                 U _RNvNtNtCsgPTuNF2M8XD_6kernel5print14format_strings4INFO
+                 U _RNvXsl_NtCsgPTuNF2M8XD_6kernel3fmtmNtB5_7Display3fmt
+                 U __x86_return_thunk
+                 U rust_helper_atomic_read_acquire
+== nm -u hello_c/ch03_hello_c.ko
+                 U __fentry__
+                 U __x86_return_thunk
+                 U _printk
+                 U param_ops_uint
+== defined symbols in hello/ch03_hello.ko (nm --defined-only, text and data)
+37
+== defined symbols in hello_c/ch03_hello_c.ko (nm --defined-only, text and data)
+30
+== modprobe --dump-modversions hello/ch03_hello.ko
+0x061e1cf2	rust_helper_atomic_read_acquire
+0x4a00bccb	_RNvNtNtCsgPTuNF2M8XD_6kernel5print14format_strings3ERR
+0x285ae426	_RNvNtCsgPTuNF2M8XD_6kernel5print11call_printk
+0xd272d446	__x86_return_thunk
+0xa6638d6e	_RNvXsl_NtCsgPTuNF2M8XD_6kernel3fmtmNtB5_7Display3fmt
+0x64cdbc79	module_layout

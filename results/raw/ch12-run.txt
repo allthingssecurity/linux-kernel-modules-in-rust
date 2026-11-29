@@ -1,0 +1,38 @@
+# kmod3, Ubuntu 7.0.0-44-generic, 2026-11-29: code/ch12-block/run.sh
+== modinfo
+description:    RAM-backed block device (chapter 12)
+license:        GPL
+name:           rblk
+parm:           copy:0: complete requests without moving data (u32)
+parm:           depth:Requests in flight per queue (u32)
+parm:           queues:Number of hardware queues (u32)
+parm:           size_mib:Disk size in MiB (u32)
+== dmesg
+rblk: rblk0: 256 MiB, 1 queue(s) of 256
+== lsblk and queue settings
+NAME   SIZE LOG-SEC PHY-SEC ROTA SCHED
+rblk0  256M    4096    4096    0 mq-deadline
+256
+124
+0
+== write a random file, read it back
+64 MiB: identical
+== fio verify, 4k and 128k random writes, io_uring, depth 32
+bs=4k: verify: (groupid=0, jobs=1): err= 0: pid=16182: Sun Nov 29 02:38:41 2026
+bs=4k: READ: bw=762MiB/s (799MB/s), 762MiB/s-762MiB/s (799MB/s-799MB/s), io=256MiB (268MB), run=336-336msec
+bs=4k: WRITE: bw=621MiB/s (652MB/s), 621MiB/s-621MiB/s (652MB/s-652MB/s), io=256MiB (268MB), run=412-412msec
+bs=128k: verify: (groupid=0, jobs=1): err= 0: pid=16190: Sun Nov 29 02:38:42 2026
+bs=128k: READ: bw=2844MiB/s (2983MB/s), 2844MiB/s-2844MiB/s (2983MB/s-2983MB/s), io=256MiB (268MB), run=90-90msec
+bs=128k: WRITE: bw=1384MiB/s (1451MB/s), 1384MiB/s-1384MiB/s (1451MB/s-1451MB/s), io=256MiB (268MB), run=185-185msec
+== misaligned buffers
+misaligned O_DIRECT: 64 writes+reads, 0 mismatches
+== ext4 on rblk0
+files survive umount/mount
+/dev/rblk0      224M  376K  206M   1% /mnt/rblk
+== lsmod while mounted
+Module                  Size  Used by
+rblk                   24576  0
+== unload
+EXT4-fs (rblk0): unmounting filesystem 9e872d08-3a33-49f9-83f1-ee27ef4ad5af.
+EXT4-fs (rblk0): mounted filesystem 9e872d08-3a33-49f9-83f1-ee27ef4ad5af r/w with ordered data mode. Quota mode: none.
+EXT4-fs (rblk0): unmounting filesystem 9e872d08-3a33-49f9-83f1-ee27ef4ad5af.

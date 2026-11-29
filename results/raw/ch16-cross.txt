@@ -1,0 +1,13 @@
+# kmod2 (e2-standard-2, us-central1-a), Ubuntu 24.04, kernel 7.0.0-44-generic, 2026-11-29
+# command: cd ~/code/ch16-cost && ./cross.sh   (under flock ~/.vm.lock)
+# 7.0.0-44-generic 2 CPUs model name	: Intel(R) Xeon(R) CPU @ 2.20GHz
+ch16_cross run 1 cyclictest_max_us 154 ps/round: empty 397 refcount_inc 9451 spin 23147 mutex 18901
+ch16_cross_c run 1 cyclictest_max_us 164 ps/round: empty 390 refcount_inc 9440 spin 19621 mutex 18803
+ch16_cross run 2 cyclictest_max_us 144 ps/round: empty 394 refcount_inc 9444 spin 22955 mutex 18992
+ch16_cross_c run 2 cyclictest_max_us 213 ps/round: empty 388 refcount_inc 9475 spin 19635 mutex 18923
+ch16_cross run 3 cyclictest_max_us 575 ps/round: empty 390 refcount_inc 9410 spin 23039 mutex 18894
+ch16_cross_c run 3 cyclictest_max_us 103 ps/round: empty 391 refcount_inc 9456 spin 19807 mutex 18836
+ch16_cross run 4 cyclictest_max_us 139 ps/round: empty 387 refcount_inc 9443 spin 23154 mutex 18795
+ch16_cross_c run 4 cyclictest_max_us 128 ps/round: empty 386 refcount_inc 9408 spin 19665 mutex 18998
+ch16_cross run 5 cyclictest_max_us 122 ps/round: empty 393 refcount_inc 9413 spin 23300 mutex 18838
+ch16_cross_c run 5 cyclictest_max_us 179 ps/round: empty 388 refcount_inc 9408 spin 19670 mutex 18886

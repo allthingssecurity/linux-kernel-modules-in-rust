@@ -1,0 +1,43 @@
+rust: debugfs: keep file_operations out of module memory
+
+The file_operations tables that the debugfs abstraction builds are
+generic over the data type, so each one is monomorphized into the module
+that creates the file and placed in that module's .rodata. None of them
+sets ->owner, so an open debugfs file does not pin the module.
+
+The debugfs proxy refuses ->read and ->write once a file is removed, but
+full_proxy_release() still calls ->release of the real table, and
+fops_put() reads ->owner from it. If the module was unloaded while the
+file was open, both read freed module memory. With an out-of-tree test
+module that keeps its statistics in a debugfs file:
+
+  hold: /sys/kernel/debug/rlog9/stats is open as fd 3
+  rmmod rlog9: succeeded
+  hold: read failed: Input/output error (os error 5)
+  hold: closing
+  BUG: unable to handle page fault for address: ffffffffc0842208
+  RIP: 0010:full_proxy_release+0x19/0x50
+   __fput+0xed/0x2e0
+   fput_close_sync+0x3d/0xa0
+   __x64_sys_close+0x3e/0x90
+
+Setting ->owner, as the miscdevice and gen_disk abstractions now do,
+would need the module type at every file creation. The debugfs API has
+no place for it: the data types are arbitrary (atomics, mutexes) and do
+not implement a #[vtable] trait that could carry an OwnerModule.
+
+Instead, keep one static file_operations table per kind of file in the
+kernel crate, so that the tables live in the kernel image, and move the
+parts that depend on the data type into a small per-type Callbacks
+struct that is passed to debugfs as the file's aux data. Non-generic
+shims find the callbacks with debugfs_get_aux(). They are only reached
+from ->open, ->read, ->write and ->llseek, which debugfs calls with an
+active reference held and stops calling once the file is removed, and a
+module removes its files before it is unloaded. This is the reasoning
+that lets C users of debugfs_create_file_short() do without an owner.
+
+After this, unloading a module while one of its debugfs files is open
+behaves as for a C debugfs file without an owner: ->read returns -EIO
+and close() frees the seq_file without touching the module.
+
+Fixes: 5e40b591cb46 ("rust: debugfs: Add support for read-only files")

@@ -1,0 +1,113 @@
+# knest2 (n2-standard-4), test kernel 7.0 in vng 1.22, 2 vCPUs, 2 GB; 2026-11-29
+$ guest/lockdep.sh
+[   28.621094] lockorder: loading out-of-tree module taints kernel.
+
+[   28.627818] ======================================================
+[   28.627821] WARNING: possible circular locking dependency detected
+[   28.627829] 7.0.0 #1 Tainted: G           O     N 
+[   28.627833] ------------------------------------------------------
+[   28.627835] insmod/781 is trying to acquire lock:
+[   28.627843] ffff888008148468 (lockorder_config){+.+.}-{4:4}, at: _RNvXCs3NJsKDRbwy0_9lockorderNtB2_9LockOrderNtCsgPTuNF2M8XD_6kernel6Module4init+0x23b/0x5d0 [lockorder]
+[   28.627880] 
+               but task is already holding lock:
+[   28.627882] ffff888008148500 (lockorder.rs:44){+.+.}-{4:4}, at: _RNvXCs3NJsKDRbwy0_9lockorderNtB2_9LockOrderNtCsgPTuNF2M8XD_6kernel6Module4init+0x22b/0x5d0 [lockorder]
+[   28.627893] 
+               which lock already depends on the new lock.
+
+[   28.627895] 
+               the existing dependency chain (in reverse order) is:
+[   28.627897] 
+               -> #1 (lockorder.rs:44){+.+.}-{4:4}:
+[   28.627910]        __mutex_lock+0x112/0x1120
+[   28.627917]        _RNvXCs3NJsKDRbwy0_9lockorderNtB2_9LockOrderNtCsgPTuNF2M8XD_6kernel6Module4init+0x182/0x5d0 [lockorder]
+[   28.627921]        init_module+0x12/0xff0 [lockorder]
+[   28.627926]        do_one_initcall+0x13b/0x480
+[   28.627931]        do_init_module+0x23e/0x700
+[   28.627935]        __se_sys_finit_module+0x378/0x570
+[   28.627939]        do_syscall_64+0x143/0xf80
+[   28.627945]        entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[   28.627949] 
+               -> #0 (lockorder_config){+.+.}-{4:4}:
+[   28.627956]        __lock_acquire+0x1535/0x2c60
+[   28.627962]        lock_acquire+0xd8/0x290
+[   28.627966]        __mutex_lock+0x112/0x1120
+[   28.627970]        _RNvXCs3NJsKDRbwy0_9lockorderNtB2_9LockOrderNtCsgPTuNF2M8XD_6kernel6Module4init+0x23b/0x5d0 [lockorder]
+[   28.627974]        init_module+0x12/0xff0 [lockorder]
+[   28.627978]        do_one_initcall+0x13b/0x480
+[   28.627981]        do_init_module+0x23e/0x700
+[   28.627984]        __se_sys_finit_module+0x378/0x570
+[   28.627988]        do_syscall_64+0x143/0xf80
+[   28.627992]        entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[   28.627995] 
+               other info that might help us debug this:
+
+[   28.627997]  Possible unsafe locking scenario:
+
+[   28.627999]        CPU0                    CPU1
+[   28.628000]        ----                    ----
+[   28.628002]   lock(lockorder.rs:44);
+[   28.628007]                                lock(lockorder_config);
+[   28.628011]                                lock(lockorder.rs:44);
+[   28.628015]   lock(lockorder_config);
+[   28.628019] 
+                *** DEADLOCK ***
+
+[   28.628021] 1 lock held by insmod/781:
+[   28.628024]  #0: ffff888008148500 (lockorder.rs:44){+.+.}-{4:4}, at: _RNvXCs3NJsKDRbwy0_9lockorderNtB2_9LockOrderNtCsgPTuNF2M8XD_6kernel6Module4init+0x22b/0x5d0 [lockorder]
+[   28.628035] 
+               stack backtrace:
+[   28.628040] CPU: 1 UID: 0 PID: 781 Comm: insmod Tainted: G           O     N  7.0.0 #1 PREEMPT(lazy) 
+[   28.628045] Tainted: [O]=OOT_MODULE, [N]=TEST
+[   28.628046] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[   28.628049] Call Trace:
+[   28.628051]  <TASK>
+[   28.628054]  dump_stack_lvl+0x67/0x90
+[   28.628058]  print_circular_bug+0x2dc/0x2f0
+[   28.628062]  check_noncircular+0x12e/0x150
+[   28.628067]  __lock_acquire+0x1535/0x2c60
+[   28.628075]  lock_acquire+0xd8/0x290
+[   28.628078]  ? _RNvXCs3NJsKDRbwy0_9lockorderNtB2_9LockOrderNtCsgPTuNF2M8XD_6kernel6Module4init+0x23b/0x5d0 [lockorder]
+[   28.628084]  ? _RNvXCs3NJsKDRbwy0_9lockorderNtB2_9LockOrderNtCsgPTuNF2M8XD_6kernel6Module4init+0x23b/0x5d0 [lockorder]
+[   28.628088]  __mutex_lock+0x112/0x1120
+[   28.628091]  ? _RNvXCs3NJsKDRbwy0_9lockorderNtB2_9LockOrderNtCsgPTuNF2M8XD_6kernel6Module4init+0x23b/0x5d0 [lockorder]
+[   28.628095]  ? is_module_address+0x1c/0x100
+[   28.628099]  ? lock_release+0xe4/0x330
+[   28.628102]  ? _RNvXCs3NJsKDRbwy0_9lockorderNtB2_9LockOrderNtCsgPTuNF2M8XD_6kernel6Module4init+0x223/0x5d0 [lockorder]
+[   28.628107]  ? __mutex_unlock_slowpath+0x134/0x660
+[   28.628112]  _RNvXCs3NJsKDRbwy0_9lockorderNtB2_9LockOrderNtCsgPTuNF2M8XD_6kernel6Module4init+0x23b/0x5d0 [lockorder]
+[   28.628116]  ? is_bpf_text_address+0x26/0x1f0
+[   28.628120]  ? is_bpf_text_address+0x26/0x1f0
+[   28.628124]  init_module+0x12/0xff0 [lockorder]
+[   28.628128]  do_one_initcall+0x13b/0x480
+[   28.628131]  ? __pfx_init_module+0x10/0x10 [lockorder]
+[   28.628136]  ? _raw_spin_unlock_irqrestore+0x35/0x50
+[   28.628140]  ? stack_depot_save_flags+0x731/0x800
+[   28.628145]  ? kasan_save_track+0x4f/0x80
+[   28.628149]  ? kasan_save_track+0x3e/0x80
+[   28.628152]  ? __kasan_kmalloc+0x72/0x90
+[   28.628155]  ? do_init_module+0x61/0x700
+[   28.628157]  ? __se_sys_finit_module+0x378/0x570
+[   28.628160]  ? do_syscall_64+0x143/0xf80
+[   28.628163]  ? entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[   28.628174]  ? kasan_unpoison+0x48/0x70
+[   28.628178]  ? __asan_register_globals+0x59/0x80
+[   28.628182]  do_init_module+0x23e/0x700
+[   28.628187]  __se_sys_finit_module+0x378/0x570
+[   28.628197]  do_syscall_64+0x143/0xf80
+[   28.628200]  ? entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[   28.628202]  ? clear_bhb_loop+0x40/0x90
+[   28.628206]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[   28.628209] RIP: 0033:0x7f2d3280a4ed
+[   28.628213] Code: ff c3 66 2e 0f 1f 84 00 00 00 00 00 90 f3 0f 1e fa 48 89 f8 48 89 f7 48 89 d6 48 89 ca 4d 89 c2 4d 89 c8 4c 8b 4c 24 08 0f 05 <48> 3d 01 f0 ff ff 73 01 c3 48 8b 0d fb c8 0d 00 f7 d8 64 89 01 48
+[   28.628216] RSP: 002b:00007fff70dcac98 EFLAGS: 00000246 ORIG_RAX: 0000000000000139
+[   28.628220] RAX: ffffffffffffffda RBX: 00005627bcd637c0 RCX: 00007f2d3280a4ed
+[   28.628222] RDX: 0000000000000000 RSI: 00005627b6ec3e52 RDI: 0000000000000003
+[   28.628224] RBP: 00007fff70dcad50 R08: 0000000000000040 R09: 0000000000000008
+[   28.628226] R10: 00007f2d328e7b20 R11: 0000000000000246 R12: 00005627b6ec3e52
+[   28.628228] R13: 0000000000000000 R14: 00005627bcd63780 R15: 0000000000000000
+[   28.628233]  </TASK>
+[   28.628286] lockorder: stats 2
+== lock classes in /proc/lockdep
+0000000075950324 FD:    2 BD:    1 +.+.: lockorder_config
+ -> [000000009ff17e68] lockorder.rs:44
+000000009ff17e68 FD:    1 BD:    2 +.+.: lockorder.rs:44

@@ -1,0 +1,523 @@
+# kver2 (e2-standard-2, us-central1-a, Intel Xeon @ 2.20GHz), fresh VM from free-vm.sh + setup-vm.sh + rust-kernel.sh, Ubuntu 7.0.0-44-generic, 2026-11-29
+# Stock-kernel parts of chapter 12 only (no knest*.sh).
+### lab setup: perf before the fix (linux-tools-7.0.0-44-generic not installed by the lab scripts)
+WARNING: perf not found for kernel 7.0.0-44
+### check-kernel.sh, build.sh, build.sh clippy, build.sh
+== 7.0.0-44-generic: block and Rust options
+CONFIG_RUST=y
+CONFIG_BLOCK=y
+CONFIG_CONFIGFS_FS=y
+CONFIG_BLK_DEV_NULL_BLK=m
+# CONFIG_BLK_DEV_RUST_NULL is not set
+CONFIG_BLK_DEV_RAM=m
+== kernel crate functions exported for modules (block::mq)
+_RNvMs_NtNtNtCsgPTuNF2M8XD_6kernel5block2mq8gen_diskNtB4_14GenDiskBuilder18logical_block_size
+_RNvMs_NtNtNtCsgPTuNF2M8XD_6kernel5block2mq8gen_diskNtB4_14GenDiskBuilder19physical_block_size
+_RNvMs_NtNtNtCsgPTuNF2M8XD_6kernel5block2mq8gen_diskNtB4_14GenDiskBuilder19validate_block_size
+_RNvNvMs_NtNtNtCsgPTuNF2M8XD_6kernel5block2mq8gen_diskNtB6_14GenDiskBuilder5build5CLASS
+== C helpers the abstractions call
+rust_helper_blk_mq_rq_to_pdu
+rust_helper_blk_mq_rq_from_pdu
+== the same symbols in the running kernel
+3
+make -C /lib/modules/7.0.0-44-generic/build M=/home/user/code/ch12-block/rblk RUSTC=/usr/lib/rust-1.91/bin/rustc RUSTFMT=/usr/lib/rust-1.91/bin/rustfmt CLIPPY_DRIVER=/usr/lib/rust-1.91/bin/clippy-driver BINDGEN=bindgen-0.65 modules
+make[1]: Entering directory '/usr/src/linux-headers-7.0.0-44-generic'
+make[2]: Entering directory '/home/user/code/ch12-block/rblk'
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  RUSTC [M] rblk.o
+  MODPOST Module.symvers
+  CC [M]  rblk.mod.o
+  CC [M]  .module-common.o
+  LD [M]  rblk.ko
+  BTF [M] rblk.ko
+Skipping BTF generation for rblk.ko due to unavailability of vmlinux
+make[2]: Leaving directory '/home/user/code/ch12-block/rblk'
+make[1]: Leaving directory '/usr/src/linux-headers-7.0.0-44-generic'
+rustfmt: clean
+-rw-rw-r-- 1 user user 1033296 Nov 29 04:10 rblk.ko
+make -C /lib/modules/7.0.0-44-generic/build M=/home/user/code/ch12-block/rblk RUSTC=/usr/lib/rust-1.91/bin/rustc RUSTFMT=/usr/lib/rust-1.91/bin/rustfmt CLIPPY_DRIVER=/usr/lib/rust-1.91/bin/clippy-driver BINDGEN=bindgen-0.65 modules
+make[1]: Entering directory '/usr/src/linux-headers-7.0.0-44-generic'
+make[2]: Entering directory '/home/user/code/ch12-block/rblk'
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+make[2]: Leaving directory '/home/user/code/ch12-block/rblk'
+make[1]: Leaving directory '/usr/src/linux-headers-7.0.0-44-generic'
+rustfmt: clean
+make -C /lib/modules/7.0.0-44-generic/build M=/home/user/code/ch12-block/rblk RUSTC=/usr/lib/rust-1.91/bin/rustc RUSTFMT=/usr/lib/rust-1.91/bin/rustfmt CLIPPY_DRIVER=/usr/lib/rust-1.91/bin/clippy-driver BINDGEN=bindgen-0.65 modules
+make[1]: Entering directory '/usr/src/linux-headers-7.0.0-44-generic'
+make[2]: Entering directory '/home/user/code/ch12-block/rblk'
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  CLIPPY [M] rblk.o
+  MODPOST Module.symvers
+  CC [M]  rblk.mod.o
+  CC [M]  .module-common.o
+  LD [M]  rblk.ko
+  BTF [M] rblk.ko
+Skipping BTF generation for rblk.ko due to unavailability of vmlinux
+make[2]: Leaving directory '/home/user/code/ch12-block/rblk'
+make[1]: Leaving directory '/usr/src/linux-headers-7.0.0-44-generic'
+-rw-rw-r-- 1 user user 1032608 Nov 29 04:10 rblk.ko
+make -C /lib/modules/7.0.0-44-generic/build M=/home/user/code/ch12-block/rblk RUSTC=/usr/lib/rust-1.91/bin/rustc RUSTFMT=/usr/lib/rust-1.91/bin/rustfmt CLIPPY_DRIVER=/usr/lib/rust-1.91/bin/clippy-driver BINDGEN=bindgen-0.65 modules
+make[1]: Entering directory '/usr/src/linux-headers-7.0.0-44-generic'
+make[2]: Entering directory '/home/user/code/ch12-block/rblk'
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  RUSTC [M] rblk.o
+  MODPOST Module.symvers
+  CC [M]  rblk.mod.o
+  LD [M]  rblk.ko
+  BTF [M] rblk.ko
+Skipping BTF generation for rblk.ko due to unavailability of vmlinux
+make[2]: Leaving directory '/home/user/code/ch12-block/rblk'
+make[1]: Leaving directory '/usr/src/linux-headers-7.0.0-44-generic'
+rustfmt: clean
+-rw-rw-r-- 1 user user 1033296 Nov 29 04:10 rblk.ko
+### run.sh; leak.sh {rblk,null_blk,brd,rblk} 30; nm put_disk; changelog
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+== modinfo
+description:    RAM-backed block device (chapter 12)
+license:        GPL
+name:           rblk
+parm:           copy:0: complete requests without moving data (u32)
+parm:           depth:Requests in flight per queue (u32)
+parm:           queues:Number of hardware queues (u32)
+parm:           size_mib:Disk size in MiB (u32)
+== dmesg
+rblk: loading out-of-tree module taints kernel.
+rblk: module verification failed: signature and/or required key missing - tainting kernel
+rblk: rblk0: 256 MiB, 1 queue(s) of 256
+== lsblk and queue settings
+NAME   SIZE LOG-SEC PHY-SEC ROTA SCHED
+rblk0  256M    4096    4096    0 mq-deadline
+256
+124
+0
+== write a random file, read it back
+64 MiB: identical
+== fio verify, 4k and 128k random writes, io_uring, depth 32
+bs=4k: verify: (groupid=0, jobs=1): err= 0: pid=3530: Sun Nov 29 04:10:58 2026
+bs=4k: READ: bw=656MiB/s (688MB/s), 656MiB/s-656MiB/s (688MB/s-688MB/s), io=256MiB (268MB), run=390-390msec
+bs=4k: WRITE: bw=540MiB/s (566MB/s), 540MiB/s-540MiB/s (566MB/s-566MB/s), io=256MiB (268MB), run=474-474msec
+bs=128k: verify: (groupid=0, jobs=1): err= 0: pid=3538: Sun Nov 29 04:10:59 2026
+bs=128k: READ: bw=3048MiB/s (3196MB/s), 3048MiB/s-3048MiB/s (3196MB/s-3196MB/s), io=256MiB (268MB), run=84-84msec
+bs=128k: WRITE: bw=1347MiB/s (1413MB/s), 1347MiB/s-1347MiB/s (1413MB/s-1413MB/s), io=256MiB (268MB), run=190-190msec
+== misaligned buffers
+misaligned O_DIRECT: 64 writes+reads, 0 mismatches
+== ext4 on rblk0
+files survive umount/mount
+/dev/rblk0      224M  376K  206M   1% /mnt/rblk
+== lsmod while mounted
+Module                  Size  Used by
+rblk                   24576  0
+== unload
+EXT4-fs (rblk0): unmounting filesystem 0c98b638-23a1-400e-adb6-92e421b8cb52.
+EXT4-fs (rblk0): mounted filesystem 0c98b638-23a1-400e-adb6-92e421b8cb52 r/w with ordered data mode. Quota mode: none.
+EXT4-fs (rblk0): unmounting filesystem 0c98b638-23a1-400e-adb6-92e421b8cb52.
+rblk x30: bdev_cache 36 -> 36, request_queue 112 -> 112
+null_blk x30: bdev_cache 36 -> 36, request_queue 112 -> 112
+brd x30: bdev_cache 36 -> 36, request_queue 112 -> 112
+rblk x30: bdev_cache 36 -> 36, request_queue 112 -> 112
+                 U __blk_mq_alloc_disk
+                 U del_gendisk
+                 U device_add_disk
+                 U put_disk
+14623:linux-hwe-7.0 (7.0.0-31.31~24.04.1) noble; urgency=medium
+14703:    - rust: block: fix GenDisk cleanup paths
+### perf stat -C 1 (cycles/instructions) and perf.sh
+2002.47,msec,task-clock,2002470666,100.00,,
+<not supported>,,cycles,0,100.00,,
+<not supported>,,instructions,0,100.00,,
+# kver2.us-central1-a.c.my-project.internal 7.0.0-44-generic 2026-11-29 perf version 7.0.14
+== rblk: 201411 IOPS
+    74.96%  [kernel.kallsyms]
+    24.50%  fio              
+     0.54%  libc.so.6        
+    11.58%  [.] 0x000000000009f307
+    11.09%  [k] memcpy_orig
+     8.61%  [k] do_syscall_64
+     3.23%  [k] gup_fast
+     2.31%  [k] _RNvMs2_NtCsgPTuNF2M8XD_6kernel4pageNtB5_4Page8read_raw
+     1.32%  [k] blk_mq_submit_bio
+     1.24%  [.] get_io_u
+     1.23%  [k] fget
+     1.11%  [.] 0x000000000002a94a
+     1.09%  [k] blkdev_read_iter
+     1.08%  [k] __do_sys_io_uring_enter
+     1.06%  [k] _RNvXs2_CsfQnymAetI1W_4rblkNtB5_4RblkNtNtNtNtCsgPTuNF2M8XD_6kernel5block2mq10operations10Opera
+     1.03%  [k] bio_alloc_bioset
+-- the drivers' own functions (null_*, brd_*, Rust _RN*):
+     2.31%  [kernel.kallsyms]  [k] _RNvMs2_NtCsgPTuNF2M8XD_6kernel4pageNtB5_4Page8read_raw
+     1.06%  [kernel.kallsyms]  [k] _RNvXs2_CsfQnymAetI1W_4rblkNtB5_4RblkNtNtNtNtCsgPTuNF2M8XD_6kernel5block2mq
+     0.70%  [kernel.kallsyms]  [k] _RNvMNtNtNtCsgPTuNF2M8XD_6kernel5block2mq10operationsINtB2_16OperationsVTab
+== nullblk: 189351 IOPS
+    75.56%  [kernel.kallsyms]
+    23.87%  fio              
+     0.57%  libc.so.6        
+    19.73%  [k] _raw_spin_unlock_irq
+    11.50%  [.] 0x000000000009f307
+     8.20%  [k] do_syscall_64
+     2.80%  [k] gup_fast
+     1.26%  [k] blk_mq_submit_bio
+     1.15%  [.] axmap_isset
+     1.11%  [k] blkdev_read_iter
+     1.09%  [.] get_io_u
+     1.01%  [k] fget
+-- the drivers' own functions (null_*, brd_*, Rust _RN*):
+     0.54%  [kernel.kallsyms]  [k] null_handle_cmd
+     0.33%  [kernel.kallsyms]  [k] null_queue_rqs
+     0.27%  [kernel.kallsyms]  [k] null_queue_rq
+     0.15%  [kernel.kallsyms]  [k] null_handle_data_transfer
+     0.13%  [kernel.kallsyms]  [k] null_process_cmd
+== brd: 238222 IOPS
+    70.45%  [kernel.kallsyms]   
+    28.84%  fio                 
+     0.70%  libc.so.6           
+    14.14%  [.] 0x000000000009f307
+    10.66%  [k] memcpy_orig
+    10.18%  [k] do_syscall_64
+     5.51%  [k] xas_load
+     3.56%  [k] gup_fast
+     3.42%  [k] brd_lookup_page
+     1.49%  [.] get_io_u
+     1.17%  [.] 0x000000000002a94a
+     1.16%  [k] __do_sys_io_uring_enter
+     1.12%  [k] bio_set_pages_dirty
+     1.07%  [.] axmap_isset
+     1.06%  [k] __submit_bio
+     1.04%  [k] bio_alloc_bioset
+     1.03%  [k] fget
+-- the drivers' own functions (null_*, brd_*, Rust _RN*):
+     3.42%  [kernel.kallsyms]     [k] brd_lookup_page
+     0.77%  [kernel.kallsyms]     [k] brd_rw_bvec
+     0.54%  [kernel.kallsyms]     [k] brd_submit_bio
+== rblk-nocopy: 237847 IOPS
+    70.23%  [kernel.kallsyms]
+    29.25%  fio              
+     0.52%  libc.so.6        
+    13.76%  [.] 0x000000000009f307
+     9.67%  [k] do_syscall_64
+     3.63%  [k] gup_fast
+     1.72%  [.] get_io_u
+     1.48%  [k] blk_mq_submit_bio
+     1.25%  [k] __blkdev_direct_IO_async
+     1.08%  [k] __io_read
+     1.06%  [k] __do_sys_io_uring_enter
+     1.06%  [.] 0x000000000002a94a
+     1.03%  [k] bio_alloc_bioset
+     1.00%  [k] blkdev_read_iter
+-- the drivers' own functions (null_*, brd_*, Rust _RN*):
+     0.81%  [kernel.kallsyms]  [k] _RNvMNtNtNtCsgPTuNF2M8XD_6kernel5block2mq10operationsINtB2_16OperationsVTab
+     0.50%  [kernel.kallsyms]  [k] _RNvXs2_CsfQnymAetI1W_4rblkNtB5_4RblkNtNtNtNtCsgPTuNF2M8XD_6kernel5block2mq
+== nullblk-nomem: 251030 IOPS
+    71.30%  [kernel.kallsyms]
+    28.27%  fio              
+     0.42%  libc.so.6        
+    14.13%  [.] 0x000000000009f307
+    10.25%  [k] do_syscall_64
+     3.82%  [k] gup_fast
+     1.60%  [k] blk_mq_submit_bio
+     1.52%  [.] get_io_u
+     1.32%  [k] blkdev_read_iter
+     1.31%  [k] __blkdev_direct_IO_async
+     1.28%  [k] fget
+     1.17%  [.] 0x000000000002a94a
+     1.15%  [k] __do_sys_io_uring_enter
+     1.09%  [k] bio_alloc_bioset
+-- the drivers' own functions (null_*, brd_*, Rust _RN*):
+     0.60%  [kernel.kallsyms]  [k] null_queue_rqs
+     0.54%  [kernel.kallsyms]  [k] null_queue_rq
+     0.50%  [kernel.kallsyms]  [k] null_handle_cmd
+     0.18%  [kernel.kallsyms]  [k] null_process_cmd
+### bench.sh 1 10 x 5 locked batches (PASS0=0..4)
+# kver2.us-central1-a.c.my-project.internal 7.0.0-44-generic 2026-11-29 fio fio-3.36
+# target engine rw qd pass iops lat_p50_us lat_p99_us cyclictest_max_us
+rblk           io_uring randread   1 1 193746 4.08 21.89  2456
+rblk           io_uring randread  32 1 195757 150.53 244.74  270
+rblk           io_uring randwrite  1 1 189522 4.13 19.84  468
+rblk           io_uring randwrite 32 1 195633 146.43 268.29  447
+rblk           libaio   randread   1 1 156088 5.15 22.66  261
+rblk           libaio   randread  32 1 153150 197.63 321.54  6591
+rblk           libaio   randwrite  1 1 160669 5.02 21.63  256
+rblk           libaio   randwrite 32 1 158432 189.44 292.86  269
+nullblk        io_uring randread   1 1 170304 4.64 23.94  266
+nullblk        io_uring randread  32 1 184795 158.72 257.02  316
+nullblk        io_uring randwrite  1 1 175321 4.51 22.40  7087
+nullblk        io_uring randwrite 32 1 179394 166.91 276.48  303
+nullblk        libaio   randread   1 1 152715 5.41 20.61  262
+nullblk        libaio   randread  32 1 145977 199.68 346.11  559
+nullblk        libaio   randwrite  1 1 149400 5.47 21.63  2228
+nullblk        libaio   randwrite 32 1 147869 211.97 309.25  274
+brd            io_uring randread   1 1 228796 3.41 14.53  422
+brd            io_uring randread  32 1 221364 130.56 230.40  311
+brd            io_uring randwrite  1 1 222775 3.60 17.79  283
+brd            io_uring randwrite 32 1 217698 132.10 259.07  2629
+brd            libaio   randread   1 1 178021 4.45 19.58  439
+brd            libaio   randread  32 1 177780 171.01 264.19  278
+brd            libaio   randwrite  1 1 178595 4.45 22.66  285
+brd            libaio   randwrite 32 1 182791 160.77 264.19  429
+rblk-nocopy    io_uring randread   1 1 226159 3.41 15.81  2291
+rblk-nocopy    io_uring randread  32 1 235673 121.34 228.35  483
+rblk-nocopy    io_uring randwrite  1 1 227549 3.54 14.14  433
+rblk-nocopy    io_uring randwrite 32 1 232172 123.39 226.30  186
+rblk-nocopy    libaio   randread   1 1 178587 4.45 19.84  6392
+rblk-nocopy    libaio   randread  32 1 182565 162.82 257.02  323
+rblk-nocopy    libaio   randwrite  1 1 188411 4.45 18.56  412
+rblk-nocopy    libaio   randwrite 32 1 178499 160.77 288.77  342
+nullblk-nomem  io_uring randread   1 1 238345 3.31 12.48  246
+nullblk-nomem  io_uring randread  32 1 238983 122.37 211.97  5869
+nullblk-nomem  io_uring randwrite  1 1 213729 3.57 17.28  296
+nullblk-nomem  io_uring randwrite 32 1 231960 124.42 211.97  294
+nullblk-nomem  libaio   randread   1 1 181213 4.38 19.84  503
+nullblk-nomem  libaio   randread  32 1 182625 164.86 252.93  230
+nullblk-nomem  libaio   randwrite  1 1 185870 4.32 19.84  4734
+nullblk-nomem  libaio   randwrite 32 1 182867 160.77 264.19  365
+# kver2.us-central1-a.c.my-project.internal 7.0.0-44-generic 2026-11-29 fio fio-3.36
+# target engine rw qd pass iops lat_p50_us lat_p99_us cyclictest_max_us
+rblk           io_uring randread   1 2 192186 4.13 18.56  302
+rblk           io_uring randread  32 2 196893 148.48 240.64  275
+rblk           io_uring randwrite  1 2 187081 4.19 20.10  6551
+rblk           io_uring randwrite 32 2 192569 154.62 248.83  279
+rblk           libaio   randread   1 2 158079 5.15 22.91  218
+rblk           libaio   randread  32 2 150700 207.87 292.86  232
+rblk           libaio   randwrite  1 2 152385 5.22 22.40  5554
+rblk           libaio   randwrite 32 2 155319 187.39 317.44  241
+nullblk        io_uring randread   1 2 179456 4.51 19.58  254
+nullblk        io_uring randread  32 2 179196 160.77 276.48  899
+nullblk        io_uring randwrite  1 2 185027 4.45 21.38  326
+nullblk        io_uring randwrite 32 2 180535 158.72 284.67  6505
+nullblk        libaio   randread   1 2 148040 5.47 24.70  248
+nullblk        libaio   randread  32 2 150215 207.87 296.96  245
+nullblk        libaio   randwrite  1 2 148548 5.47 21.12  303
+nullblk        libaio   randwrite 32 2 148474 207.87 317.44  324
+brd            io_uring randread   1 2 237168 3.47 9.79  7365
+brd            io_uring randread  32 2 227637 124.42 238.59  237
+brd            io_uring randwrite  1 2 226378 3.54 15.55  231
+brd            io_uring randwrite 32 2 225249 129.54 218.11  282
+brd            libaio   randread   1 2 179740 4.51 20.86  7868
+brd            libaio   randread  32 2 180131 160.77 280.58  339
+brd            libaio   randwrite  1 2 179546 4.38 19.58  293
+brd            libaio   randwrite 32 2 179853 158.72 288.77  440
+rblk-nocopy    io_uring randread   1 2 236558 3.38 12.99  256
+rblk-nocopy    io_uring randread  32 2 239290 122.37 197.63  7286
+rblk-nocopy    io_uring randwrite  1 2 237932 3.44 12.10  515
+rblk-nocopy    io_uring randwrite 32 2 228129 127.49 214.02  290
+rblk-nocopy    libaio   randread   1 2 178116 4.45 20.10  698
+rblk-nocopy    libaio   randread  32 2 172700 173.06 362.50  607
+rblk-nocopy    libaio   randwrite  1 2 177096 4.38 21.38  7337
+rblk-nocopy    libaio   randwrite 32 2 176447 173.06 292.86  639
+nullblk-nomem  io_uring randread   1 2 244904 3.28 9.79  697
+nullblk-nomem  io_uring randread  32 2 230407 126.46 250.88  1079
+nullblk-nomem  io_uring randwrite  1 2 231705 3.38 14.66  4177
+nullblk-nomem  io_uring randwrite 32 2 223512 129.54 238.59  342
+nullblk-nomem  libaio   randread   1 2 181033 4.45 20.35  540
+nullblk-nomem  libaio   randread  32 2 188026 156.67 254.98  562
+nullblk-nomem  libaio   randwrite  1 2 183922 4.32 19.58  1221
+nullblk-nomem  libaio   randwrite 32 2 176355 160.77 301.06  3558
+# kver2.us-central1-a.c.my-project.internal 7.0.0-44-generic 2026-11-29 fio fio-3.36
+# target engine rw qd pass iops lat_p50_us lat_p99_us cyclictest_max_us
+rblk           io_uring randread   1 3 188103 4.19 20.10  289
+rblk           io_uring randread  32 3 187149 160.77 268.29  312
+rblk           io_uring randwrite  1 3 188093 4.19 20.35  301
+rblk           io_uring randwrite 32 3 182988 164.86 261.12  3318
+rblk           libaio   randread   1 3 156758 5.15 22.40  262
+rblk           libaio   randread  32 3 152882 199.68 317.44  1734
+rblk           libaio   randwrite  1 3 155708 5.15 24.96  644
+rblk           libaio   randwrite 32 3 159265 191.49 292.86  296
+nullblk        io_uring randread   1 3 187230 4.45 20.35  5453
+nullblk        io_uring randread  32 3 185576 156.67 272.38  285
+nullblk        io_uring randwrite  1 3 176533 4.45 24.19  468
+nullblk        io_uring randwrite 32 3 172272 173.06 296.96  286
+nullblk        libaio   randread   1 3 148305 5.47 23.17  7660
+nullblk        libaio   randread  32 3 145892 216.06 325.63  830
+nullblk        libaio   randwrite  1 3 147719 5.47 23.17  438
+nullblk        libaio   randwrite 32 3 148015 209.92 329.73  357
+brd            io_uring randread   1 3 231986 3.50 13.63  347
+brd            io_uring randread  32 3 226086 127.49 224.26  7018
+brd            io_uring randwrite  1 3 212124 3.60 18.30  269
+brd            io_uring randwrite 32 3 224754 129.54 222.21  261
+brd            libaio   randread   1 3 180940 4.45 22.14  264
+brd            libaio   randread  32 3 177921 168.96 264.19  387
+brd            libaio   randwrite  1 3 180123 4.45 21.12  2926
+brd            libaio   randwrite 32 3 178332 171.01 259.07  283
+rblk-nocopy    io_uring randread   1 3 226033 3.41 15.55  484
+rblk-nocopy    io_uring randread  32 3 233971 125.44 205.82  975
+rblk-nocopy    io_uring randwrite  1 3 227704 3.41 14.27  6027
+rblk-nocopy    io_uring randwrite 32 3 225850 129.54 218.11  295
+rblk-nocopy    libaio   randread   1 3 191408 4.38 13.50  314
+rblk-nocopy    libaio   randread  32 3 182287 158.72 280.58  230
+rblk-nocopy    libaio   randwrite  1 3 180770 4.45 19.58  317
+rblk-nocopy    libaio   randwrite 32 3 176570 173.06 272.38  6871
+nullblk-nomem  io_uring randread   1 3 242471 3.28 12.99  245
+nullblk-nomem  io_uring randread  32 3 230655 130.56 218.11  340
+nullblk-nomem  io_uring randwrite  1 3 233551 3.34 12.99  245
+nullblk-nomem  io_uring randwrite 32 3 224868 127.49 238.59  268
+nullblk-nomem  libaio   randread   1 3 182227 4.38 17.02  4087
+nullblk-nomem  libaio   randread  32 3 186482 162.82 242.69  275
+nullblk-nomem  libaio   randwrite  1 3 183943 4.45 20.35  274
+nullblk-nomem  libaio   randwrite 32 3 183053 168.96 248.83  223
+# kver2.us-central1-a.c.my-project.internal 7.0.0-44-generic 2026-11-29 fio fio-3.36
+# target engine rw qd pass iops lat_p50_us lat_p99_us cyclictest_max_us
+rblk           io_uring randread   1 4 192086 4.13 21.12  7621
+rblk           io_uring randread  32 4 193524 148.48 264.19  312
+rblk           io_uring randwrite  1 4 192832 4.13 19.84  250
+rblk           io_uring randwrite 32 4 185649 154.62 280.58  241
+rblk           libaio   randread   1 4 157437 5.15 22.40  6526
+rblk           libaio   randread  32 4 149009 199.68 366.59  320
+rblk           libaio   randwrite  1 4 147592 5.28 23.17  1042
+rblk           libaio   randwrite 32 4 155732 185.34 333.82  452
+nullblk        io_uring randread   1 4 173811 4.58 20.86  355
+nullblk        io_uring randread  32 4 186277 158.72 268.29  3231
+nullblk        io_uring randwrite  1 4 175544 4.45 21.12  391
+nullblk        io_uring randwrite 32 4 175759 160.77 321.54  298
+nullblk        libaio   randread   1 4 146767 5.54 24.19  511
+nullblk        libaio   randread  32 4 143031 209.92 350.21  292
+nullblk        libaio   randwrite  1 4 146792 5.47 26.50  6495
+nullblk        libaio   randwrite 32 4 148273 205.82 321.54  254
+brd            io_uring randread   1 4 222622 3.54 14.78  422
+brd            io_uring randread  32 4 222644 126.46 254.98  290
+brd            io_uring randwrite  1 4 218432 3.57 19.07  9342
+brd            io_uring randwrite 32 4 237830 123.39 214.02  898
+brd            libaio   randread   1 4 177952 4.51 21.12  363
+brd            libaio   randread  32 4 186089 158.72 259.07  1674
+brd            libaio   randwrite  1 4 177168 4.51 21.38  433
+brd            libaio   randwrite 32 4 174373 175.10 276.48  7867
+rblk-nocopy    io_uring randread   1 4 232425 3.44 14.53  317
+rblk-nocopy    io_uring randread  32 4 230526 126.46 209.92  332
+rblk-nocopy    io_uring randwrite  1 4 224454 3.57 15.55  328
+rblk-nocopy    io_uring randwrite 32 4 217023 132.10 252.93  2068
+rblk-nocopy    libaio   randread   1 4 182741 4.45 20.10  2663
+rblk-nocopy    libaio   randread  32 4 182659 164.86 257.02  206
+rblk-nocopy    libaio   randwrite  1 4 177574 4.45 20.86  485
+rblk-nocopy    libaio   randwrite 32 4 176447 162.82 288.77  296
+nullblk-nomem  io_uring randread   1 4 239961 3.31 12.99  6758
+nullblk-nomem  io_uring randread  32 4 232744 128.51 238.59  295
+nullblk-nomem  io_uring randwrite  1 4 229853 3.44 14.27  268
+nullblk-nomem  io_uring randwrite 32 4 228077 129.54 211.97  255
+nullblk-nomem  libaio   randread   1 4 176687 4.45 20.35  292
+nullblk-nomem  libaio   randread  32 4 195006 152.58 236.54  6635
+nullblk-nomem  libaio   randwrite  1 4 182993 4.38 19.58  292
+nullblk-nomem  libaio   randwrite 32 4 180815 162.82 268.29  212
+# kver2.us-central1-a.c.my-project.internal 7.0.0-44-generic 2026-11-29 fio fio-3.36
+# target engine rw qd pass iops lat_p50_us lat_p99_us cyclictest_max_us
+rblk           io_uring randread   1 5 194596 4.08 20.86  1143
+rblk           io_uring randread  32 5 189194 150.53 288.77  4547
+rblk           io_uring randwrite  1 5 192246 4.13 13.63  282
+rblk           io_uring randwrite 32 5 192469 152.58 252.93  350
+rblk           libaio   randread   1 5 156255 5.22 22.40  281
+rblk           libaio   randread  32 5 155096 199.68 296.96  248
+rblk           libaio   randwrite  1 5 156493 5.09 21.89  6024
+rblk           libaio   randwrite 32 5 158974 193.54 288.77  243
+nullblk        io_uring randread   1 5 182851 4.38 21.12  263
+nullblk        io_uring randread  32 5 181694 156.67 284.67  209
+nullblk        io_uring randwrite  1 5 181463 4.45 22.14  6790
+nullblk        io_uring randwrite 32 5 177026 166.91 272.38  290
+nullblk        libaio   randread   1 5 147816 5.47 22.40  248
+nullblk        libaio   randread  32 5 146020 216.06 321.54  318
+nullblk        libaio   randwrite  1 5 149698 5.41 23.68  283
+nullblk        libaio   randwrite 32 5 145824 214.02 325.63  9372
+brd            io_uring randread   1 5 227198 3.44 16.77  275
+brd            io_uring randread  32 5 223429 132.10 232.45  284
+brd            io_uring randwrite  1 5 222439 3.54 16.19  308
+brd            io_uring randwrite 32 5 222190 130.56 224.26  280
+brd            libaio   randread   1 5 177626 4.51 21.12  2889
+brd            libaio   randread  32 5 176874 166.91 268.29  331
+brd            libaio   randwrite  1 5 170548 4.64 22.66  317
+brd            libaio   randwrite 32 5 180116 162.82 264.19  278
+rblk-nocopy    io_uring randread   1 5 228667 3.34 15.30  5624
+rblk-nocopy    io_uring randread  32 5 231120 129.54 209.92  277
+rblk-nocopy    io_uring randwrite  1 5 225405 3.47 16.77  882
+rblk-nocopy    io_uring randwrite 32 5 227049 125.44 238.59  593
+rblk-nocopy    libaio   randread   1 5 178066 4.38 20.61  257
+rblk-nocopy    libaio   randread  32 5 184142 164.86 259.07  6095
+rblk-nocopy    libaio   randwrite  1 5 181977 4.38 18.82  1232
+rblk-nocopy    libaio   randwrite 32 5 176925 166.91 284.67  472
+nullblk-nomem  io_uring randread   1 5 235932 3.34 14.02  264
+nullblk-nomem  io_uring randread  32 5 239424 121.34 205.82  278
+nullblk-nomem  io_uring randwrite  1 5 231146 3.41 15.42  6732
+nullblk-nomem  io_uring randwrite 32 5 229316 124.42 238.59  434
+nullblk-nomem  libaio   randread   1 5 187115 4.32 20.35  524
+nullblk-nomem  libaio   randread  32 5 183414 156.67 276.48  339
+nullblk-nomem  libaio   randwrite  1 5 184309 4.38 19.33  8616
+nullblk-nomem  libaio   randwrite 32 5 169926 185.34 272.38  291
+### summary.sh of the above
+target         engine   rw        qd   kIOPS         min-max  p50 us   p99 us  ct us
+rblk           io_uring randread   1   192.2   188.1-194.6      4.13     20.9   7621
+rblk           io_uring randread  32   193.5   187.1-196.9    150.53    264.2   4547
+rblk           io_uring randwrite  1   189.5   187.1-192.8      4.13     19.8   6551
+rblk           io_uring randwrite 32   192.5   183.0-195.6    154.62    261.1   3318
+rblk           libaio   randread   1   156.8   156.1-158.1      5.15     22.4   6526
+rblk           libaio   randread  32   152.9   149.0-155.1    199.68    317.4   6591
+rblk           libaio   randwrite  1   155.7   147.6-160.7      5.15     22.4   6024
+rblk           libaio   randwrite 32   158.4   155.3-159.3    189.44    292.9    452
+nullblk        io_uring randread   1   179.5   170.3-187.2      4.51     20.9   5453
+nullblk        io_uring randread  32   184.8   179.2-186.3    158.72    272.4   3231
+nullblk        io_uring randwrite  1   176.5   175.3-185.0      4.45     22.1   7087
+nullblk        io_uring randwrite 32   177.0   172.3-180.5    166.91    284.7   6505
+nullblk        libaio   randread   1   148.0   146.8-152.7      5.47     23.2   7660
+nullblk        libaio   randread  32   146.0   143.0-150.2    209.92    325.6    830
+nullblk        libaio   randwrite  1   148.5   146.8-149.7      5.47     23.2   6495
+nullblk        libaio   randwrite 32   148.0   145.8-148.5    209.92    321.5   9372
+brd            io_uring randread   1   228.8   222.6-237.2      3.47     14.5   7365
+brd            io_uring randread  32   223.4   221.4-227.6    127.49    232.4   7018
+brd            io_uring randwrite  1   222.4   212.1-226.4      3.57     17.8   9342
+brd            io_uring randwrite 32   224.8   217.7-237.8    129.54    222.2   2629
+brd            libaio   randread   1   178.0   177.6-180.9      4.51     21.1   7868
+brd            libaio   randread  32   177.9   176.9-186.1    166.91    264.2   1674
+brd            libaio   randwrite  1   178.6   170.5-180.1      4.45     21.4   2926
+brd            libaio   randwrite 32   179.9   174.4-182.8    162.82    264.2   7867
+rblk-nocopy    io_uring randread   1   228.7   226.0-236.6      3.41     15.3   5624
+rblk-nocopy    io_uring randread  32   234.0   230.5-239.3    125.44    209.9   7286
+rblk-nocopy    io_uring randwrite  1   227.5   224.5-237.9      3.47     14.3   6027
+rblk-nocopy    io_uring randwrite 32   227.0   217.0-232.2    127.49    226.3   2068
+rblk-nocopy    libaio   randread   1   178.6   178.1-191.4      4.45     20.1   6392
+rblk-nocopy    libaio   randread  32   182.6   172.7-184.1    164.86    259.1   6095
+rblk-nocopy    libaio   randwrite  1   180.8   177.1-188.4      4.45     19.6   7337
+rblk-nocopy    libaio   randwrite 32   176.6   176.4-178.5    166.91    288.8   6871
+nullblk-nomem  io_uring randread   1   240.0   235.9-244.9      3.31     13.0   6758
+nullblk-nomem  io_uring randread  32   232.7   230.4-239.4    126.46    218.1   5869
+nullblk-nomem  io_uring randwrite  1   231.1   213.7-233.6      3.41     14.7   6732
+nullblk-nomem  io_uring randwrite 32   228.1   223.5-232.0    127.49    238.6    434
+nullblk-nomem  libaio   randread   1   181.2   176.7-187.1      4.38     20.4   4087
+nullblk-nomem  libaio   randread  32   186.5   182.6-195.0    156.67    252.9   6635
+nullblk-nomem  libaio   randwrite  1   183.9   183.0-185.9      4.38     19.6   8616
+nullblk-nomem  libaio   randwrite 32   180.8   169.9-183.1    162.82    268.3   3558
+model name	: Intel(R) Xeon(R) CPU @ 2.20GHz
+### ratios (scratch script over the 5 passes)
+passes per cfg: {('rblk', 'io_uring', 'randread', 1): 5}
+rblk vs nullblk  +4.7..+8.7 mean +6.3
+rblk vs brd      -16.0..-11.9 mean -13.7
+nocopy vs nomem  -4.7..+0.5 mean -1.7
+  nocopy/nomem ('io_uring', 'randread', 1) 228.7 240.0 -4.7%
+  nocopy/nomem ('io_uring', 'randread', 32) 234.0 232.7 +0.5%
+  nocopy/nomem ('io_uring', 'randwrite', 1) 227.5 231.1 -1.6%
+  nocopy/nomem ('io_uring', 'randwrite', 32) 227.0 228.1 -0.5%
+  nocopy/nomem ('libaio', 'randread', 1) 178.6 181.2 -1.4%
+  nocopy/nomem ('libaio', 'randread', 32) 182.6 186.5 -2.1%
+  nocopy/nomem ('libaio', 'randwrite', 1) 180.8 183.9 -1.7%
+  nocopy/nomem ('libaio', 'randwrite', 32) 176.6 180.8 -2.3%
+libaio below io_uring: 15.9..24.5%
+cyclictest: n=200 median 339 us, >=7000: 12 (6%), max 9372
+  nocopy pass 1: -1..+4% vs median, ct 186-6392 us
+  nocopy pass 2: -5..+5% vs median, ct 256-7337 us
+  nocopy pass 3: -1..+7% vs median, ct 230-6871 us
+  nocopy pass 4: -4..+2% vs median, ct 206-2663 us
+  nocopy pass 5: -1..+1% vs median, ct 257-6095 us
+  p50 qd1 io_uring read rblk 4.13 us; qd32 range
+  p50 qd1 io_uring read nullblk 4.51 us; qd32 range
+  p50 qd1 io_uring read brd 3.47 us; qd32 range
+  p50 qd1 io_uring read rblk-nocopy 3.41 us; qd32 range
+  p50 qd1 io_uring read nullblk-nomem 3.31 us; qd32 range
+QD32 p50 range 125.4-209.9 us
+  rblk r1:18.4 r32:21.0 w1:17.8 w32:17.7
+  nullblk r1:17.5 r32:21.0 w1:15.9 w32:16.4
+  brd r1:22.2 r32:20.4 w1:19.7 w32:20.0
+  rblk-nocopy r1:21.9 r32:22.0 w1:20.6 w32:22.2
+  nullblk-nomem r1:24.5 r32:19.9 w1:20.4 w32:20.7

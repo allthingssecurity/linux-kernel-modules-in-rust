@@ -1,0 +1,10 @@
+# kmod2 (e2-standard-2, us-central1-a), Ubuntu 24.04, kernel 7.0.0-44-generic, 2026-11-29
+# command: cd ~/code/ch16-cost && ./check.sh
+rustfmt: clean
+  CLIPPY [M] ch16_cross.o
+  MODPOST Module.symvers
+  CC [M]  ch16_cross.mod.o
+  CC [M]  .module-common.o
+  LD [M]  ch16_cross.ko
+  BTF [M] ch16_cross.ko
+Skipping BTF generation for ch16_cross.ko due to unavailability of vmlinux

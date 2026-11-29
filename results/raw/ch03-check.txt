@@ -1,0 +1,5 @@
+# kmod1 (e2-standard-2), Ubuntu 24.04, kernel 7.0.0-44-generic, 2026-11-29
+$ sh ~/code/ch03-first/check.sh
+rustfmt: clean
+make -C /lib/modules/7.0.0-44-generic/build M=/home/user/code/ch03-first/hello RUSTC=/usr/lib/rust-1.91/bin/rustc RUSTFMT=/usr/lib/rust-1.91/bin/rustfmt CLIPPY_DRIVER=/usr/lib/rust-1.91/bin/clippy-driver BINDGEN=bindgen-0.65 CC=x86_64-linux-gnu-gcc-13 modules
+  CLIPPY [M] ch03_hello.o

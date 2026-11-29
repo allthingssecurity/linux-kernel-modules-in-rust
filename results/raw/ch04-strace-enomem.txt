@@ -1,0 +1,8 @@
+# kmod1 (e2-standard-2), Ubuntu 24.04, kernel 7.0.0-44-generic, 2026-11-29
+$ sh ~/code/ch04-rules/strace-enomem.sh
+finit_module(3, "err=12", 0)            = -1 ENOMEM (Cannot allocate memory)
+init_module(0x7387c5b46000, 759000, "err=12") = -1 ENOMEM (Cannot allocate memory)
+insmod: ERROR: could not insert module errno/ch04_errno.ko: Cannot allocate memory
+finit_module(3, "err=16", 0)            = -1 EBUSY (Device or resource busy)
+insmod: ERROR: could not insert module errno/ch04_errno.ko: Device or resource busy
+Version: 31+20240202-2ubuntu7.2

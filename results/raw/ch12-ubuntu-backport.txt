@@ -1,0 +1,15 @@
+# kmod3, Ubuntu 7.0.0-44-generic, 2026-11-29: does Ubuntu's kernel crate carry the GenDisk put_disk fix?
+$ nm rblk/rblk.ko | grep -E ' U (put_disk|del_gendisk|device_add_disk|__blk_mq_alloc_disk)'
+                 U __blk_mq_alloc_disk
+                 U del_gendisk
+                 U device_add_disk
+                 U put_disk
+$ zcat /usr/share/doc/linux-lib-rust-7.0.0-44-generic/changelog.Debian.gz (excerpts)
+linux-hwe-7.0 (7.0.0-31.31~24.04.1) noble; urgency=medium
+  * Resolute update: upstream stable patchset 2026-07-21 (LP: #2161462)
+    ...
+    - rust: cpufreq: clean new `clippy::map_or_identity` lint for Rust 1.98.0
+    - rust: block: fix GenDisk cleanup paths
+# knest2, chapter 14's vanilla v7.0 tree: the same module built there
+$ nm rblk/rblk.ko | grep -E ' U (put_disk|del_gendisk)'
+                 U del_gendisk

@@ -1,0 +1,8 @@
+# knest2 (n2-standard-4), test kernel 7.0 in vng 1.22, 2 vCPUs, 2 GB; 2026-11-29
+$ guest/kasan.sh uaf-c/uafc_arc.ko /dev/uafc_arc
+== trigger: read after the other file was closed
+0000000   h   e   l   l   o       f   r   o   m       u   a   f   c   _
+0000016   a   r   c  \n
+0000020
+
+== dmesg

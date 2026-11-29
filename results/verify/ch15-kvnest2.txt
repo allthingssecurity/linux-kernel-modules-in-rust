@@ -1,0 +1,140 @@
+# kvnest2 (n2-standard-4), test kernel 7.0 (build #5, after the verifier's incremental rebuilds) in vng 1.22; stock part: vng -r /boot/vmlinuz-7.0.0-44-generic; 2026-11-29
+# ch15-modwatch, ch15-v1-build, ch15-chainstop match results/raw apart from timestamps. ch15-bindings: bindings_generated.rs is 118570 lines (formatted), not 2; formatted copy 127706 lines, items ~5 lines later; helper prototype now rustfmt-formatted.
+# knest2 (n2-standard-4), test kernel 7.0 in vng 1.22, 2 vCPUs, 2 GB; 2026-11-29
+$ ./build.sh
+clippy-driver
+clippy: no warnings
+rustfmt: clean
+== insmod ringtest.ko
+== rmmod ringtest
+== insmod rsoops.ko
+insmod: ERROR: could not insert module /home/user/code/ch14-debug/oops/rsoops.ko: Operation not permitted
+insmod exit status 1
+== dmesg
+[   28.835653] modwatch: loading out-of-tree module taints kernel.
+[   28.843401] modwatch: event 1: live modwatch
+[   28.913589] modwatch: event 2: coming ringtest
+[   28.918699] modwatch: event 3: live ringtest
+[   28.993322] modwatch: event 4: going ringtest
+[   29.093553] modwatch: event 5: coming rsoops
+[   29.093569] modwatch: refusing to load rsoops
+=====V1
+# knest2 (n2-standard-4), test kernel 7.0 in vng 1.22, 2 vCPUs, 2 GB; 2026-11-29
+$ make -C original
+error[E0425]: cannot find function `to_result` in this scope
+  --> module_notifier.rs:93:17
+   |
+93 |                 to_result(unsafe { bindings::register_module_notifier(nb) })
+   |                 ^^^^^^^^^ not found in this scope
+   |
+help: consider importing this function
+   |
+ 7 + use kernel::error::to_result;
+   |
+
+error[E0308]: mismatched types
+   --> module_notifier.rs:112:31
+    |
+112 |         let this = unsafe { &*kernel::container_of!(nb, Self, nb) };
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |                               |
+    |                               expected `*mut notifier_block`, found `*mut Opaque<notifier_block>`
+    |                               arguments to this function are incorrect
+    |
+    = note: expected raw pointer `*mut kernel::bindings::notifier_block`
+               found raw pointer `*mut Opaque<kernel::bindings::notifier_block>`
+note: function defined here
+   --> /home/user/kernel/linux-7.0/rust/kernel/lib.rs:294:8
+    |
+294 | pub fn assert_same_type<T>(_: T, _: T) {}
+    |        ^^^^^^^^^^^^^^^^
+    = note: this error originates in the macro `kernel::container_of` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: aborting due to 2 previous errors
+
+Some errors have detailed explanations: E0308, E0425.
+For more information about an error, try `rustc --explain E0308`.
+# knest2 (n2-standard-4), test kernel 7.0 in vng 1.22, 2 vCPUs, 2 GB; 2026-11-29
+[   28.155023] chainstop: loading out-of-tree module taints kernel.
+[   28.162320] chainstop: first: Live chainstop
+[   28.162345] chainstop: second: Live chainstop
+[   28.227367] chainstop: first: Coming ringtest
+[   28.227382] chainstop: second: Coming ringtest
+[   28.233271] chainstop: first: Live ringtest
+[   28.233282] chainstop: second: Live ringtest
+[   28.299364] chainstop: first: Going ringtest
+
+######## ./show-bindings.sh
+# knest2 (n2-standard-4), test kernel 7.0 in vng 1.22, 2 vCPUs, 2 GB; 2026-11-29
+ 118570 /home/user/kernel/linux-7.0/rust/bindings/bindings_generated.rs
+ 127706 /tmp/bindings_formatted.rs
+ 246276 total
+== pub struct notifier_block {
+31918: #[repr(C)]
+31919: #[derive(Copy, Clone, MaybeZeroable)]
+31920: pub struct notifier_block {
+31921:     pub notifier_call: notifier_fn_t,
+31922:     pub next: *mut notifier_block,
+31923:     pub priority: ffi::c_int,
+31924: }
+== pub type notifier_fn_t
+31909:     }
+31910: }
+31911: pub type notifier_fn_t = ::core::option::Option<
+31912:     unsafe extern "C" fn(
+31913:         nb: *mut notifier_block,
+31914:         action: ffi::c_ulong,
+31915:         data: *mut ffi::c_void,
+31916:     ) -> ffi::c_int,
+31917: >;
+== pub fn register_module_notifier
+55594: }
+55595: extern "C" {
+55596:     pub fn register_module_notifier(nb: *mut notifier_block) -> ffi::c_int;
+55597: }
+== pub const NOTIFY_DONE
+4691: pub const SRCU_GET_STATE_COMPLETED: u32 = 1;
+4692: pub const NUM_ACTIVE_SRCU_POLL_OLDSTATE: u32 = 2;
+4693: pub const NOTIFY_DONE: u32 = 0;
+4694: pub const NOTIFY_OK: u32 = 1;
+4695: pub const NOTIFY_STOP_MASK: u32 = 32768;
+4696: pub const NOTIFY_BAD: u32 = 32770;
+== pub const module_state_MODULE_STATE_LIVE
+55469:     ) -> *mut module_kobject;
+55470: }
+55471: pub const module_state_MODULE_STATE_LIVE: module_state = 0;
+55472: pub const module_state_MODULE_STATE_COMING: module_state = 1;
+55473: pub const module_state_MODULE_STATE_GOING: module_state = 2;
+55474: pub const module_state_MODULE_STATE_UNFORMED: module_state = 3;
+== pub struct module {
+17189: #[repr(align(64))]
+17190: #[derive(Copy, Clone, MaybeZeroable)]
+17191: pub struct module {
+17192:     pub state: module_state,
+17193:     pub list: list_head,
+17194:     pub name: [ffi::c_char; 56usize],
+17195:     pub mkobj: module_kobject,
+17196:     pub modinfo_attrs: *mut module_attribute,
+17197:     pub version: *const ffi::c_char,
+17198:     pub srcversion: *const ffi::c_char,
+17199:     pub holders_dir: *mut kobject,
+== static inline functions bindgen cannot see
+57 helper files
+389
+14-
+15:__rust_helper void rust_helper_refcount_inc(refcount_t *r)
+16-{
+17-	refcount_inc(r);
+18-}
+19-
+pub fn refcount_inc(r: *mut refcount_t)
+
+######## ./ubuntu.sh inside vng with Ubuntu 7.0.0-44-generic (instead of a kmod VM)
+Skipping BTF generation for modwatch.ko due to unavailability of vmlinux
+7.0.0-44-generic
+[   30.534293] modwatch: loading out-of-tree module taints kernel.
+[   30.534300] modwatch: module verification failed: signature and/or required key missing - tainting kernel
+[   30.534656] modwatch: event 1: live modwatch
+[   30.775984] modwatch: event 2: coming dummy
+[   30.776111] modwatch: event 3: live dummy
+[   30.994398] modwatch: event 4: going dummy

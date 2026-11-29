@@ -1,0 +1,31 @@
+# kmod1 (e2-standard-2), Ubuntu 24.04, kernel 7.0.0-44-generic, 2026-11-29 (first module load after a fresh boot; probe Makefile with RUSTBIN)
+$ sh ~/code/ch02-lab/run.sh
+make -C /lib/modules/7.0.0-44-generic/build M=/home/user/code/probe/hello RUSTC=/usr/lib/rust-1.91/bin/rustc RUSTFMT=/usr/lib/rust-1.91/bin/rustfmt CLIPPY_DRIVER=/usr/lib/rust-1.91/bin/clippy-driver BINDGEN=bindgen-0.65 modules
+make[1]: Entering directory '/usr/src/linux-headers-7.0.0-44-generic'
+make[2]: Entering directory '/home/user/code/probe/hello'
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  RUSTC [M] rust_hello.o
+  MODPOST Module.symvers
+  CC [M]  rust_hello.mod.o
+  CC [M]  .module-common.o
+  LD [M]  rust_hello.ko
+  BTF [M] rust_hello.ko
+Skipping BTF generation for rust_hello.ko due to unavailability of vmlinux
+make[2]: Leaving directory '/home/user/code/probe/hello'
+make[1]: Leaving directory '/usr/src/linux-headers-7.0.0-44-generic'
+-rw-rw-r-- 1 user user 748448 Nov 29 02:01 rust_hello.ko
+license:        GPL
+name:           rust_hello
+vermagic:       7.0.0-44-generic SMP preempt mod_unload modversions 
+== before: 0
+== /sys/module/rust_hello/taint: OE
+[   64.690144] ch02: insmod rust_hello
+[   64.713731] rust_hello: loading out-of-tree module taints kernel.
+[   64.713739] rust_hello: module verification failed: signature and/or required key missing - tainting kernel
+[   64.713974] rust_hello: hello from Rust
+[   64.741324] rust_hello: goodbye from Rust
+tainted = 12288
+  bit 12 (4096): O = out-of-tree module
+  bit 13 (8192): E = unsigned module

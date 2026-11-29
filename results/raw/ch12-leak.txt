@@ -1,0 +1,5 @@
+# kmod3, Ubuntu 7.0.0-44-generic, 2026-11-29: code/ch12-block/leak.sh {rblk,null_blk,brd,rblk} 30
+rblk x30: bdev_cache 36 -> 36, request_queue 112 -> 112
+null_blk x30: bdev_cache 36 -> 36, request_queue 112 -> 112
+brd x30: bdev_cache 36 -> 36, request_queue 112 -> 112
+rblk x30: bdev_cache 36 -> 36, request_queue 112 -> 112

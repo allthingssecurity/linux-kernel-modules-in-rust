@@ -1,0 +1,93 @@
+# kmicro (e2-micro, 2 shared vCPUs, 1 GB + 2 GB swap, us-central1-a, free tier), Ubuntu 24.04, created with free-vm.sh kmicro, setup-vm.sh kmicro, rust-kernel.sh kmicro; kernel 7.0.0-44-generic; 2026-11-29; ~/chrun.sh ch07-sleep (clean build.sh timed, then run.sh; first module load after a VM reset)
+######## log: ch07
+## build.sh (clean, timed)
+make[2]: Leaving directory '/home/user/code/ch07-sleep/rlog'
+make[1]: Leaving directory '/usr/src/linux-headers-7.0.0-44-generic'
+make: Leaving directory '/home/user/code/ch07-sleep/rlog'
+-rw-rw-r-- 1 user user 1049088 Nov 29 08:11 rlog/rlog7.ko
+-rwxrwxr-x 2 user user  521008 Nov 29 08:11 tools/target/release/intr
+-rwxrwxr-x 2 user user  525928 Nov 29 08:11 tools/target/release/pollcheck
+-rwxrwxr-x 2 user user  516592 Nov 29 08:11 tools/target/release/rlogcat
+build.sh: 17.18 s wall, 220396 KB max RSS
+## run.sh
+[   70.291121] rlog7: loading out-of-tree module taints kernel.
+[   70.291129] rlog7: module verification failed: signature and/or required key missing - tainting kernel
+[   70.291705] rlog7: loaded
+== empty ring, O_NONBLOCK
+dd: error reading '/dev/rlog': Resource temporarily unavailable
+rlogcat exit status 0
+== empty ring, blocking read; a writer comes after 2 s
+0 1795939874.004831456 1750 late record
+head waited 2002 ms
+== a sleeping reader
+    PID STAT WCHAN                CMD
+   1757 S    RNvXs6_Csg6tZKzSInE9 cat /dev/rlog
+[<0>] _RNvXs6_Csg6tZKzSInE9_5rlog7NtB5_8RlogFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter+0xda/0x4c0 [rlog7]
+[<0>] _RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCsg6tZKzSInE9_5rlog78RlogFileE9read_iterB14_+0x22/0x70 [rlog7]
+[<0>] vfs_read+0x261/0x390
+[<0>] ksys_read+0x71/0xf0
+[<0>] __x64_sys_read+0x19/0x30
+[<0>] x64_sys_call+0x2554/0x26e0
+[<0>] do_syscall_64+0xd9/0x5a0
+[<0>] entry_SYSCALL_64_after_hwframe+0x76/0x7e
+== Ctrl-C (SIGINT) on a blocked cat, seen by strace
+read(3, 0x7d1c6fd0e000, 131072)         = ? ERESTARTSYS (To be restarted if SA_RESTART is set)
+--- SIGINT {si_signo=SIGINT, si_code=SI_USER, si_pid=1534, si_uid=1001} ---
++++ killed by SIGINT +++
+== SIGSTOP and SIGCONT on a blocked cat
+1 1795939878.594055657 1534 after the stop
+read(3, 0x70cb2f66a000, 131072)         = ? ERESTARTSYS (To be restarted if SA_RESTART is set)
+--- SIGSTOP {si_signo=SIGSTOP, si_code=SI_USER, si_pid=1534, si_uid=1001} ---
+--- stopped by SIGSTOP ---
+--- SIGCONT {si_signo=SIGCONT, si_code=SI_USER, si_pid=1534, si_uid=1001} ---
+read(3, "1 1795939878.594055657 1534 afte"..., 131072) = 43
+read(3, 0x70cb2f66a000, 131072)         = ? ERESTARTSYS (To be restarted if SA_RESTART is set)
+--- SIGTERM {si_signo=SIGTERM, si_code=SI_USER, si_pid=1534, si_uid=1001} ---
++++ killed by SIGTERM +++
+== SIGALRM with and without SA_RESTART
+  (SIGALRM handler ran)
+norestart: read = -1 after 1000 ms, Interrupted system call (os error 4)
+  (SIGALRM handler ran)
+restart: read = 43 after 3000 ms: 2 1795939883.603569874 1783 written at 3 s
+== poll and epoll
+/dev/rlog: poll = 1 after 0 ms, revents 0x1 ["POLLIN"]
+/dev/rlog: read = -1, Resource temporarily unavailable (os error 11)
+/dev/rlog: epoll_ctl(ADD) = -1, Operation not permitted (os error 1)
+/dev/kmsg: poll = 0 after 2002 ms, revents 0x0 []
+/dev/kmsg: read = -1, Resource temporarily unavailable (os error 11)
+/dev/kmsg: epoll_ctl(ADD) = 0
+== follow mode: two followers share the records
+-- follower 1:
+3 1795939886.133834703 1534 shared 1
+-- 2 records lost --
+6 1795939886.133991933 1534 shared 4
+-- 1 records lost --
+8 1795939886.134063340 1534 shared 6
+9 1795939886.134086239 1534 shared 7
+-- follower 2:
+4 1795939886.133868946 1534 shared 2
+5 1795939886.133964303 1534 shared 3
+-- 1 records lost --
+7 1795939886.134015867 1534 shared 5
+-- 2 records lost --
+10 1795939886.134116563 1534 shared 8
+11 1795939886.134139249 1534 shared 9
+12 1795939886.134163342 1534 shared 10
+== follow mode: a stopped follower misses records
+13 1795939886.942685692 1534 before 1
+14 1795939886.942711213 1534 before 2
+15 1795939886.942726115 1534 before 3
+-- 72 records lost --
+88 1795939887.245570439 1534 during 73
+...
+215 1795939887.247311375 1534 during 200
+follower 3 printed 132 lines
+== the stats timer
+[   90.289689] rlog7: 250 writes in the last 5 s, 3 readers waiting
+[   98.205940] rlog7: unloading: 266 written, 72 overwritten
+run.sh: 30.30 s wall
+## memory after
+               total        used        free      shared  buff/cache   available
+Mem:             953         317         115           0         629         635
+Swap:           2047           5        2042
+VRUN rc=0 secs=48

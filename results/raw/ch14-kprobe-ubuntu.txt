@@ -1,0 +1,62 @@
+# kmod2 (e2-standard-2, Ubuntu 24.04), under locked.sh, 7.0.0-44-generic, 2026-11-29
+$ ./ubuntu-bpftrace.sh
+Skipping BTF generation for uafc_arc.ko due to unavailability of vmlinux
+7.0.0-44-generic
+ftrace sees 0 uafc_arc functions
+stdin:1-2: WARNING: _RNvXs2_Cs1xttO2MBSbE_8uafc_arcNtB5_7UafFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter is not traceable (either non-existing, inlined, or marked as "notrace"); attaching to it will likely fail
+stdin:2-3: WARNING: _RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCs1xttO2MBSbE_8uafc_arc7UafFileE9read_iterB14_ is not traceable (either non-existing, inlined, or marked as "notrace"); attaching to it will likely fail
+Attaching 2 probes...
+cannot attach kprobe, Invalid argument
+ERROR: Error attaching probe: 'kretprobe:_RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCs1xttO2MBSbE_8uafc_arc7UafFileE9read_iterB14_'
+
+$ sudo tail -3 /sys/kernel/tracing/error_log
+[ 7382.616181] trace_kprobe: error: Event name is too long
+  Command: r:kprobes/r__RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCs1xttO2MBSbE_8uafc_arc7UafFileE9read_iterB14__0_2_bcc_24190 _RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCs1xttO2MBSbE_8uafc_arc7UafFileE9read_iterB14_
+                     ^
+
+$ ./ubuntu-kprobe-debug.sh
+== p:rk _RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCs1xttO2MBSbE_8uafc_arc7UafFileE9read_iterB14_
+sh: 1: echo: echo: I/O error
+== r:rk _RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCs1xttO2MBSbE_8uafc_arc7UafFileE9read_iterB14_
+sh: 1: echo: echo: I/O error
+== p:rk _RNvXs2_Cs1xttO2MBSbE_8uafc_arcNtB5_7UafFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter
+sh: 1: echo: echo: I/O error
+== r:rk _RNvXs2_Cs1xttO2MBSbE_8uafc_arcNtB5_7UafFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter
+sh: 1: echo: echo: I/O error
+== p:rk uafc_arc:_RNvXs2_Cs1xttO2MBSbE_8uafc_arcNtB5_7UafFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter
+sh: 1: echo: echo: I/O error
+== p:rk 0xffffffffc02a4410
+sh: 1: echo: echo: I/O error
+== p:ck misc_open (a C function, for comparison)
+ok
+== error_log
+[ 7385.421330] trace_kprobe: error: Failed to register probe event
+  Command: p:rk _RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCs1xttO2MBSbE_8uafc_arc7UafFileE9read_iterB14_
+                ^
+[ 7385.446119] trace_kprobe: error: Failed to register probe event
+  Command: r:rk _RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCs1xttO2MBSbE_8uafc_arc7UafFileE9read_iterB14_
+                ^
+[ 7385.471745] trace_kprobe: error: Failed to register probe event
+  Command: p:rk _RNvXs2_Cs1xttO2MBSbE_8uafc_arcNtB5_7UafFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter
+                ^
+[ 7385.498217] trace_kprobe: error: Failed to register probe event
+  Command: r:rk _RNvXs2_Cs1xttO2MBSbE_8uafc_arcNtB5_7UafFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter
+                ^
+[ 7385.767946] trace_kprobe: error: Failed to register probe event
+  Command: p:rk uafc_arc:_RNvXs2_Cs1xttO2MBSbE_8uafc_arcNtB5_7UafFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter
+                ^
+[ 7385.781870] trace_kprobe: error: Failed to register probe event
+  Command: p:rk 0xffffffffc02a4410
+                ^
+
+$ sudo dmesg | grep trace_kprobe | tail -6
+[ 7385.421298] trace_kprobe: Could not probe notrace function _RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCs1xttO2MBSbE_8uafc_arc7UafFileE9read_iterB14_ [uafc_arc]
+[ 7385.446083] trace_kprobe: Could not probe notrace function _RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCs1xttO2MBSbE_8uafc_arc7UafFileE9read_iterB14_ [uafc_arc]
+[ 7385.471702] trace_kprobe: Could not probe notrace function _RNvXs2_Cs1xttO2MBSbE_8uafc_arcNtB5_7UafFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter [uafc_arc]
+[ 7385.498185] trace_kprobe: Could not probe notrace function _RNvXs2_Cs1xttO2MBSbE_8uafc_arcNtB5_7UafFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter [uafc_arc]
+[ 7385.767917] trace_kprobe: Could not probe notrace function _RNvXs2_Cs1xttO2MBSbE_8uafc_arcNtB5_7UafFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter [uafc_arc]
+[ 7385.781840] trace_kprobe: Could not probe notrace function _RNvXs2_Cs1xttO2MBSbE_8uafc_arcNtB5_7UafFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter [uafc_arc]
+
+$ grep KPROBE_EVENTS_ON_NOTRACE /boot/config-$(uname -r)
+# CONFIG_KPROBE_EVENTS_ON_NOTRACE is not set
+(uafc_arc unloaded)

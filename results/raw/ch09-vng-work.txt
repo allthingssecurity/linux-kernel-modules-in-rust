@@ -1,0 +1,153 @@
+# knest1 (n2-standard-2), virtme-ng 1.22 guest booting Ubuntu's 7.0.0-44-generic (no KASAN, no lockdep), 2026-11-29; code/ch09-lifetimes/vng-tests.sh (VERBOSE=1: guest console lines carry [timestamps]; '== kernel log' is the guest's own dmesg, printed only when the guest survived)
+[   10.868451] virtme-init: starting script
+== work (7.0.0-44-generic)
+[   11.118327] ch09_work: loading out-of-tree module taints kernel.
+[   11.118335] ch09_work: module verification failed: signature and/or required key missing - tainting kernel
+[   11.118672] ch09_work: loaded: work queued, delay 0 jiffies
+[   11.118769] ch09_work: work: started, sleeping 3000 ms
+[   11.728974] ch09_work: unloading without waiting for the work
+rmmod ch09_work: succeeded after 85 ms
+[   14.157125] Oops: int3: 0000 [#1] SMP NOPTI
+[   14.159109] CPU: 0 UID: 0 PID: 176 Comm: kworker/0:2 Tainted: G           OE       7.0.0-44-generic #44~24.04.1-Ubuntu PREEMPT(lazy) 
+[   14.164269] Tainted: [O]=OOT_MODULE, [E]=UNSIGNED_MODULE
+[   14.166601] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[   14.172117] Workqueue: events 0xffffffffc05a6270
+[   14.174521] RIP: 0010:0xffffffffc05a608b
+[   14.176314] Code: cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc <cc> cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc
+[   14.184319] RSP: 0018:ffffccc50055fdb8 EFLAGS: 00000246
+[   14.186601] RAX: 0000000000000000 RBX: ffff89ef02933400 RCX: 0000000000000000
+[   14.189663] RDX: 0000000000000000 RSI: 0000000000000000 RDI: 0000000000000000
+[   14.192758] RBP: ffffccc50055fe38 R08: 0000000000000000 R09: 0000000000000000
+[   14.195883] R10: 0000000000000000 R11: 0000000000000000 R12: ffff89ef3e832880
+[   14.198975] R13: ffff89ef0424b0c0 R14: ffff89ef01059480 R15: ffff89ef02933410
+[   14.202062] FS:  0000000000000000(0000) GS:ffff89ef843db000(0000) knlGS:0000000000000000
+[   14.205709] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[   14.208247] CR2: 00005d8b3b147dd8 CR3: 0000000003e49006 CR4: 0000000000372ef0
+[   14.211364] Call Trace:
+[   14.212507]  <TASK>
+[   14.213492]  ? ___free_pages+0xda/0x100
+[   14.215189]  process_one_work+0x1af/0x430
+[   14.216995]  worker_thread+0x1bf/0x350
+[   14.218650]  ? __pfx_worker_thread+0x10/0x10
+[   14.220559]  kthread+0xfb/0x140
+[   14.222014]  ? __pfx_kthread+0x10/0x10
+[   14.223659]  ret_from_fork+0x1f8/0x2b0
+[   14.225334]  ? __pfx_kthread+0x10/0x10
+[   14.227000]  ret_from_fork_asm+0x1a/0x30
+[   14.228718]  </TASK>
+[   14.229746] Modules linked in: intel_rapl_msr intel_rapl_common intel_uncore_frequency_common joydev skx_edac_common nfit kvm_intel kvm irqbypass ghash_clmulni_intel aesni_intel rapl input_leds psmouse mac_hid serio_raw qemu_fw_cfg i2c_piix4 i2c_smbus pata_acpi overlay 9pnet_virtio virtiofs 9p 9pnet netfs [last unloaded: ch09_work(OE)]
+[   14.242239] ---[ end trace 0000000000000000 ]---
+[   14.244259] RIP: 0010:0xffffffffc05a608b
+[   14.244267] Code: cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc <cc> cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc
+[   14.244269] RSP: 0018:ffffccc50055fdb8 EFLAGS: 00000246
+[   14.244271] RAX: 0000000000000000 RBX: ffff89ef02933400 RCX: 0000000000000000
+[   14.244272] RDX: 0000000000000000 RSI: 0000000000000000 RDI: 0000000000000000
+[   14.244273] RBP: ffffccc50055fe38 R08: 0000000000000000 R09: 0000000000000000
+[   14.244274] R10: 0000000000000000 R11: 0000000000000000 R12: ffff89ef3e832880
+[   14.244275] R13: ffff89ef0424b0c0 R14: ffff89ef01059480 R15: ffff89ef02933410
+[   14.244276] FS:  0000000000000000(0000) GS:ffff89ef843db000(0000) knlGS:0000000000000000
+[   14.244278] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[   14.244279] CR2: 00005d8b3b147dd8 CR3: 0000000003e49006 CR4: 0000000000372ef0
+[   14.244300] Kernel panic - not syncing: Fatal exception in interrupt
+[   14.284996] Kernel Offset: 0x36000000 from 0xffffffff81000000 (relocation range: 0xffffffff80000000-0xffffffffbfffffff)
+== (vng exit status 0)
+[   10.562968] virtme-init: starting script
+== work (7.0.0-44-generic)
+[   10.821565] ch09_work: loading out-of-tree module taints kernel.
+[   10.821572] ch09_work: module verification failed: signature and/or required key missing - tainting kernel
+[   10.821997] ch09_work: loaded: work queued, delay 3000 jiffies
+[   11.456824] ch09_work: unloading without waiting for the work
+rmmod ch09_work: succeeded after 97 ms
+[   13.846048] Oops: int3: 0000 [#1] SMP NOPTI
+[   13.848084] CPU: 0 UID: 0 PID: 87 Comm: kworker/0:2 Tainted: G           OE       7.0.0-44-generic #44~24.04.1-Ubuntu PREEMPT(lazy) 
+[   13.853168] Tainted: [O]=OOT_MODULE, [E]=UNSIGNED_MODULE
+[   13.855477] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[   13.860363] Workqueue: events 0xffffffffc03a6270
+[   13.862404] RIP: 0010:0xffffffffc03a6271
+[   13.864137] Code: cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc <cc> cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc
+[   13.872073] RSP: 0018:ffffcd6ec0263e40 EFLAGS: 00000246
+[   13.874363] RAX: ffffffffc03a6270 RBX: ffff8d4a41242000 RCX: 0000000000000000
+[   13.877489] RDX: 0000000000000000 RSI: 0000000000000000 RDI: ffff8d4a410c1810
+[   13.880606] RBP: ffffcd6ec0263e88 R08: 0000000000000000 R09: 0000000000000000
+[   13.883978] R10: 0000000000000000 R11: 0000000000000000 R12: ffff8d4a7e832880
+[   13.887128] R13: ffff8d4a43dab0c0 R14: ffff8d4a41a10000 R15: ffff8d4a410c1810
+[   13.890281] FS:  0000000000000000(0000) GS:ffff8d4ad15db000(0000) knlGS:0000000000000000
+[   13.893759] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[   13.896291] CR2: 00007ef112edbae0 CR3: 0000000003ee2005 CR4: 0000000000372ef0
+[   13.899402] Call Trace:
+[   13.900535]  <TASK>
+[   13.901519]  ? process_one_work+0x1af/0x430
+[   13.903606]  worker_thread+0x1bf/0x350
+[   13.905350]  ? __pfx_worker_thread+0x10/0x10
+[   13.907277]  kthread+0xfb/0x140
+[   13.908787]  ? __pfx_kthread+0x10/0x10
+[   13.910494]  ret_from_fork+0x1f8/0x2b0
+[   13.912171]  ? __pfx_kthread+0x10/0x10
+[   13.913949]  ret_from_fork_asm+0x1a/0x30
+[   13.915697]  </TASK>
+[   13.916726] Modules linked in: intel_rapl_msr intel_rapl_common intel_uncore_frequency_common joydev skx_edac_common nfit kvm_intel kvm irqbypass ghash_clmulni_intel aesni_intel rapl input_leds psmouse serio_raw mac_hid qemu_fw_cfg i2c_piix4 i2c_smbus pata_acpi overlay 9pnet_virtio virtiofs 9p 9pnet netfs [last unloaded: ch09_work(OE)]
+[   13.928762] ---[ end trace 0000000000000000 ]---
+[   13.930618] RIP: 0010:0xffffffffc03a6271
+[   13.930625] Code: cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc <cc> cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc
+[   13.930627] RSP: 0018:ffffcd6ec0263e40 EFLAGS: 00000246
+[   13.930629] RAX: ffffffffc03a6270 RBX: ffff8d4a41242000 RCX: 0000000000000000
+[   13.930630] RDX: 0000000000000000 RSI: 0000000000000000 RDI: ffff8d4a410c1810
+[   13.930631] RBP: ffffcd6ec0263e88 R08: 0000000000000000 R09: 0000000000000000
+[   13.930632] R10: 0000000000000000 R11: 0000000000000000 R12: ffff8d4a7e832880
+[   13.930633] R13: ffff8d4a43dab0c0 R14: ffff8d4a41a10000 R15: ffff8d4a410c1810
+[   13.930634] FS:  0000000000000000(0000) GS:ffff8d4ad15db000(0000) knlGS:0000000000000000
+[   13.930636] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[   13.930637] CR2: 00007ef112edbae0 CR3: 0000000003ee2005 CR4: 0000000000372ef0
+[   13.930657] Kernel panic - not syncing: Fatal exception in interrupt
+[   13.967564] Kernel Offset: 0x28e00000 from 0xffffffff81000000 (relocation range: 0xffffffff80000000-0xffffffffbfffffff)
+== (vng exit status 0)
+[   10.207666] virtme-init: starting script
+== work (7.0.0-44-generic)
+[   10.463438] ch09_work: loading out-of-tree module taints kernel.
+[   10.463446] ch09_work: module verification failed: signature and/or required key missing - tainting kernel
+[   10.463822] ch09_work: loaded: work queued, delay 0 jiffies
+[   10.463962] ch09_work: work: started, sleeping 3000 ms
+[   11.099148] ch09_work: unloading: flushing the work first
+[   13.521035] ch09_work: work: done
+[   13.521072] ch09_work: unloading: the work has finished
+rmmod ch09_work: succeeded after 2525 ms
+waited 5 s
+== kernel log
+ch09_work: loading out-of-tree module taints kernel.
+ch09_work: module verification failed: signature and/or required key missing - tainting kernel
+ch09_work: loaded: work queued, delay 0 jiffies
+ch09_work: work: started, sleeping 3000 ms
+ch09_work: unloading: flushing the work first
+ch09_work: work: done
+ch09_work: unloading: the work has finished
+[   18.634610] virtme-init: script returned {0}
+Powering off.
+[   18.820997] ACPI: PM: Preparing to enter system sleep state S5
+[   18.821088] kvm: exiting hardware virtualization
+[   18.826117] reboot: Power down
+== (vng exit status 0)
+[   10.945035] virtme-init: starting script
+== work (7.0.0-44-generic)
+[   11.209207] ch09_work: loading out-of-tree module taints kernel.
+[   11.209214] ch09_work: module verification failed: signature and/or required key missing - tainting kernel
+[   11.209537] ch09_work: loaded: work queued, delay 3000 jiffies
+[   11.844038] ch09_work: unloading: flushing the work first
+[   11.844051] ch09_work: work: started, sleeping 0 ms
+[   11.844054] ch09_work: work: done
+[   11.844058] ch09_work: unloading: the work has finished
+rmmod ch09_work: succeeded after 97 ms
+waited 5 s
+== kernel log
+ch09_work: loading out-of-tree module taints kernel.
+ch09_work: module verification failed: signature and/or required key missing - tainting kernel
+ch09_work: loaded: work queued, delay 3000 jiffies
+ch09_work: unloading: flushing the work first
+ch09_work: work: started, sleeping 0 ms
+ch09_work: work: done
+ch09_work: unloading: the work has finished
+[   16.944100] virtme-init: script returned {0}
+Powering off.
+[   17.107977] ACPI: PM: Preparing to enter system sleep state S5
+[   17.108183] kvm: exiting hardware virtualization
+[   17.112425] reboot: Power down
+== (vng exit status 0)

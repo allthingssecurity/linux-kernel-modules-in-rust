@@ -1,0 +1,137 @@
+# kver2 (e2-standard-2, fresh lab VM), Ubuntu 7.0.0-44-generic, 2026-11-29. Stock-kernel parts of chapter 13 (no knest*.sh).
+### run.sh, first run on a fresh boot
+-rwxrwxr-x 2 user user 526048 Nov 29 04:59 target/release/binderctl
+== config
+# CONFIG_RUST_PHYLIB_ABSTRACTIONS is not set
+CONFIG_AX88796B_PHY=m
+CONFIG_DRM_PANIC_SCREEN="user"
+# CONFIG_DRM_PANIC_SCREEN_QR_CODE is not set
+CONFIG_ANDROID_BINDER_IPC=m
+# CONFIG_ANDROID_BINDER_IPC_RUST is not set
+CONFIG_ANDROID_BINDERFS=m
+CONFIG_ANDROID_BINDER_DEVICES=""
+# CONFIG_BLK_DEV_RUST_NULL is not set
+# CONFIG_NOVA_CORE is not set
+# CONFIG_DRM_NOVA is not set
+== modinfo binder_linux
+filename:       /lib/modules/7.0.0-44-generic/kernel/drivers/android/binder_linux.ko.zst
+license:        GPL v2
+description:    Driver for Android binder device
+author:         Google, Inc.
+depends:        
+intree:         Y
+parm:           alloc_debug_mask:uint
+parm:           debug_mask:uint
+parm:           devices:charp
+binder_linux: 1251 symbols, 0 Rust (_RN...), e.g. __tp_func_binder_ioctl
+== modinfo ax88796b
+filename:       /lib/modules/7.0.0-44-generic/kernel/drivers/net/phy/ax88796b.ko.zst
+license:        GPL
+author:         Michael Schmitz <schmitzmic@gmail.com>
+description:    Asix PHY driver
+depends:        
+intree:         Y
+ax88796b: 51 symbols, 0 Rust (_RN...), e.g. __pfx_asix_ax88772a_read_status
+== load binder_linux, mount binderfs
+binder_linux 253952 0 [permanent], Live 0x0000000000000000
+binder /dev/binderfs binder rw,relatime,max=1048576,stats=global 0 0
+total 0
+crw------- 1 root root 238, 0 Nov 29 04:59 binder-control
+drwxr-xr-x 3 root root      0 Nov 29 04:59 binder_logs
+drwxr-xr-x 2 root root      0 Nov 29 04:59 features
+== a device of our own
+added /dev/binderfs/kmodbook: char 238:1
+/dev/binderfs/kmodbook: protocol version 8
+crw------- 1 root root 238, 0 Nov 29 04:59 binder-control
+drwxr-xr-x 3 root root      0 Nov 29 04:59 binder_logs
+drwxr-xr-x 2 root root      0 Nov 29 04:59 features
+crw------- 1 root root 238, 1 Nov 29 04:59 kmodbook
+failed_transaction_log
+proc
+state
+state_hashed
+stats
+transaction_log
+transactions
+transactions_hashed
+binder stats:
+proc: active 0 total 1
+thread: active 0 total 1
+rmmod: ERROR: ../libkmod/libkmod-module.c:856 kmod_module_remove_module() could not remove 'binder_linux': Device or resource busy
+rmmod: ERROR: could not remove module binder_linux: Device or resource busy
+== load ax88796b
+Asix Electronics AX88772A
+Asix Electronics AX88772C
+Asix Electronics AX88796B
+### run.sh twice more (third run, lines of interest)
+binder_linux 253952 0 [permanent], Live 0x0000000000000000
+total 0
+added /dev/binderfs/kmodbook: char 238:1
+/dev/binderfs/kmodbook: protocol version 8
+proc: active 0 total 3
+thread: active 0 total 3
+### BUG: chapter 2's src.sh (sparse clone at ~/src/linux-7.0), then the ORIGINAL get-source.sh skips the tarball and count.sh counts a tree without drivers/
+028ef9c96 Linux 7.0
+296M	/home/user/src/linux-7.0
+perf version 7.0.14
+what           files   lines  unsafe  SAFETY bindings c_lines
+find: ‘drivers/android/binder’: No such file or directory
+find: ‘drivers/android/binder’: No such file or directory
+binder             0       0       0       0        0       0
+find: ‘drivers/gpu/nova-core’: No such file or directory
+find: ‘drivers/gpu/nova-core’: No such file or directory
+nova-core          0       0       0       0        0       0
+find: ‘drivers/gpu/drm/nova’: No such file or directory
+find: ‘drivers/gpu/drm/nova’: No such file or directory
+nova-drm           0       0       0       0        0       0
+find: ‘drivers/gpu/drm/tyr’: No such file or directory
+find: ‘drivers/gpu/drm/tyr’: No such file or directory
+tyr                0       0       0       0        0       0
+find: ‘drivers/net/phy/ax88796b_rust.rs’: No such file or directory
+find: ‘drivers/net/phy/ax88796b_rust.rs’: No such file or directory
+ax88796b           0       0       0       0        0       0
+find: ‘drivers/net/phy/qt2025.rs’: No such file or directory
+find: ‘drivers/net/phy/qt2025.rs’: No such file or directory
+qt2025             0       0       0       0        0       0
+drm_panic_qr       1    1016       3       3        0       0
+find: ‘drivers/block/rnull’: No such file or directory
+find: ‘drivers/block/rnull’: No such file or directory
+rnull              0       0       0       0        0       0
+# abstractions they use
+kernel-crate     146   47882    1521    1805     1864       0
+block              6     974      36      40       53       0
+net-phy            2    1131      41      43       60       0
+list               4    2179      73      87        0       0
+drm                6     997      53      60       84       0
+# C, for comparison
+### after the get-source.sh fix: get-source.sh, get-asahi.sh, count.sh ~/src/linux-7.0 ~/src/asahi
+028ef9c96 Linux 7.0
+perf version 7.0.14
+030248d39b401c94695c9f7df2fed630d35120cd Fri Jun 19 22:00:11 2026 +0200
+what           files   lines  unsafe  SAFETY bindings c_lines
+binder            18    9328     139     153       68    1143
+nova-core         36   10564      30      83        3       0
+nova-drm           4     212       0       0        0       0
+tyr                6     620       0       3        0       0
+ax88796b           1     133       0       0        0       0
+qt2025             1     110       0       0        0       0
+drm_panic_qr       1    1016       3       3        0       0
+rnull              2     361       0       0        0       0
+asahi-agx         45   20949      89     114        2       0
+# abstractions they use
+kernel-crate     146   47882    1521    1805     1864       0
+block              6     974      36      40       53       0
+net-phy            2    1131      41      43       60       0
+list               4    2179      73      87        0       0
+drm                6     997      53      60       84       0
+# C, for comparison
+binder.c       9366 lines (binder.c, binder_alloc.c/.h, binder_internal.h)
+ax88796b.c     130 lines
+null_blk       3327 lines
+brd.c          443 lines
+2.0G	/home/user/src/linux-7.0
+17M	/home/user/src/asahi
+### other source facts (wc -l, diff, sed -n)
+rnull configfs.rs 261, rnull.rs 100; null_blk zoned.c 813; rust_binderfs.c 790; binderfs.c 786; diff changed lines 206; nova-core regs/macros.rs 739
+tyr driver.rs 63-66: SAFETY: This will be removed in a future patch. (x2); gen_disk.rs 143-146: TODO comment + owner: core::ptr::null_mut()
+asahi-7.0.13-1 rust/kernel: 165 files, 53998 lines

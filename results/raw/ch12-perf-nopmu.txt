@@ -1,0 +1,5 @@
+# kmod3, Ubuntu 7.0.0-44-generic, 2026-11-29: first perf.sh run, perf stat on CPU 1 during fio
+== rblk: 227677 IOPS
+2003.20,task-clock
+<not supported>,cycles
+<not supported>,instructions

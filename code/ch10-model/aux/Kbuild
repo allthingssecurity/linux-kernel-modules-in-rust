@@ -1,0 +1,1 @@
+obj-m := ch10_aux.o

@@ -1,0 +1,94 @@
+# kmicro (e2-micro, 2 shared vCPUs, 1 GB + 2 GB swap, us-central1-a, free tier), Ubuntu 24.04, created with free-vm.sh kmicro, setup-vm.sh kmicro, rust-kernel.sh kmicro; kernel 7.0.0-44-generic; 2026-11-29; ~/chrun.sh ch05-chardev: clean build.sh timed, then run.sh (first ch05 run after a VM reset)
+## build.sh (clean, timed)
+make[2]: Leaving directory '/home/user/code/ch05-chardev/rlog_c'
+make[1]: Leaving directory '/usr/src/linux-headers-7.0.0-44-generic'
+make: Leaving directory '/home/user/code/ch05-chardev/rlog_c'
+-rw-rw-r-- 1 user user 880088 Nov 29 07:55 rlog/rlog5.ko
+-rw-rw-r-- 1 user user 376560 Nov 29 07:55 rlog_c/rlog5_c.ko
+-rwxrwxr-x 2 user user 515784 Nov 29 07:56 tools/target/release/efault
+-rwxrwxr-x 2 user user 515592 Nov 29 07:56 tools/target/release/vecio
+build.sh: 21.93 s wall, 206132 KB max RSS
+## run.sh
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+== kernel 7.0.0-44-generic
+[  103.079159] rlog5: loading out-of-tree module taints kernel.
+[  103.079171] rlog5: module verification failed: signature and/or required key missing - tainting kernel
+[  103.079689] rlog5: loaded, 128 records of 256 bytes
+crw------- 1 root root 10, 263 Nov 29 07:56 /dev/rlog
+major:minor 10:263
+== three writes, then cat
+0 1795938967.054031388 2070 first record
+1 1795938967.054048058 2070 no newline
+2 1795938967.054059510 2070 third record
+== cat again: the ring is empty
+cat exit status 0
+== one read per record
+read(3, "3 1795938967.056874731 2070 alph"..., 131072) = 34
+3 1795938967.056874731 2070 alpha
+read(3, "4 1795938967.056888978 2070 beta"..., 131072) = 33
+4 1795938967.056888978 2070 beta
+read(3, "", 131072)                     = 0
+== a 300-byte record
+tr: write error: Invalid argument
+write failed
+== a 16-byte read buffer
+dd: error reading '/dev/rlog': Invalid argument
+0+0 records in
+0+0 records out
+0 bytes copied, 4.9373e-05 s, 0.0 kB/s
+5 1795938967.076437623 2070 a record longer than sixteen bytes
+== 200 writes into 128 slots
+128
+78 1795938967.081758395 2070 record 73
+205 1795938967.083377361 2070 record 200
+== bad buffers (rlog5)
+buffer at 0x10: read = -1, Bad address (os error 14)
+16 mapped bytes, then a hole: read = -1, Bad address (os error 14)
+  the first 16 bytes now hold "206 1795938967.0"
+good buffer: read = 61
+  206 1795938967.090329493 2494 one record for the efault test
+good buffer again: read = 0
+== writev and lseek
+writev of 2 segments = 25
+read = 55: 207 1795938967.091538219 2495 two segments, one record
+lseek = -1, Illegal seek (os error 29)
+== an open file and the module's use count
+Module                  Size  Used by
+rlog5                  16384  0
+[  106.230673] rlog5: unloading: 208 written, 72 overwritten
+== the C twin
+0 1795938970.247917828 2070 first record
+Module                  Size  Used by
+rlog5_c                16384  1
+== bad buffers (rlog5_c)
+buffer at 0x10: read = -1, Bad address (os error 14)
+16 mapped bytes, then a hole: read = -1, Bad address (os error 14)
+  the first 16 bytes now hold "1 1795938973.252"
+good buffer: read = 59
+  1 1795938973.252577180 2524 one record for the efault test
+good buffer again: read = 0
+== bad buffers (rlog5_c wrong_efault=1)
+buffer at 0x10: read = 59
+16 mapped bytes, then a hole: read = 0
+  the first 16 bytes now hold "\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
+good buffer: read = 0
+good buffer again: read = 0
+[  106.313473] rlog5_c: loaded, 128 records of 256 bytes
+[  109.362881] rlog5_c: unloading: 2 written, 0 overwritten
+[  109.393352] rlog5_c: loaded, 128 records of 256 bytes
+[  109.436944] rlog5_c: unloading: 1 written, 0 overwritten
+== sizes
+   text	   data	    bss	    dec	    hex	filename
+   8550	   1488	      8	  10046	   273e	rlog/rlog5.ko
+   4545	   1648	     40	   6233	   1859	rlog_c/rlog5_c.ko
+run.sh: 9.23 s wall
+## memory after
+               total        used        free      shared  buff/cache   available
+Mem:             953         316         160           0         586         636
+Swap:           2047           3        2044
+VRUN rc=0 secs=32

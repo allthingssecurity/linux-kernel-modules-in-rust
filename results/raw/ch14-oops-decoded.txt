@@ -1,0 +1,201 @@
+# knest2, test kernel 7.0 tree, 2026-11-29 (decode_stacktrace.sh of ch14-oops.txt)
+rsoops: loading out-of-tree module taints kernel.
+Oops: general protection fault, probably for non-canonical address 0xdffffc0000000000: 0000 [#1] SMP KASAN NOPTI
+KASAN: null-ptr-deref in range [0x0000000000000000-0x0000000000000007]
+CPU: 0 UID: 0 PID: 781 Comm: insmod Tainted: G           O     N  7.0.0 #1 PREEMPT(lazy)
+Tainted: [O]=OOT_MODULE, [N]=TEST
+Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+RIP: 0010:rsoops::rec_len (/usr/lib/rust-1.91/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:2114) rsoops
+Code: 90 90 90 90 90 90 90 90 90 90 90 90 90 90 53 48 83 ec 40 48 b8 00 00 00 00 00 fc ff df 40 f6 c7 03 75 1b 48 89 f9 48 c1 e9 03 <0f> b6 04 01 84 c0 75 7a 8b 07 48 83 c4 40 5b c3 cc cc cc cc 48 c7
+All code
+========
+   0:	90                   	nop
+   1:	90                   	nop
+   2:	90                   	nop
+   3:	90                   	nop
+   4:	90                   	nop
+   5:	90                   	nop
+   6:	90                   	nop
+   7:	90                   	nop
+   8:	90                   	nop
+   9:	90                   	nop
+   a:	90                   	nop
+   b:	90                   	nop
+   c:	90                   	nop
+   d:	90                   	nop
+   e:	53                   	push   %rbx
+   f:	48 83 ec 40          	sub    $0x40,%rsp
+  13:	48 b8 00 00 00 00 00 	movabs $0xdffffc0000000000,%rax
+  1a:	fc ff df 
+  1d:	40 f6 c7 03          	test   $0x3,%dil
+  21:	75 1b                	jne    0x3e
+  23:	48 89 f9             	mov    %rdi,%rcx
+  26:	48 c1 e9 03          	shr    $0x3,%rcx
+  2a:*	0f b6 04 01          	movzbl (%rcx,%rax,1),%eax		<-- trapping instruction
+  2e:	84 c0                	test   %al,%al
+  30:	75 7a                	jne    0xac
+  32:	8b 07                	mov    (%rdi),%eax
+  34:	48 83 c4 40          	add    $0x40,%rsp
+  38:	5b                   	pop    %rbx
+  39:	c3                   	ret
+  3a:	cc                   	int3
+  3b:	cc                   	int3
+  3c:	cc                   	int3
+  3d:	cc                   	int3
+  3e:	48                   	rex.W
+  3f:	c7                   	.byte 0xc7
+
+Code starting with the faulting instruction
+===========================================
+   0:	0f b6 04 01          	movzbl (%rcx,%rax,1),%eax
+   4:	84 c0                	test   %al,%al
+   6:	75 7a                	jne    0x82
+   8:	8b 07                	mov    (%rdi),%eax
+   a:	48 83 c4 40          	add    $0x40,%rsp
+   e:	5b                   	pop    %rbx
+   f:	c3                   	ret
+  10:	cc                   	int3
+  11:	cc                   	int3
+  12:	cc                   	int3
+  13:	cc                   	int3
+  14:	48                   	rex.W
+  15:	c7                   	.byte 0xc7
+RSP: 0018:ffff8880075b78d0 EFLAGS: 00010246
+RAX: dffffc0000000000 RBX: 0000000000000000 RCX: 0000000000000000
+RDX: 0000000000000000 RSI: 0000000000000004 RDI: 0000000000000000
+RBP: ffff8880075b7ce0 R08: ffffffffc0248043 R09: 1ffffffff8049008
+R10: dffffc0000000000 R11: fffffbfff8049009 R12: ffff888005951e00
+R13: 0000000080000000 R14: dffffc0000000000 R15: ffff8880075b7928
+FS:  00007fc3bae80080(0000) GS:ffff8880c3971000(0000) knlGS:0000000000000000
+CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+CR2: 00005564a3fb6d40 CR3: 00000000030ac001 CR4: 0000000000372ef0
+Call Trace:
+<TASK>
+? rust_helper_atomic_read_acquire (./include/linux/atomic/atomic-arch-fallback.h:479)
+ init_module (/usr/lib/rust-1.91/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:2114) rsoops
+do_one_initcall (init/main.c:1382)
+? __pfx_init_module (/home/user/code/ch14-debug/oops/rsoops.rs/@/rsoops.d002e7a289cc2637-cgu.0:33) rsoops
+? _raw_spin_unlock_irqrestore (./arch/x86/include/asm/irqflags.h:42 ./arch/x86/include/asm/irqflags.h:119 ./arch/x86/include/asm/irqflags.h:159 ./include/linux/spinlock_api_smp.h:178 kernel/locking/spinlock.c:194)
+? stack_depot_save_flags (lib/stackdepot.c:730)
+? kasan_save_track (./arch/x86/include/asm/current.h:25 mm/kasan/common.c:70 mm/kasan/common.c:79)
+? kasan_save_track (mm/kasan/common.c:58 mm/kasan/common.c:78)
+? __kasan_kmalloc (mm/kasan/common.c:419)
+? do_init_module (kernel/module/main.c:3035)
+? __se_sys_finit_module (kernel/module/main.c:? kernel/module/main.c:3725 kernel/module/main.c:3751 kernel/module/main.c:3735)
+? do_syscall_64 (arch/x86/entry/syscall_64.c:?)
+? entry_SYSCALL_64_after_hwframe (arch/x86/entry/entry_64.S:130)
+? kasan_unpoison (mm/kasan/shadow.c:156 mm/kasan/shadow.c:182)
+? __asan_register_globals (mm/kasan/generic.c:242)
+do_init_module (kernel/module/main.c:3046)
+__se_sys_finit_module (kernel/module/main.c:? kernel/module/main.c:3725 kernel/module/main.c:3751 kernel/module/main.c:3735)
+do_syscall_64 (arch/x86/entry/syscall_64.c:?)
+? entry_SYSCALL_64_after_hwframe (arch/x86/entry/entry_64.S:130)
+? clear_bhb_loop (arch/x86/entry/entry_64.S:1548)
+entry_SYSCALL_64_after_hwframe (arch/x86/entry/entry_64.S:130)
+RIP: 0033:0x7fc3bafa84ed
+Code: ff c3 66 2e 0f 1f 84 00 00 00 00 00 90 f3 0f 1e fa 48 89 f8 48 89 f7 48 89 d6 48 89 ca 4d 89 c2 4d 89 c8 4c 8b 4c 24 08 0f 05 <48> 3d 01 f0 ff ff 73 01 c3 48 8b 0d fb c8 0d 00 f7 d8 64 89 01 48
+All code
+========
+   0:	ff c3                	inc    %ebx
+   2:	66 2e 0f 1f 84 00 00 	cs nopw 0x0(%rax,%rax,1)
+   9:	00 00 00 
+   c:	90                   	nop
+   d:	f3 0f 1e fa          	endbr64
+  11:	48 89 f8             	mov    %rdi,%rax
+  14:	48 89 f7             	mov    %rsi,%rdi
+  17:	48 89 d6             	mov    %rdx,%rsi
+  1a:	48 89 ca             	mov    %rcx,%rdx
+  1d:	4d 89 c2             	mov    %r8,%r10
+  20:	4d 89 c8             	mov    %r9,%r8
+  23:	4c 8b 4c 24 08       	mov    0x8(%rsp),%r9
+  28:	0f 05                	syscall
+  2a:*	48 3d 01 f0 ff ff    	cmp    $0xfffffffffffff001,%rax		<-- trapping instruction
+  30:	73 01                	jae    0x33
+  32:	c3                   	ret
+  33:	48 8b 0d fb c8 0d 00 	mov    0xdc8fb(%rip),%rcx        # 0xdc935
+  3a:	f7 d8                	neg    %eax
+  3c:	64 89 01             	mov    %eax,%fs:(%rcx)
+  3f:	48                   	rex.W
+
+Code starting with the faulting instruction
+===========================================
+   0:	48 3d 01 f0 ff ff    	cmp    $0xfffffffffffff001,%rax
+   6:	73 01                	jae    0x9
+   8:	c3                   	ret
+   9:	48 8b 0d fb c8 0d 00 	mov    0xdc8fb(%rip),%rcx        # 0xdc90b
+  10:	f7 d8                	neg    %eax
+  12:	64 89 01             	mov    %eax,%fs:(%rcx)
+  15:	48                   	rex.W
+RSP: 002b:00007ffc1f9ab858 EFLAGS: 00000246 ORIG_RAX: 0000000000000139
+RAX: ffffffffffffffda RBX: 00005564a6cd47e0 RCX: 00007fc3bafa84ed
+RDX: 0000000000000000 RSI: 00005564a6cd32a0 RDI: 0000000000000003
+RBP: 00007ffc1f9ab910 R08: 0000000000000040 R09: 0000000000000008
+R10: 00007fc3bb085b20 R11: 0000000000000246 R12: 00005564a6cd32a0
+R13: 0000000000000000 R14: 00005564a6cd47a0 R15: 00005564a6cd32a0
+</TASK>
+Modules linked in: rsoops(O+)
+---[ end trace 0000000000000000 ]---
+RIP: 0010:rsoops::rec_len (/usr/lib/rust-1.91/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:2114) rsoops
+Code: 90 90 90 90 90 90 90 90 90 90 90 90 90 90 53 48 83 ec 40 48 b8 00 00 00 00 00 fc ff df 40 f6 c7 03 75 1b 48 89 f9 48 c1 e9 03 <0f> b6 04 01 84 c0 75 7a 8b 07 48 83 c4 40 5b c3 cc cc cc cc 48 c7
+All code
+========
+   0:	90                   	nop
+   1:	90                   	nop
+   2:	90                   	nop
+   3:	90                   	nop
+   4:	90                   	nop
+   5:	90                   	nop
+   6:	90                   	nop
+   7:	90                   	nop
+   8:	90                   	nop
+   9:	90                   	nop
+   a:	90                   	nop
+   b:	90                   	nop
+   c:	90                   	nop
+   d:	90                   	nop
+   e:	53                   	push   %rbx
+   f:	48 83 ec 40          	sub    $0x40,%rsp
+  13:	48 b8 00 00 00 00 00 	movabs $0xdffffc0000000000,%rax
+  1a:	fc ff df 
+  1d:	40 f6 c7 03          	test   $0x3,%dil
+  21:	75 1b                	jne    0x3e
+  23:	48 89 f9             	mov    %rdi,%rcx
+  26:	48 c1 e9 03          	shr    $0x3,%rcx
+  2a:*	0f b6 04 01          	movzbl (%rcx,%rax,1),%eax		<-- trapping instruction
+  2e:	84 c0                	test   %al,%al
+  30:	75 7a                	jne    0xac
+  32:	8b 07                	mov    (%rdi),%eax
+  34:	48 83 c4 40          	add    $0x40,%rsp
+  38:	5b                   	pop    %rbx
+  39:	c3                   	ret
+  3a:	cc                   	int3
+  3b:	cc                   	int3
+  3c:	cc                   	int3
+  3d:	cc                   	int3
+  3e:	48                   	rex.W
+  3f:	c7                   	.byte 0xc7
+
+Code starting with the faulting instruction
+===========================================
+   0:	0f b6 04 01          	movzbl (%rcx,%rax,1),%eax
+   4:	84 c0                	test   %al,%al
+   6:	75 7a                	jne    0x82
+   8:	8b 07                	mov    (%rdi),%eax
+   a:	48 83 c4 40          	add    $0x40,%rsp
+   e:	5b                   	pop    %rbx
+   f:	c3                   	ret
+  10:	cc                   	int3
+  11:	cc                   	int3
+  12:	cc                   	int3
+  13:	cc                   	int3
+  14:	48                   	rex.W
+  15:	c7                   	.byte 0xc7
+RSP: 0018:ffff8880075b78d0 EFLAGS: 00010246
+RAX: dffffc0000000000 RBX: 0000000000000000 RCX: 0000000000000000
+RDX: 0000000000000000 RSI: 0000000000000004 RDI: 0000000000000000
+RBP: ffff8880075b7ce0 R08: ffffffffc0248043 R09: 1ffffffff8049008
+R10: dffffc0000000000 R11: fffffbfff8049009 R12: ffff888005951e00
+R13: 0000000080000000 R14: dffffc0000000000 R15: ffff8880075b7928
+FS:  00007fc3bae80080(0000) GS:ffff8880c3971000(0000) knlGS:0000000000000000
+CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+CR2: 00005564a3fb6d40 CR3: 00000000030ac001 CR4: 0000000000372ef0

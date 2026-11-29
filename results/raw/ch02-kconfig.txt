@@ -1,0 +1,13 @@
+# kmod1 (e2-standard-2), Ubuntu 24.04, kernel 7.0.0-44-generic, 2026-11-29
+$ sh ~/code/ch02-lab/kconfig.sh
+== /boot/config-7.0.0-1018-gcp
+CONFIG_RUST_IS_AVAILABLE=y
+# CONFIG_RUST is not set
+CONFIG_HAVE_RUST=y
+== /boot/config-7.0.0-44-generic
+CONFIG_RUST_IS_AVAILABLE=y
+CONFIG_RUST=y
+CONFIG_HAVE_RUST=y
+CONFIG_RUSTC_VERSION_TEXT="rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball)"
+CONFIG_RUST_OVERFLOW_CHECKS=y
+== running: 7.0.0-44-generic

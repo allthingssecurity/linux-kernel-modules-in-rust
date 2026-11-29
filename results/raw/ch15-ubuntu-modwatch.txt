@@ -1,0 +1,8 @@
+# kmod3 (e2-standard-2, Ubuntu 24.04, 7.0.0-44-generic), under locked.sh, 2026-11-29
+$ ./ubuntu.sh
+Skipping BTF generation for modwatch.ko due to unavailability of vmlinux
+7.0.0-44-generic
+[ 6050.132475] modwatch: event 1: live modwatch
+[ 6050.166417] modwatch: event 2: coming dummy
+[ 6050.166507] modwatch: event 3: live dummy
+[ 6050.190462] modwatch: event 4: going dummy

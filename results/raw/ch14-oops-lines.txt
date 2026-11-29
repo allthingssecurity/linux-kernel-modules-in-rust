@@ -1,0 +1,99 @@
+# knest2 (n2-standard-4), test kernel 7.0 in vng 1.22, 2 vCPUs, 2 GB; 2026-11-29
+$ nm rsoops.ko | grep rec_len
+0000000000000010 t _RNvCshReQI46FUIl_6rsoops7rec_len
+0000000000000000 t __pfx__RNvCshReQI46FUIl_6rsoops7rec_len
+
+$ scripts/faddr2line rsoops.ko _RNvCshReQI46FUIl_6rsoops7rec_len+0x1c/0xc0
+_RNvCshReQI46FUIl_6rsoops7rec_len+0x1c/0xc0:
+_RNvCshReQI46FUIl_6rsoops7rec_len at /usr/lib/rust-1.91/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:2114
+
+$ addr2line -f -i -C -e rsoops.ko -j .text 0x2c
+rsoops::rec_len
+/usr/lib/rust-1.91/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:2114
+
+$ gdb -batch -ex 'list *(_RNvCshReQI46FUIl_6rsoops7rec_len+0x1c)' -ex 'list *(init_module+0xa0)'
+
+0x5c is in rsoops::rec_len (/usr/lib/rust-1.91/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:2114).
+2109	            (
+2110	                addr: *const () = src as *const (),
+2111	                align: usize = align_of::<T>(),
+2112	            ) => ub_checks::maybe_is_aligned(addr, align)
+2113	        );
+2114	        intrinsics::volatile_load(src)
+2115	    }
+2116	}
+2117	
+2118	/// Performs a volatile write of a memory location with the given value without reading or dropping
+0xac0 is in rsoops::__module_init::__module_init::init_module (/home/user/code/ch14-debug/oops/rsoops.rs:45).
+40	
+41	impl kernel::Module for RsOops {
+42	    fn init(_module: &'static ThisModule) -> Result<Self> {
+43	        let i = *module_parameters::index.value();
+44	        let rec = find(i);
+45	        pr_info!("record {} has length {}\n", i, rec_len(rec));
+46	        Ok(RsOops)
+47	    }
+48	}
+
+$ nm rsoops.ko | grep _RN | llvm-cxxfilt (and c++filt)
+_RNvCshReQI46FUIl_6rsoops4RECS
+  llvm-cxxfilt: rsoops::RECS
+  c++filt:      rsoops[d002e7a289cc2637]::RECS
+_RNvCshReQI46FUIl_6rsoops7rec_len
+  llvm-cxxfilt: rsoops::rec_len
+  c++filt:      rsoops[d002e7a289cc2637]::rec_len
+
+  llvm-cxxfilt: 
+  c++filt:      
+
+  llvm-cxxfilt: 
+  c++filt:      
+_RNvNtCshReQI46FUIl_6rsoops17module_parameters10___RSOOPS_8
+  llvm-cxxfilt: rsoops::module_parameters::__RSOOPS_8
+  c++filt:      rsoops[d002e7a289cc2637]::module_parameters::__RSOOPS_8
+_RNvNtCshReQI46FUIl_6rsoops17module_parameters11___RSOOPS_10
+  llvm-cxxfilt: rsoops::module_parameters::__RSOOPS_10
+  c++filt:      rsoops[d002e7a289cc2637]::module_parameters::__RSOOPS_10
+_RNvNtCshReQI46FUIl_6rsoops17module_parameters5index
+  llvm-cxxfilt: rsoops::module_parameters::index
+  c++filt:      rsoops[d002e7a289cc2637]::module_parameters::index
+
+  llvm-cxxfilt: 
+  c++filt:      
+
+  llvm-cxxfilt: 
+  c++filt:      
+_RNvNtNtCshReQI46FUIl_6rsoops13___module_init13___module_init10___RSOOPS_1
+  llvm-cxxfilt: rsoops::__module_init::__module_init::__RSOOPS_1
+  c++filt:      rsoops[d002e7a289cc2637]::__module_init::__module_init::__RSOOPS_1
+_RNvNtNtCshReQI46FUIl_6rsoops13___module_init13___module_init10___RSOOPS_3
+  llvm-cxxfilt: rsoops::__module_init::__module_init::__RSOOPS_3
+  c++filt:      rsoops[d002e7a289cc2637]::__module_init::__module_init::__RSOOPS_3
+_RNvNtNtCshReQI46FUIl_6rsoops13___module_init13___module_init10___RSOOPS_5
+  llvm-cxxfilt: rsoops::__module_init::__module_init::__RSOOPS_5
+  c++filt:      rsoops[d002e7a289cc2637]::__module_init::__module_init::__RSOOPS_5
+_RNvNtNtCshReQI46FUIl_6rsoops13___module_init13___module_init16___IS_RUST_MODULE
+  llvm-cxxfilt: rsoops::__module_init::__module_init::__IS_RUST_MODULE
+  c++filt:      rsoops[d002e7a289cc2637]::__module_init::__module_init::__IS_RUST_MODULE
+_RNvNtNtCshReQI46FUIl_6rsoops13___module_init13___module_init37___UNIQUE_ID___addressable_init_module
+  llvm-cxxfilt: rsoops::__module_init::__module_init::__UNIQUE_ID___addressable_init_module
+  c++filt:      rsoops[d002e7a289cc2637]::__module_init::__module_init::__UNIQUE_ID___addressable_init_module
+_RNvNtNtCshReQI46FUIl_6rsoops13___module_init13___module_init40___UNIQUE_ID___addressable_cleanup_module
+  llvm-cxxfilt: rsoops::__module_init::__module_init::__UNIQUE_ID___addressable_cleanup_module
+  c++filt:      rsoops[d002e7a289cc2637]::__module_init::__module_init::__UNIQUE_ID___addressable_cleanup_module
+_RNvNvNtCshReQI46FUIl_6rsoops17module_parameters1__21___rsoops_index_struct
+  llvm-cxxfilt: rsoops::module_parameters::_::__rsoops_index_struct
+  c++filt:      rsoops[d002e7a289cc2637]::module_parameters::_::__rsoops_index_struct
+_RNvXCshReQI46FUIl_6rsoopsNtB2_6RsOopsNtCsgPTuNF2M8XD_6kernel6Module4init
+  llvm-cxxfilt: <rsoops::RsOops as kernel::Module>::init
+  c++filt:      <rsoops[d002e7a289cc2637]::RsOops as kernel[c41c75101adaf253]::Module>::init
+_RNvXs_NtCsgPTuNF2M8XD_6kernel3fmtINtB4_7AdapterRmENtNtCshUrQWOlbLwf_4core3fmt7Display3fmtCshReQI46FUIl_6rsoops
+  llvm-cxxfilt: <kernel::fmt::Adapter<&u32> as core::fmt::Display>::fmt
+  c++filt:      <kernel[c41c75101adaf253]::fmt::Adapter<&u32> as core[d09d45a6be8b48c5]::fmt::Display>::fmt
+
+  llvm-cxxfilt: 
+  c++filt:      
+
+$ the KASAN report's function in uafc_unsafe, demangled
+_RNvXs4_Csfka0qLsCe2j_11uafc_unsafeNtB5_6RawBufNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter
+  llvm-cxxfilt: <uafc_unsafe::RawBuf as kernel::miscdevice::MiscDevice>::read_iter

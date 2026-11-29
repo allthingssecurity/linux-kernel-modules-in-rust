@@ -1,0 +1,286 @@
+# kmod1 (e2-standard-2), Ubuntu 7.0.0-44-generic, rustc 1.91.1, 2026-11-29
+# code/ch17-design/tools/tools.sh, then tools/rustdoc.sh (module: chapter 9's rlog9)
+$ ./tools.sh
+== rustfmt with the kernel's .rustfmt.toml
+edition = "2021"
+newline_style = "Unix"
+16 hunks differ
+Diff in /home/user/ch17-tools/rlog9/ring.rs:57:
+     }
+ 
+     /// The same line as `format`, for debugfs; odd bytes are escaped.
+-    pub(crate) fn show(
+-        &self,
+-        f: &mut kernel::fmt::Formatter<'_>,
+-    ) -> kernel::fmt::Result {
++    pub(crate) fn show(&self, f: &mut kernel::fmt::Formatter<'_>) -> kernel::fmt::Result {
+         let sec = self.time_ns / 1_000_000_000;
+         let nsec = self.time_ns % 1_000_000_000;
+         write!(f, "{} {}.{:09} {} ", self.seq, sec, nsec, self.pid)?;
+Diff in /home/user/ch17-tools/rlog9/rlog9.rs:23:
+     },
+     time::{
+         hrtimer::{
+-            ArcHrTimerHandle, HrTimer, HrTimerCallback, HrTimerCallbackContext,
+-            HrTimerPointer, HrTimerRestart, RelativeSoftMode,
++            ArcHrTimerHandle, HrTimer, HrTimerCallback, HrTimerCallbackContext, HrTimerPointer,
++            HrTimerRestart, RelativeSoftMode,
+         },
+         ClockSource, Delta, Monotonic, RealTime,
+     },
+Diff in /home/user/ch17-tools/rlog9/rlog9.rs:34:
+== rustfmt with the book's settings (max_width = 80)
+clean
+== plain build
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Skipping BTF generation for rlog9.ko due to unavailability of vmlinux
+1260872 rlog9.ko
+== CLIPPY=1
+      1 warning: the compiler differs from the one used to build the kernel
+      1 warning: casts from `u32` to `i64` can be expressed infallibly using `From`
+      1 warning: 1 warning emitted
+3 warnings
+== W=1
+      1 warning: the compiler differs from the one used to build the kernel
+1 warnings
+== checkpatch.pl -f (v7.0) on rlog9.rs
+total: 0 errors, 0 warnings, 0 checks, 571 lines checked
+
+rlog9.rs has no obvious style problems and is ready for submission.
+== make rustdoc for the external module
+make[2]: *** No rule to make target 'rustdoc'.  Stop.
+make[1]: *** [/usr/src/linux-headers-7.0.0-44-generic/Makefile:248: __sub-make] Error 2
+make: *** [Makefile:248: __sub-make] Error 2
+$ ./rustdoc.sh
+rendered: 44 HTML files
+all.html
+constant.__LOG_PREFIX.html
+enum.DEVICE.html
+fn.dbg_limit.html
+fn.dbg_records.html
+fn.dbg_set_limit.html
+fn.dbg_stats.html
+fn.limit_show.html
+fn.nonblocking.html
+fn.register_owned.html
+ rlog9 - Rust if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>` `).join("")) This old brows
+# full clippy output for the one clippy lint:
+warning: casts from `u32` to `i64` can be expressed infallibly using `From`
+   --> rlog9.rs:167:42
+    |
+167 |                 period: Delta::from_secs(period as i64),
+    |                                          ^^^^^^^^^^^^^
+    |
+    = help: an `as` cast can become silently lossy if the types change in the future
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.91.0/index.html#cast_lossless
+    = note: requested on the command line with `-W clippy::cast-lossless`
+help: use `i64::from` instead
+    |
+167 -                 period: Delta::from_secs(period as i64),
+167 +                 period: Delta::from_secs(i64::from(period)),
+    |
+
+warning: 1 warning emitted
+
+# rustfmt with the kernel settings, full diff:
+Diff in /home/user/ch17-tools/rlog9/ring.rs:57:
+     }
+ 
+     /// The same line as `format`, for debugfs; odd bytes are escaped.
+-    pub(crate) fn show(
+-        &self,
+-        f: &mut kernel::fmt::Formatter<'_>,
+-    ) -> kernel::fmt::Result {
++    pub(crate) fn show(&self, f: &mut kernel::fmt::Formatter<'_>) -> kernel::fmt::Result {
+         let sec = self.time_ns / 1_000_000_000;
+         let nsec = self.time_ns % 1_000_000_000;
+         write!(f, "{} {}.{:09} {} ", self.seq, sec, nsec, self.pid)?;
+Diff in /home/user/ch17-tools/rlog9/rlog9.rs:23:
+     },
+     time::{
+         hrtimer::{
+-            ArcHrTimerHandle, HrTimer, HrTimerCallback, HrTimerCallbackContext,
+-            HrTimerPointer, HrTimerRestart, RelativeSoftMode,
++            ArcHrTimerHandle, HrTimer, HrTimerCallback, HrTimerCallbackContext, HrTimerPointer,
++            HrTimerRestart, RelativeSoftMode,
+         },
+         ClockSource, Delta, Monotonic, RealTime,
+     },
+Diff in /home/user/ch17-tools/rlog9/rlog9.rs:34:
+ mod ring;
+ mod rlog_uapi;
+ use ring::{Record, Ring, LINE_MAX, MAX_PAYLOAD, RECORDS_MAX};
+-use rlog_uapi::{
+-    RlogStats, RLOG_IOC_CLEAR, RLOG_IOC_SET_LIMIT, RLOG_IOC_STATS,
+-};
++use rlog_uapi::{RlogStats, RLOG_IOC_CLEAR, RLOG_IOC_SET_LIMIT, RLOG_IOC_STATS};
+ 
+ module! {
+     type: Rlog,
+Diff in /home/user/ch17-tools/rlog9/rlog9.rs:102:
+ impl HrTimerCallback for Shared {
+     type Pointer<'a> = Arc<Self>;
+ 
+-    fn run(
+-        this: ArcBorrow<'_, Self>,
+-        mut ctx: HrTimerCallbackContext<'_, Self>,
+-    ) -> HrTimerRestart {
++    fn run(this: ArcBorrow<'_, Self>, mut ctx: HrTimerCallbackContext<'_, Self>) -> HrTimerRestart {
+         let writes = this.writes.load(Relaxed);
+         let before = this.reported.xchg(writes, Relaxed);
+         if writes != before {
+Diff in /home/user/ch17-tools/rlog9/rlog9.rs:174:
+         let debugfs = KBox::pin_init(
+             Scope::dir(Ok::<_, Error>(shared.clone()), c"rlog9", |s, dir| {
+                 dir.read_callback_file(c"stats", s, &dbg_stats);
+-                dir.read_write_callback_file(
+-                    c"limit",
+-                    s,
+-                    &dbg_limit,
+-                    &dbg_set_limit,
+-                );
++                dir.read_write_callback_file(c"limit", s, &dbg_limit, &dbg_set_limit);
+                 dir.read_callback_file(c"records", s, &dbg_records);
+             }),
+             GFP_KERNEL,
+Diff in /home/user/ch17-tools/rlog9/rlog9.rs:188:
+         #[cfg(not(rlog_modget))]
+         let reg = register_owned();
+         #[cfg(rlog_modget)]
+-        let reg = MiscDeviceRegistration::register(MiscDeviceOptions {
+-            name: c"rlog",
+-        });
+-        let misc = KBox::pin_init(reg, GFP_KERNEL)
+-            .inspect_err(|_| drop(DEVICE.lock().take()))?;
+-        let sysfs = SysfsFile::create(&misc)
+-            .inspect_err(|_| drop(DEVICE.lock().take()))?;
++        let reg = MiscDeviceRegistration::register(MiscDeviceOptions { name: c"rlog" });
++        let misc = KBox::pin_init(reg, GFP_KERNEL).inspect_err(|_| drop(DEVICE.lock().take()))?;
++        let sysfs = SysfsFile::create(&misc).inspect_err(|_| drop(DEVICE.lock().take()))?;
+         let timer = (period > 0).then(|| shared.clone().start(shared.period));
+         pr_info!("loaded: {} slots, stats every {} s\n", records, period);
+         Ok(Rlog {
+Diff in /home/user/ch17-tools/rlog9/rlog9.rs:253:
+         // The registration is `#[repr(transparent)]` over a C `struct
+         // miscdevice` (miscdevice.rs, 7.0), so the slot is one.
+         let misc = slot.cast::<bindings::miscdevice>();
+-        let mut raw =
+-            MiscDeviceOptions { name: c"rlog" }.into_raw::<RlogFile>();
++        let mut raw = MiscDeviceOptions { name: c"rlog" }.into_raw::<RlogFile>();
+         raw.fops = &FOPS.0;
+         // SAFETY: pin-init hands us a valid, pinned slot to write.
+         unsafe { misc.write(raw) };
+Diff in /home/user/ch17-tools/rlog9/rlog9.rs:272:
+ // debugfs: three files in /sys/kernel/debug/rlog9/. The callbacks get the
+ // `Arc<Shared>` that the scope owns, so they never outlive the ring.
+ 
+-fn dbg_stats(
+-    s: &Arc<Shared>,
+-    f: &mut kernel::fmt::Formatter<'_>,
+-) -> kernel::fmt::Result {
++fn dbg_stats(s: &Arc<Shared>, f: &mut kernel::fmt::Formatter<'_>) -> kernel::fmt::Result {
+     let st = s.stats();
+     writeln!(f, "written:         {}", st.written)?;
+     writeln!(f, "overwritten:     {}", st.overwritten)?;
+Diff in /home/user/ch17-tools/rlog9/rlog9.rs:286:
+     writeln!(f, "readers_waiting: {}", st.readers_waiting)
+ }
+ 
+-fn dbg_limit(
+-    s: &Arc<Shared>,
+-    f: &mut kernel::fmt::Formatter<'_>,
+-) -> kernel::fmt::Result {
++fn dbg_limit(s: &Arc<Shared>, f: &mut kernel::fmt::Formatter<'_>) -> kernel::fmt::Result {
+     writeln!(f, "{}", s.ring.lock().limit())
+ }
+ 
+Diff in /home/user/ch17-tools/rlog9/rlog9.rs:305:
+ }
+ 
+ /// Every record still in the ring, oldest first; nothing is drained.
+-fn dbg_records(
+-    s: &Arc<Shared>,
+-    f: &mut kernel::fmt::Formatter<'_>,
+-) -> kernel::fmt::Result {
++fn dbg_records(s: &Arc<Shared>, f: &mut kernel::fmt::Formatter<'_>) -> kernel::fmt::Result {
+     let ring = s.ring.lock();
+     let mut res = Ok(());
+     ring.for_each(|rec| {
+Diff in /home/user/ch17-tools/rlog9/rlog9.rs:349:
+     };
+     let limit = shared.ring.lock().limit();
+     // SAFETY: sysfs hands `show` a zeroed page that only we write to.
+-    let page = unsafe {
+-        core::slice::from_raw_parts_mut(
+-            buf.cast::<u8>(),
+-            kernel::page::PAGE_SIZE,
+-        )
+-    };
++    let page =
++        unsafe { core::slice::from_raw_parts_mut(buf.cast::<u8>(), kernel::page::PAGE_SIZE) };
+     let mut f = Formatter::new(page);
+     let _ = writeln!(f, "{}", limit);
+     f.bytes_written() as isize
+Diff in /home/user/ch17-tools/rlog9/rlog9.rs:376:
+         let dev = unsafe { (*misc.as_raw()).this_device };
+         // SAFETY: `dev` is the registered misc device; `LIMIT_ATTR` is a
+         // static, so it outlives the file.
+-        kernel::error::to_result(unsafe {
+-            bindings::device_create_file(dev, &LIMIT_ATTR.0)
+-        })?;
++        kernel::error::to_result(unsafe { bindings::device_create_file(dev, &LIMIT_ATTR.0) })?;
+         Ok(SysfsFile(dev))
+     }
+ }
+Diff in /home/user/ch17-tools/rlog9/rlog9.rs:426:
+ impl MiscDevice for RlogFile {
+     type Ptr = KBox<Self>;
+ 
+-    fn open(
+-        _file: &File,
+-        _misc: &MiscDeviceRegistration<Self>,
+-    ) -> Result<KBox<Self>> {
++    fn open(_file: &File, _misc: &MiscDeviceRegistration<Self>) -> Result<KBox<Self>> {
+         let shared = DEVICE.lock().clone().ok_or(ENODEV)?;
+         let stats = LockedBy::new(&shared.ring, FileStats::default());
+         let me = KBox::new(RlogFile { shared, stats }, GFP_KERNEL)?;
+Diff in /home/user/ch17-tools/rlog9/rlog9.rs:452:
+         unsafe { bindings::module_put(THIS_MODULE.as_ptr()) };
+     }
+ 
+-    fn ioctl(
+-        me: &RlogFile,
+-        file: &File,
+-        cmd: u32,
+-        arg: usize,
+-    ) -> Result<isize> {
++    fn ioctl(me: &RlogFile, file: &File, cmd: u32, arg: usize) -> Result<isize> {
+         // The size is part of the command number, so a program built
+         // against a different struct gets ENOTTY, not a short copy.
+         let user = UserSlice::new(UserPtr::from_addr(arg), _IOC_SIZE(cmd));
+Diff in /home/user/ch17-tools/rlog9/rlog9.rs:480:
+         }
+     }
+ 
+-    fn write_iter(
+-        kiocb: Kiocb<'_, KBox<Self>>,
+-        iov: &mut IovIterSource<'_>,
+-    ) -> Result<usize> {
++    fn write_iter(kiocb: Kiocb<'_, KBox<Self>>, iov: &mut IovIterSource<'_>) -> Result<usize> {
+         let me = kiocb.file();
+         let len = iov.len();
+         if len == 0 {
+Diff in /home/user/ch17-tools/rlog9/rlog9.rs:515:
+         Ok(len)
+     }
+ 
+-    fn read_iter(
+-        kiocb: Kiocb<'_, KBox<Self>>,
+-        iov: &mut IovIterDest<'_>,
+-    ) -> Result<usize> {
++    fn read_iter(kiocb: Kiocb<'_, KBox<Self>>, iov: &mut IovIterDest<'_>) -> Result<usize> {
+         let me = kiocb.file();
+         let nonblock = nonblocking(&kiocb);
+         let mut line = [0u8; LINE_MAX];

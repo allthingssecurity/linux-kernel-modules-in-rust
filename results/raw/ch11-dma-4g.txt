@@ -1,0 +1,14 @@
+# knest1 (n2-standard-2), QEMU 8.2.2, guest 7.0.0-44-generic via vng 1.22 with 4 GiB (MEM=4G); 2026-11-29. Command: MEM=4G ./vng-edu.sh ./dma4g.sh (code/ch11-pci). ch11_edu5 as in the book (28-bit DMA mask).
+MemTotal:        4005380 kB
+00001000-0009fbff : System RAM
+00100000-bffdffff : System RAM
+100000000-13fffffff : System RAM
+== step 5
+ch11_edu5: module verification failed: signature and/or required key missing - tainting kernel
+ch11_edu5 0000:00:0a.0: dma: buffer at bus address 0x1082000
+ch11_edu5 0000:00:0a.0: dma: to edu 100 ms, back 99 ms: "ch11: from RAM to edu and back"
+# Two more runs of MEM=4G ./vng-edu.sh ./guest.sh 5 (dma lines only):
+ch11_edu5 0000:00:0a.0: dma: buffer at bus address 0x10bf000
+ch11_edu5 0000:00:0a.0: dma: to edu 100 ms, back 100 ms: "ch11: from RAM to edu and back"
+ch11_edu5 0000:00:0a.0: dma: buffer at bus address 0x1082000
+ch11_edu5 0000:00:0a.0: dma: to edu 99 ms, back 100 ms: "ch11: from RAM to edu and back"

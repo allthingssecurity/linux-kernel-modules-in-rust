@@ -1,0 +1,5 @@
+# knest2 (n2-standard-4), test kernel 7.0 in vng 1.22, 2 vCPUs, 2 GB; 2026-11-29
+$ ./build.sh
+clippy-driver
+clippy: no warnings
+rustfmt: clean

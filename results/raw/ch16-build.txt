@@ -1,0 +1,37 @@
+# kmod2 (e2-standard-2, us-central1-a), Ubuntu 24.04, kernel 7.0.0-44-generic, 2026-11-29
+# command: cd ~/code/ch16-cost && ./build.sh   (under flock ~/.vm.lock)
+built rlog6v in 4.132180804 s
+built rlog6_c in 2.680808503 s
+built cross in 2.464945519 s
+built cross_c in 2.536192938 s
+built ../ch03-first/hello in 2.407411808 s
+built ../ch03-first/hello_c in 2.519516215 s
+built ../ch04-rules/errno in 2.335408748 s
+built ../ch04-rules/errno_c in 2.515167406 s
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  RUSTC [M] rlog5.o
+  MODPOST Module.symvers
+  CC [M]  rlog5.mod.o
+built ../ch05-chardev/rlog in 2.586942484 s
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  CC [M]  rlog5_c.o
+  MODPOST Module.symvers
+  CC [M]  rlog5_c.mod.o
+built ../ch05-chardev/rlog_c in 2.593210399 s
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  RUSTC [M] rlog6.o
+  MODPOST Module.symvers
+  CC [M]  rlog6.mod.o
+built ../ch06-locks/rlog in 2.763708502 s
+-rw-rw-r-- 1 user user 850272 Nov 29 03:45 cross/ch16_cross.ko
+-rw-rw-r-- 1 user user 208976 Nov 29 03:45 cross_c/ch16_cross_c.ko
+-rw-rw-r-- 1 user user 409240 Nov 29 03:45 rlog6_c/rlog6_c.ko
+-rw-rw-r-- 1 user user 990408 Nov 29 03:45 rlog6v/ch16_rlog6.ko
+-rw-rw-r-- 1 user user 993528 Nov 29 03:45 rlog6v/ch16_rlog6_noovf.ko
+-rwxrwxr-x 3 user user 556208 Nov 29 03:28 tools/target/release/rlogop

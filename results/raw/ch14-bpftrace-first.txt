@@ -1,0 +1,21 @@
+# knest2 (n2-standard-4), test kernel 7.0 in vng 1.22, 2 vCPUs, 2 GB; 2026-11-29. First two attempts of
+# guest/bpftrace.sh (copied from the run outputs before the script was changed).
+
+## Attempt 1: kprobe:uafc_arc:*UafFile*read_iter / kretprobe:uafc_arc:*MiscdeviceVTable*read_iter
+== bpftrace
+stdin:1-2: ERROR: kprobe probe type requires 1 arguments, found 2
+stdin:2-3: ERROR: kretprobe probe type requires 1 arguments, found 2
+
+## Attempt 2: kprobe:*UafFile*read_iter / kretprobe:*VTable*UafFile*read_iter* (wildcards, no module)
+== bpftrace
+No probes to attach
+
+## Attempt 3: exact mangled names (current script, before CONFIG_KPROBE_EVENTS_ON_NOTRACE)
+== uafc_arc functions ftrace can see
+0
+== bpftrace
+stdin:1-2: WARNING: _RNvXs2_Cs1xttO2MBSbE_8uafc_arcNtB5_7UafFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter is not traceable (either non-existing, inlined, or marked as "notrace"); attaching to it will likely fail
+stdin:2-3: WARNING: _RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCs1xttO2MBSbE_8uafc_arc7UafFileE9read_iterB14_ is not traceable (either non-existing, inlined, or marked as "notrace"); attaching to it will likely fail
+Attaching 2 probes...
+cannot attach kprobe, Invalid argument
+ERROR: Error attaching probe: 'kretprobe:_RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCs1xttO2MBSbE_8uafc_arc7UafFileE9read_iterB14_'

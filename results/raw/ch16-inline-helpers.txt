@@ -1,0 +1,137 @@
+# kmod2 (e2-standard-2, us-central1-a), Ubuntu 24.04, kernel 7.0.0-44-generic, 2026-11-29
+# patch-7.1.xz from https://cdn.kernel.org/pub/linux/kernel/v7.x/patch-7.1.xz, hunks for RUST_INLINE_HELPERS (sed -n on the decompressed patch, ~/src/ch16/p71 on kmod2)
+diff --git a/init/Kconfig b/init/Kconfig
+index 7484cd703bc1ab..2937c4d308aecb 100644
+--- a/init/Kconfig
++++ b/init/Kconfig
+@@ -82,6 +82,21 @@ config RUSTC_LLVM_VERSION
+ 	int
+ 	default $(rustc-llvm-version)
+ 
++config RUSTC_LLVM_MAJOR_VERSION
++	int
++	default $(shell,expr $(rustc-llvm-version) / 10000)
++
++config RUSTC_CLANG_LLVM_COMPATIBLE
++	bool
++	default y if CC_IS_CLANG && RUSTC_LLVM_MAJOR_VERSION = $(shell,expr $(cc-version) / 10000)
++	help
++	  This indicates whether Rust and Clang use LLVM of the same major
++	  version.
++
++	  Operations involving handling LLVM IR or bitcode (e.g. cross-language
+ 
++source "lib/crypto/tests/Kconfig"
++
+ config SIPHASH_KUNIT_TEST
+ 	tristate "Perform selftest on siphash functions" if !KUNIT_ALL_TESTS
+ 	depends on KUNIT
+@@ -3577,6 +3608,23 @@ config RUST_KERNEL_DOCTESTS
+ 
+ 	  If unsure, say N.
+ 
++config RUST_INLINE_HELPERS
++	bool "Inline C helpers into Rust code (EXPERIMENTAL)"
++	depends on RUST && RUSTC_CLANG_LLVM_COMPATIBLE
++	depends on EXPERT
++	depends on ARM64 || X86_64
++	depends on !UML
++	help
++	  Inlines C helpers into Rust code using Link Time Optimization.
++
++	  If this option is enabled, C helper functions declared in
++	  rust/helpers/ are inlined into Rust code, which is helpful for
++	  performance of Rust code. This requires a matching LLVM version for
++	  Clang and rustc.
++
++	  If you are sure that you're using Clang and rustc with matching LLVM
++	  versions, say Y. Otherwise say N.
++
+ endmenu # "Rust"
+ 
+ endmenu # Kernel hacking
+diff --git a/lib/Makefile b/lib/Makefile
+index 1b9ee167517f32..f33a24bf1c19ad 100644
+--- a/lib/Makefile
++++ b/lib/Makefile
+@@ -79,6 +79,7 @@ UBSAN_SANITIZE_test_ubsan.o := y
+ obj-$(CONFIG_TEST_KSTRTOX) += test-kstrtox.o
+index 587f0e776aba52..1b52460b0f4eee 100644
+--- a/rust/exports.c
++++ b/rust/exports.c
+@@ -16,10 +16,13 @@
+ #define EXPORT_SYMBOL_RUST_GPL(sym) extern int sym; EXPORT_SYMBOL_GPL(sym)
+ 
+ #include "exports_core_generated.h"
+-#include "exports_helpers_generated.h"
+ #include "exports_bindings_generated.h"
+ #include "exports_kernel_generated.h"
+ 
++#ifndef CONFIG_RUST_INLINE_HELPERS
++#include "exports_helpers_generated.h"
++#endif
++
+ // For modules using `rust/build_error.rs`.
+ #ifdef CONFIG_RUST_BUILD_ASSERT_ALLOW
+ EXPORT_SYMBOL_RUST_GPL(rust_build_error);
+diff --git a/rust/helpers/atomic_ext.c b/rust/helpers/atomic_ext.c
+diff --git a/rust/helpers/helpers.c b/rust/helpers/helpers.c
+index a3c42e51f00a09..625921e27dfbc1 100644
+--- a/rust/helpers/helpers.c
++++ b/rust/helpers/helpers.c
+@@ -7,7 +7,36 @@
+  * Sorted alphabetically.
+  */
+ 
++#include <linux/compiler_types.h>
++
++#ifdef __BINDGEN__
++// Omit `inline` for bindgen as it ignores inline functions.
+ #define __rust_helper
++#else
++// The helper functions are all inline functions.
++//
++// We use `__always_inline` here to bypass LLVM inlining checks, in case the
++// helpers are inlined directly into Rust CGUs.
++//
++// The LLVM inlining checks are false positives:
++// * LLVM doesn't want to inline functions compiled with
++//   `-fno-delete-null-pointer-checks` with code compiled without.
++//   The C CGUs all have this enabled and Rust CGUs don't. Inlining is okay
++//   since this is one of the hardening features that does not change the ABI,
++//   and we shouldn't have null pointer dereferences in these helpers.
++// * LLVM doesn't want to inline functions with different list of builtins. C
++//   side has `-fno-builtin-wcslen`; `wcslen` is not a Rust builtin, so they
++//   should be compatible, but LLVM does not perform inlining due to attributes
++//   mismatch.
++// * clang and Rust doesn't have the exact target string. Clang generates
++//   `+cmov,+cx8,+fxsr` but Rust doesn't enable them (in fact, Rust will
++//   complain if `-Ctarget-feature=+cmov,+cx8,+fxsr` is used). x86-64 always
++//   enable these features, so they are in fact the same target string, but
++//   LLVM doesn't understand this and so inlining is inhibited. This can be
++//   bypassed with `--ignore-tti-inline-compatible`, but this is a hidden
++//   option.
++#define __rust_helper __always_inline
++#endif
+ 
+ #include "atomic.c"
+ #include "atomic_ext.c"
+ 	-Zunstable-options --extern pin_init --extern kernel \
+ 	--crate-type rlib -L $(objtree)/rust/ \
+-	--crate-name $(basename $(notdir $@)) \
+ 	--sysroot=/dev/null \
+ 	--out-dir $(dir $@) --emit=dep-info=$(depfile)
+ 
+@@ -347,7 +342,12 @@ rust_common_cmd = \
+ # would not match each other.
+ 
+ quiet_cmd_rustc_o_rs = $(RUSTC_OR_CLIPPY_QUIET) $(quiet_modtag) $@
+-      cmd_rustc_o_rs = $(rust_common_cmd) --emit=obj=$@ $< $(cmd_objtool)
++      cmd_rustc_o_rs = $(rust_common_cmd) --emit=$(if $(CONFIG_RUST_INLINE_HELPERS),llvm-bc=$(patsubst %.o,%.bc,$@),obj=$@) $< \
++	$(if $(CONFIG_RUST_INLINE_HELPERS),;$(LLVM_LINK) --internalize --suppress-warnings $(patsubst %.o,%.bc,$@) \
++		$(objtree)/rust/helpers/helpers$(if $(part-of-module),_module).bc -o $(patsubst %.o,%.m.bc,$@); \
++		$(CC) $(CLANG_FLAGS) $(KBUILD_CFLAGS) -Wno-override-module -c $(patsubst %.o,%.m.bc,$@) -o $@ \
++		$(cmd_ld_single)) \
++	$(cmd_objtool)
+ 
+ define rule_rustc_o_rs

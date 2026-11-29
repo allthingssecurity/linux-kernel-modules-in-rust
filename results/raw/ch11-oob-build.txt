@@ -1,0 +1,15 @@
+# knest1 (n2-standard-2), QEMU 8.2.2, guest kernel 7.0.0-44-generic via vng 1.22; 2026-11-29. Login name replaced by user.
+# Experiment: ch11_edu2 with `bar.read32(regs::ID)` changed to `bar.read32(regs::END)`
+# (an offset at the end of the declared Bar<{ regs::END }>), module renamed ch11_xoob. Last 12 lines of make:
+ch11_xoob.o: warning: objtool: _RNvMs0_NtCsgPTuNF2M8XD_6kernel3pciINtB5_7AdapterNtCsd9JttzvwNPG_9ch11_xoob3EduE14probe_callbackBM_() falls through to next function _RNvMs0_NtCsgPTuNF2M8XD_6kernel3pciINtB5_7AdapterNtCsd9JttzvwNPG_9ch11_xoob3EduE15remove_callbackBM_()
+ch11_xoob.o: warning: objtool: _RNvCsd9JttzvwNPG_9ch11_xoob10check_card(): unexpected end of section .text.unlikely.
+  MODPOST Module.symvers
+ERROR: modpost: "rust_build_error" [ch11_xoob.ko] undefined!
+make[4]: *** [/usr/src/linux-headers-7.0.0-44-generic/scripts/Makefile.modpost:147: Module.symvers] Error 1
+make[3]: *** [/usr/src/linux-headers-7.0.0-44-generic/Makefile:2090: modpost] Error 2
+make[2]: *** [/usr/src/linux-headers-7.0.0-44-generic/Makefile:248: __sub-make] Error 2
+make[2]: Leaving directory '/home/user/exp2/oob'
+make[1]: *** [Makefile:248: __sub-make] Error 2
+make[1]: Leaving directory '/usr/src/linux-headers-7.0.0-44-generic'
+make: *** [Makefile:11: all] Error 2
+make: Leaving directory '/home/user/exp2/oob'

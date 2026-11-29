@@ -1,0 +1,19 @@
+# knest2 (n2-standard-4), test kernel 7.0 in vng 1.22, 2 vCPUs, 2 GB; 2026-11-29
+$ make -C uaf-c borrow   (from ./build.sh, saved in uaf-c/borrow-error.txt)
+error[E0597]: `sh` does not live long enough
+  --> uafc_borrow.rs:46:31
+   |
+41 |         let mut sh = SHARED.lock();
+   |             ------ binding `sh` declared here
+...
+46 |         let b: &'static Buf = sh.as_deref().ok_or(ENOMEM)?;
+   |                ------------   ^^ borrowed value does not live long enough
+   |                |
+   |                type annotation requires that `sh` is borrowed for `'static`
+47 |         Ok(KBox::new(UafFile { buf: b }, GFP_KERNEL)?)
+48 |     }
+   |     - `sh` dropped here while still borrowed
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0597`.

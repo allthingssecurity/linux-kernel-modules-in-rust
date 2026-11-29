@@ -1,0 +1,4 @@
+# The kernel's .rustfmt.toml, plus a narrower width so listings fit a page.
+edition = "2021"
+newline_style = "Unix"
+max_width = 80

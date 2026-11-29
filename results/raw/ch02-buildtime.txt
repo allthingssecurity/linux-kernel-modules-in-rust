@@ -1,0 +1,5 @@
+# kmod1 (e2-standard-2), 7.0.0-44-generic, 2026-11-29
+$ sh ~/code/ch02-lab/buildtime.sh
+build 1: 2.39 s wall, 184208 KB max RSS
+build 2: 2.31 s wall, 184212 KB max RSS
+build 3: 2.31 s wall, 184276 KB max RSS

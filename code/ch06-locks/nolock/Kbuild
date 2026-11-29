@@ -1,0 +1,3 @@
+obj-m := rlog6_nolock.o
+rustflags-y += --check-cfg='cfg(MODULE,attempt_plain,attempt_refcell,attempt_static)'
+rustflags-y += --cfg attempt_$(ATTEMPT)

@@ -1,0 +1,757 @@
+# kver2 (e2-standard-2, fresh lab VM; CPU: Intel Xeon @ 2.20GHz, family 6 model 79 = Broadwell, Retbleed/Spectre v2 mitigation IBRS), Ubuntu 7.0.0-44-generic, 2026-11-29
+# chapters 3-6 code pushed fresh (ch03-first ch04-rules ch05-chardev ch06-locks); everything built by ch16's build.sh
+### build.sh && run.sh && check.sh
+built rlog6v in 12.407201008 s
+built rlog6_c in 3.371136977 s
+built cross in 2.602904728 s
+built cross_c in 2.779472633 s
+built ../ch03-first/hello in 2.557972268 s
+built ../ch03-first/hello_c in 2.744395706 s
+built ../ch04-rules/errno in 2.527893902 s
+built ../ch04-rules/errno_c in 2.779570026 s
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  RUSTC [M] rlog5.o
+  MODPOST Module.symvers
+  CC [M]  rlog5.mod.o
+built ../ch05-chardev/rlog in 2.867434844 s
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  CC [M]  rlog5_c.o
+  MODPOST Module.symvers
+  CC [M]  rlog5_c.mod.o
+built ../ch05-chardev/rlog_c in 2.775359463 s
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  RUSTC [M] rlog6.o
+  MODPOST Module.symvers
+  CC [M]  rlog6.mod.o
+built ../ch06-locks/rlog in 3.007193258 s
+-rw-rw-r-- 1 user user 850272 Nov 29 05:02 cross/ch16_cross.ko
+-rw-rw-r-- 1 user user 208976 Nov 29 05:02 cross_c/ch16_cross_c.ko
+-rw-rw-r-- 1 user user 409240 Nov 29 05:02 rlog6_c/rlog6_c.ko
+-rw-rw-r-- 1 user user 990408 Nov 29 05:02 rlog6v/ch16_rlog6.ko
+-rw-rw-r-- 1 user user 993528 Nov 29 05:02 rlog6v/ch16_rlog6_noovf.ko
+-rwxrwxr-x 2 user user 556208 Nov 29 05:03 tools/target/release/rlogop
+== rlog6_c
+0 1795928627.899772805 16690 one
+pos:	0
+flags:	0100002
+mnt_id:	28
+ino:	761
+rlog_writes:	2
+rlog_reads:	1
+rlog_lost:	0
+writers 4 x 50000 = 200000 written; read 75249; lost (gaps in seq) 124751; bad or out of order 0
+buffer at 0x10: read = -1, Bad address (os error 14)
+16 mapped bytes, then a hole: read = 0
+  the first 16 bytes now hold "\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
+good buffer: read = 0
+good buffer again: read = 0
+[ 3384.269106] rlog6_c: loaded, ring lock: mutex
+[ 3384.739221] rlog6_c: unloading: 200003 written, 124751 overwritten
+== Rust code generation flags in the headers' Makefile
+  611:		    -Cpanic=abort -Cembed-bitcode=n -Clto=n \
+  903:KBUILD_RUSTFLAGS += -Copt-level=2
+  906:KBUILD_RUSTFLAGS += -Copt-level=s
+  911:KBUILD_RUSTFLAGS += -Cdebug-assertions=$(if $(CONFIG_RUST_DEBUG_ASSERTIONS),y,n)
+  912:KBUILD_RUSTFLAGS += -Coverflow-checks=$(if $(CONFIG_RUST_OVERFLOW_CHECKS),y,n)
+== config
+CONFIG_CC_IS_GCC=y
+CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE=y
+# CONFIG_CC_OPTIMIZE_FOR_SIZE is not set
+CONFIG_FUNCTION_PADDING_BYTES=16
+CONFIG_CALL_PADDING=y
+CONFIG_STACKPROTECTOR=y
+CONFIG_STACKPROTECTOR_STRONG=y
+CONFIG_LTO_NONE=y
+CONFIG_UNINLINE_SPIN_UNLOCK=y
+# CONFIG_INIT_STACK_NONE is not set
+# CONFIG_INIT_STACK_ALL_PATTERN is not set
+CONFIG_INIT_STACK_ALL_ZERO=y
+CONFIG_ZERO_CALL_USED_REGS=y
+CONFIG_FORTIFY_SOURCE=y
+CONFIG_HARDENED_USERCOPY=y
+CONFIG_UBSAN_BOUNDS=y
+# CONFIG_DEBUG_LOCK_ALLOC is not set
+CONFIG_FUNCTION_TRACER=y
+CONFIG_DYNAMIC_FTRACE=y
+# CONFIG_KPROBE_EVENTS_ON_NOTRACE is not set
+# CONFIG_RUST_DEBUG_ASSERTIONS is not set
+CONFIG_RUST_OVERFLOW_CHECKS=y
+== summary: module, .ko bytes, stripped bytes, text data bss, functions
+ch03_hello           765024   11008   2172  1332    4    5
+ch03_hello_c         328872    7648   1144  1316    4    4
+ch04_errno           759000   10464   1891  1320   12    5
+ch04_errno_c         327512    7128    917  1312    4    4
+rlog5                880088   27424   8550  1488    8   16
+rlog5_c              376560   15712   4545  1648   40    7
+rlog6                986176   31720  10685  1432   49   19
+rlog6_c              409240   19104   5947  1736    8    9
+ch16_rlog6           990408   31928  10700  1432   49   19
+ch16_rlog6_noovf     993528   30568  10136  1432   49   19
+== sections counted as text, rlog6 (size -A, nonzero, alloc)
+__patchable_function_entries     152      0
+.text                           4580      0
+.exit.text                        65      0
+.init.text                        67      0
+.rodata                         1547      0
+.return_sites                     52      0
+.call_sites                      416      0
+__version_ext_names             1646      0
+__version_ext_crcs               164      0
+== sections counted as text, rlog6_c (size -A, nonzero, alloc)
+__jump_table                     32      0
+__patchable_function_entries     56      0
+.text                          1625      0
+.init.text                      326      0
+.exit.text                      216      0
+.rodata                         528      0
+__mcount_loc                     48      0
+.smp_locks                       16      0
+.return_sites                    48      0
+.call_sites                     248      0
+__version_ext_names             503      0
+__version_ext_crcs              124      0
+== sections counted as text, ch16_rlog6 (size -A, nonzero, alloc)
+__patchable_function_entries     152      0
+.text                           4580      0
+.exit.text                        65      0
+.init.text                        67      0
+.rodata                         1557      0
+.return_sites                     52      0
+.call_sites                      416      0
+__version_ext_names             1646      0
+__version_ext_crcs               164      0
+== sections counted as text, ch16_rlog6_noovf (size -A, nonzero, alloc)
+__patchable_function_entries     152      0
+.text                           4404      0
+.exit.text                        65      0
+.init.text                        67      0
+.rodata                         1357      0
+.return_sites                     52      0
+.call_sites                      384      0
+__version_ext_names             1492      0
+__version_ext_crcs               156      0
+== sections counted as text, rlog5 (size -A, nonzero, alloc)
+__patchable_function_entries     128      0
+.text                           3140      0
+.exit.text                       322      0
+.init.text                        67      0
+.rodata                         1208      0
+.return_sites                     48      0
+.call_sites                      272      0
+__version_ext_names             1504      0
+__version_ext_crcs               144      0
+== sections counted as text, rlog5_c (size -A, nonzero, alloc)
+__jump_table                     32      0
+__patchable_function_entries     32      0
+.text                          1088      0
+.init.text                      171      0
+.exit.text                       84      0
+.rodata                         445      0
+__mcount_loc                     24      0
+.return_sites                    20      0
+.call_sites                     120      0
+__version_ext_names             435      0
+__version_ext_crcs              104      0
+== functions in rlog6, largest last (nm --size-sort, demangled)
+   13    <kernel::fmt::Adapter<&u64> as core::fmt::Display>::fmt
+   13    <&bool as core::fmt::Debug>::fmt
+   20    <kernel::miscdevice::MiscdeviceVTable<rlog6::RlogFile>>::show_fdinfo
+   23    <kernel::fmt::Adapter<&&str> as core::fmt::Display>::fmt
+   49    cleanup_module
+   51    core::panicking::assert_failed::<bool, bool>
+   51    init_module
+   62    <kernel::miscdevice::MiscdeviceVTable<rlog6::RlogFile>>::open
+   81    <kernel::str::Formatter as core::fmt::Write>::write_fmt
+   97    <kernel::miscdevice::MiscdeviceVTable<rlog6::RlogFile>>::write_iter
+   97    <kernel::miscdevice::MiscdeviceVTable<rlog6::RlogFile>>::read_iter
+  116    <kernel::miscdevice::MiscdeviceVTable<rlog6::RlogFile>>::release
+  157    <kernel::str::Formatter as core::fmt::Write>::write_char
+  270    <rlog6::RlogFile as kernel::miscdevice::MiscDevice>::open
+  291    <rlog6::RlogFile as kernel::miscdevice::MiscDevice>::show_fdinfo
+  307    <rlog6::Rlog as core::ops::drop::Drop>::drop
+  748    <rlog6::RlogFile as kernel::miscdevice::MiscDevice>::write_iter
+  895    <rlog6::Rlog as kernel::Module>::init
+  953    <rlog6::RlogFile as kernel::miscdevice::MiscDevice>::read_iter
+== functions in rlog6_c, largest last (nm --size-sort, demangled)
+   92    rlog_show_fdinfo
+  137    rlog_release
+  200    cleanup_module
+  200    rlog_exit
+  242    rlog_open
+  310    init_module
+  310    rlog_init
+  516    rlog_read_iter
+  516    rlog_write_iter
+== bytes of function code in rlog6 by where it came from
+    64 bytes in  2 functions: core
+   100 bytes in  2 functions: C glue (init_module, cleanup_module)
+  3464 bytes in  6 functions: rlog6 (our code)
+   666 bytes in  9 functions: kernel crate, instantiated for us
+== loaded: /sys/module/NAME/coresize (bytes kept after init)
+ch03_hello          12288
+ch03_hello_c        12288
+ch04_errno          12288
+ch04_errno_c        12288
+rlog5               16384
+rlog5_c             16384
+rlog6               20480
+rlog6_c             16384
+ch16_rlog6_noovf    20480
+== first instruction of each function
+-- ../ch06-locks/rlog/rlog6.ko
+push   %rbp                          0000000000000010 <<kernel::miscdevice::MiscdeviceVTable<rlog6::RlogFile>>::write_it
+push   %rbp                          0000000000000090 <<kernel::miscdevice::MiscdeviceVTable<rlog6::RlogFile>>::show_fdi
+push   %rbp                          00000000000000c0 <<kernel::miscdevice::MiscdeviceVTable<rlog6::RlogFile>>::open>:
+push   %rbp                          0000000000000110 <<kernel::miscdevice::MiscdeviceVTable<rlog6::RlogFile>>::release>
+push   %rbp                          00000000000001a0 <<kernel::miscdevice::MiscdeviceVTable<rlog6::RlogFile>>::read_ite
+push   %rbp                          0000000000000220 <<rlog6::Rlog as core::ops::drop::Drop>::drop>:
+push   %rbp                          0000000000000370 <<kernel::fmt::Adapter<&&str> as core::fmt::Display>::fmt>:
+push   %rbp                          00000000000003a0 <<kernel::fmt::Adapter<&u64> as core::fmt::Display>::fmt>:
+push   %rbp                          00000000000003c0 <<&bool as core::fmt::Debug>::fmt>:
+push   %rbp                          00000000000003e0 <<rlog6::RlogFile as kernel::miscdevice::MiscDevice>::write_iter>:
+push   %rbp                          00000000000006e0 <<rlog6::RlogFile as kernel::miscdevice::MiscDevice>::show_fdinfo>
+push   %rbp                          0000000000000820 <<rlog6::RlogFile as kernel::miscdevice::MiscDevice>::open>:
+push   %rbp                          0000000000000940 <<rlog6::RlogFile as kernel::miscdevice::MiscDevice>::read_iter>:
+push   %rbp                          0000000000000d10 <<rlog6::Rlog as kernel::Module>::init>:
+push   %rbp                          00000000000010a0 <<kernel::str::Formatter as core::fmt::Write>::write_char>:
+push   %rbp                          0000000000001150 <<kernel::str::Formatter as core::fmt::Write>::write_fmt>:
+push   %rbp                          00000000000011b1 <core::panicking::assert_failed::<bool, bool>>:
+push   %rbp                          0000000000000010 <cleanup_module>:
+push   %rbp                          0000000000000010 <init_module>:
+-- rlog6_c/rlog6_c.ko
+call   15 <rlog_show_fdinfo+0x5>     0000000000000010 <rlog_show_fdinfo>:
+call   85 <rlog_write_iter+0x5>      0000000000000080 <rlog_write_iter>:
+call   2a5 <rlog_read_iter+0x5>      00000000000002a0 <rlog_read_iter>:
+call   4c5 <rlog_open+0x5>           00000000000004c0 <rlog_open>:
+call   5d5 <rlog_release+0x5>        00000000000005d0 <rlog_release>:
+call   15 <init_module+0x5>          0000000000000010 <init_module>:
+push   %rbp                          0000000000000010 <cleanup_module>:
+== calls in rlog6 write_iter, in order
+   memset
+   _copy_from_iter
+   rust_helper_get_current
+   rust_helper_task_tgid_nr_ns
+   <kernel::time::RealTime as kernel::time::ClockSource>::ktime_get
+   memset
+   memcpy
+   memcpy
+   mutex_lock
+   rust_helper_mutex_assert_is_held
+   memcpy
+   mutex_unlock
+   __x86_return_thunk
+   core::panicking::panic_fmt
+   core::panicking::panic_const::panic_const_add_overflow
+   core::panicking::panic_const::panic_const_sub_overflow
+   core::panicking::panic_const::panic_const_add_overflow
+   core::panicking::panic_const::panic_const_add_overflow
+   core::panicking::panic_const::panic_const_add_overflow
+== calls in rlog6_c rlog_write_iter, in order
+   __fentry__
+   __check_object_size
+   _copy_from_iter
+   __task_pid_nr_ns
+   ktime_get_with_offset
+   memcpy
+   mutex_lock
+   mutex_unlock
+   __x86_return_thunk
+   __stack_chk_fail
+   __ubsan_handle_out_of_bounds
+== calls in rlog6 read_iter, in order
+   memset
+   mutex_lock
+   rust_helper_mutex_assert_is_held
+   core::fmt::write
+   <kernel::str::RawFormatter>::bytes_written
+   memcpy
+   mutex_unlock
+   _copy_to_iter
+   mutex_lock
+   rust_helper_mutex_assert_is_held
+   mutex_unlock
+   __x86_return_thunk
+   core::slice::index::slice_index_fail
+   core::slice::index::slice_index_fail
+   core::panicking::panic_fmt
+   core::panicking::panic_const::panic_const_rem_by_zero
+   core::panicking::panic_const::panic_const_add_overflow
+   core::panicking::panic_bounds_check
+   core::panicking::panic_const::panic_const_add_overflow
+   core::panicking::panic_const::panic_const_add_overflow
+== calls in rlog6_c rlog_read_iter, in order
+   __fentry__
+   mutex_lock
+   scnprintf
+   memcpy
+   mutex_unlock
+   __check_object_size
+   _copy_to_iter
+   __x86_return_thunk
+   mutex_unlock
+   __copy_overflow
+   mutex_lock
+   mutex_unlock
+   mutex_unlock
+   __stack_chk_fail
+   __fortify_panic
+== zeroing and copying in each write path (size argument in %edx)
+-- <<rlog6::RlogFile as kernel::miscdevice::MiscDevice>::write_iter>
+     43f:	mov    $0x101,%edx
+			44a: R_X86_64_PLT32	memset-0x4
+     4b5:	mov    $0x118,%edx
+			4c0: R_X86_64_PLT32	memset-0x4
+			4d2: R_X86_64_PLT32	memcpy-0x4
+     4f0:	mov    $0x100,%edx
+			4f9: R_X86_64_PLT32	memcpy-0x4
+     592:	div    %rcx
+     59b:	div    %ecx
+     5b6:	mov    $0x100,%edx
+			5bc: R_X86_64_PLT32	memcpy-0x4
+-- <rlog_write_iter>
+  e9:	rep stos %rax,%es:(%rdi)
+  f4:	rep stos %rax,%es:(%rdi)
+			1a1: R_X86_64_PLT32	memcpy-0x4
+ 1e4:	rep movsq %ds:(%rsi),%es:(%rdi)
+== panic paths in rlog6 (calls, all functions)
+      2 R_X86_64_PLT32	core::panicking::assert_failed::
+      1 R_X86_64_PLT32	core::panicking::assert_failed_inner
+      1 R_X86_64_PLT32	core::panicking::panic_bounds_check
+      7 R_X86_64_PLT32	core::panicking::panic_const::panic_const_add_overflow
+      1 R_X86_64_PLT32	core::panicking::panic_const::panic_const_rem_by_zero
+      1 R_X86_64_PLT32	core::panicking::panic_const::panic_const_sub_overflow
+      3 R_X86_64_PLT32	core::panicking::panic_fmt
+== stack frame of each write path
+rlog6 write_iter: $0x358,%rsp
+rlog6_c rlog_write_iter: $0x228,%rsp
+== kernel-image functions behind the Rust calls (/proc/kcore)
+-- rust_helper_get_current at ffffffff99623080
+99623080:	nopl   0x0(%rax,%rax,1)
+99623085:	push   %rbp
+99623086:	mov    %gs:0x2819f8a(%rip),%rax        # 0xffffffff9be3d018
+9962308e:	mov    %rsp,%rbp
+99623091:	pop    %rbp
+99623092:	jmp    0xffffffff9a0b33a0   <its_return_thunk>
+-- rust_helper_task_tgid_nr_ns at ffffffff996232e0
+996232e0:	nopl   0x0(%rax,%rax,1)
+996232e5:	push   %rbp
+996232e6:	mov    %rsi,%rdx
+996232e9:	mov    $0x1,%esi
+996232ee:	mov    %rsp,%rbp
+996232f1:	call   0xffffffff98dc4620   <__task_pid_nr_ns>
+996232f6:	pop    %rbp
+996232f7:	xor    %edx,%edx
+996232f9:	xor    %esi,%esi
+996232fb:	xor    %edi,%edi
+996232fd:	ret
+-- rust_helper_mutex_assert_is_held at ffffffff996224f0
+996224f0:	nopl   0x0(%rax,%rax,1)
+996224f5:	push   %rbp
+996224f6:	mov    %rsp,%rbp
+996224f9:	pop    %rbp
+996224fa:	ret
+-- _RNvXs_NtCsgPTuNF2M8XD_6kernel4timeNtB4_8RealTimeNtB4_11ClockSource9ktime_get at ffffffff9962c490
+9962c490:	push   %rbp
+9962c491:	mov    %rsp,%rbp
+9962c494:	pop    %rbp
+9962c495:	jmp    0xffffffff996233b0   <rust_helper_ktime_get_real>
+-- rust_helper_ktime_get_real at ffffffff996233b0
+996233b0:	nopl   0x0(%rax,%rax,1)
+996233b5:	push   %rbp
+996233b6:	xor    %edi,%edi
+996233b8:	mov    %rsp,%rbp
+996233bb:	call   0xffffffff98eccd30   <ktime_get_with_offset>
+996233c0:	pop    %rbp
+996233c1:	xor    %edi,%edi
+996233c3:	jmp    0xffffffff9a0b33a0   <its_return_thunk>
+-- rust_helper_mutex_lock at ffffffff99622460
+99622460:	nopl   0x0(%rax,%rax,1)
+99622465:	push   %rbp
+99622466:	mov    %rsp,%rbp
+99622469:	call   0xffffffff9a0aa730   <mutex_lock>
+9962246e:	pop    %rbp
+9962246f:	xor    %edi,%edi
+99622471:	ret
+-- rust_helper_spin_lock at ffffffff99622f60
+99622f60:	nopl   0x0(%rax,%rax,1)
+99622f65:	push   %rbp
+99622f66:	mov    %rsp,%rbp
+99622f69:	call   0xffffffff9a0b1270   <_raw_spin_lock>
+99622f6e:	pop    %rbp
+99622f6f:	xor    %edi,%edi
+99622f71:	ret
+-- rust_helper_spin_unlock at ffffffff99622f90
+99622f90:	nopl   0x0(%rax,%rax,1)
+99622f95:	push   %rbp
+99622f96:	mov    %rsp,%rbp
+99622f99:	call   0xffffffff9a0b1420   <_raw_spin_unlock>
+99622f9e:	pop    %rbp
+99622f9f:	xor    %edi,%edi
+99622fa1:	ret
+-- rust_helper_refcount_inc at ffffffff99622c70
+99622c70:	nopl   0x0(%rax,%rax,1)
+99622c75:	push   %rbp
+99622c76:	mov    $0x1,%eax
+99622c7b:	mov    %rsp,%rbp
+99622c7e:	lock xadd %eax,(%rdi)
+99622c82:	test   %eax,%eax
+99622c84:	je     0xffffffff99622cb3
+99622c86:	lea    0x1(%rax),%edx
+99622c89:	or     %eax,%edx
+99622c8b:	js     0xffffffff99622c9b
+99622c8d:	pop    %rbp
+99622c8e:	xor    %eax,%eax
+99622c90:	xor    %edx,%edx
+99622c92:	xor    %esi,%esi
+99622c94:	xor    %edi,%edi
+99622c96:	jmp    0xffffffff9a0b33a0   <its_return_thunk>
+== functions ftrace can trace (available_filter_functions), loaded
+rlog6: 0 functions; __mcount_loc entries in the .ko: 0
+rlog6_c: 5 functions; __mcount_loc entries in the .ko: 6
+== the calls inside the helper benchmark's spin loop
+      1    rust_helper_krealloc_node_align
+      1    rust_helper___spin_lock_init
+      1    rust_helper_krealloc_node_align
+      1    rust_helper___mutex_init
+      1    rust_helper_REFCOUNT_INIT
+      3    <kernel::time::Monotonic as kernel::time::ClockSource>::ktime_get
+      1    rust_helper_refcount_inc
+      2    <kernel::time::Monotonic as kernel::time::ClockSource>::ktime_get
+      1    rust_helper_spin_lock
+      1    rust_helper_spin_assert_is_held
+      1    rust_helper_spin_unlock
+      2    <kernel::time::Monotonic as kernel::time::ClockSource>::ktime_get
+      1    mutex_lock
+      1    rust_helper_mutex_assert_is_held
+      1    mutex_unlock
+      1    <kernel::time::Monotonic as kernel::time::ClockSource>::ktime_get
+      1    kernel::print::call_printk
+      1    rust_helper_spin_lock
+      1    rust_helper_spin_assert_is_held
+      1    mutex_lock
+      1    rust_helper_mutex_assert_is_held
+      1    kernel::print::call_printk
+      1    mutex_unlock
+      1    rust_helper_spin_unlock
+      2    rust_helper_krealloc_node_align
+      1    __x86_return_thunk
+      1    core::panicking::panic_const::panic_const_sub_overflow
+      1    core::panicking::panic_const::panic_const_mul_overflow
+      1    __fentry__
+      1    __kmalloc_cache_noprof
+      1    mutex_init_generic
+      3    ktime_get
+      1    refcount_warn_saturate
+      2    ktime_get
+      1    _raw_spin_lock
+      1    _raw_spin_unlock
+      2    ktime_get
+      1    mutex_lock
+      1    mutex_unlock
+      1    ktime_get
+      2    _printk
+      1    kfree
+      1    __x86_return_thunk
+      1    refcount_warn_saturate
+rustfmt: clean
+  CLIPPY [M] ch16_cross.o
+  MODPOST Module.symvers
+  CC [M]  ch16_cross.mod.o
+  CC [M]  .module-common.o
+  LD [M]  ch16_cross.ko
+  BTF [M] ch16_cross.ko
+Skipping BTF generation for ch16_cross.ko due to unavailability of vmlinux
+### bench.sh (5 runs)
+# 7.0.0-44-generic 2 CPUs model name	: Intel(R) Xeon(R) CPU @ 2.20GHz
+null run 1 write cyclictest_max_us 214 writers 1 size 64 secs 5.00 writes 4625613 per_sec 925030 user_ms 2533 sys_ms 2465 vcsw 2 ivcsw 27
+null run 1 pair cyclictest_max_us 147 size 64 pairs 2259156 write_per_sec 918347 write_mean_ns 1089 write_p50_ns 1040 write_p99_ns 1240 write_p999_ns 9460 write_max_ns 275387 read_per_sec 942351 read_mean_ns 1061 read_p50_ns 1020 read_p99_ns 1200 read_p999_ns 9300 read_max_ns 269200
+rlog6 run 1 write cyclictest_max_us 196 writers 1 size 64 secs 5.00 writes 3839176 per_sec 767758 user_ms 2069 sys_ms 2929 vcsw 2 ivcsw 32
+rlog6 run 1 pair cyclictest_max_us 165 size 64 pairs 1660884 write_per_sec 742082 write_mean_ns 1348 write_p50_ns 1280 write_p99_ns 1810 write_p999_ns 10630 write_max_ns 261626 read_per_sec 626055 read_mean_ns 1597 read_p50_ns 1500 read_p99_ns 2180 read_p999_ns 11410 read_max_ns 258012
+rlog6_c run 1 write cyclictest_max_us 179 writers 1 size 64 secs 5.00 writes 3925540 per_sec 785007 user_ms 2102 sys_ms 2897 vcsw 2 ivcsw 33
+rlog6_c run 1 pair cyclictest_max_us 218 size 64 pairs 1713055 write_per_sec 784043 write_mean_ns 1275 write_p50_ns 1230 write_p99_ns 1630 write_p999_ns 10040 write_max_ns 300994 read_per_sec 632978 read_mean_ns 1580 read_p50_ns 1520 read_p99_ns 2100 read_p999_ns 10790 read_max_ns 271913
+ch16_rlog6_noovf run 1 write cyclictest_max_us 222 writers 1 size 64 secs 5.00 writes 3800391 per_sec 759886 user_ms 2032 sys_ms 2967 vcsw 2 ivcsw 34
+ch16_rlog6_noovf run 1 pair cyclictest_max_us 184 size 64 pairs 1700577 write_per_sec 760573 write_mean_ns 1315 write_p50_ns 1270 write_p99_ns 1590 write_p999_ns 10130 write_max_ns 174100 read_per_sec 640177 read_mean_ns 1562 read_p50_ns 1500 read_p99_ns 1930 read_p999_ns 10760 read_max_ns 263896
+null run 2 write cyclictest_max_us 248 writers 1 size 64 secs 5.00 writes 4651943 per_sec 930219 user_ms 2499 sys_ms 2500 vcsw 2 ivcsw 34
+null run 2 pair cyclictest_max_us 247 size 64 pairs 2241456 write_per_sec 911999 write_mean_ns 1096 write_p50_ns 1040 write_p99_ns 1330 write_p999_ns 9590 write_max_ns 421918 read_per_sec 934097 read_mean_ns 1071 read_p50_ns 1020 read_p99_ns 1270 read_p999_ns 9500 read_max_ns 473284
+rlog6 run 2 write cyclictest_max_us 226 writers 1 size 64 secs 5.00 writes 3843482 per_sec 768582 user_ms 2076 sys_ms 2922 vcsw 2 ivcsw 37
+rlog6 run 2 pair cyclictest_max_us 179 size 64 pairs 1720978 write_per_sec 768620 write_mean_ns 1301 write_p50_ns 1270 write_p99_ns 1550 write_p999_ns 10040 write_max_ns 259194 read_per_sec 648623 read_mean_ns 1542 read_p50_ns 1500 read_p99_ns 1860 read_p999_ns 10700 read_max_ns 331227
+rlog6_c run 2 write cyclictest_max_us 232 writers 1 size 64 secs 5.00 writes 3887645 per_sec 777333 user_ms 2129 sys_ms 2870 vcsw 2 ivcsw 35
+rlog6_c run 2 pair cyclictest_max_us 211 size 64 pairs 1711025 write_per_sec 782639 write_mean_ns 1278 write_p50_ns 1230 write_p99_ns 1440 write_p999_ns 10020 write_max_ns 305897 read_per_sec 632441 read_mean_ns 1581 read_p50_ns 1520 read_p99_ns 1830 read_p999_ns 10600 read_max_ns 247291
+ch16_rlog6_noovf run 2 write cyclictest_max_us 5978 writers 1 size 64 secs 5.00 writes 3816759 per_sec 763244 user_ms 2022 sys_ms 2977 vcsw 2 ivcsw 33
+ch16_rlog6_noovf run 2 pair cyclictest_max_us 287 size 64 pairs 1702431 write_per_sec 762299 write_mean_ns 1312 write_p50_ns 1270 write_p99_ns 1460 write_p999_ns 9810 write_max_ns 375899 read_per_sec 640118 read_mean_ns 1562 read_p50_ns 1520 read_p99_ns 1740 read_p999_ns 10290 read_max_ns 320232
+null run 3 write cyclictest_max_us 190 writers 1 size 64 secs 5.00 writes 4637505 per_sec 927374 user_ms 2538 sys_ms 2461 vcsw 2 ivcsw 33
+null run 3 pair cyclictest_max_us 296 size 64 pairs 2286276 write_per_sec 929337 write_mean_ns 1076 write_p50_ns 1040 write_p99_ns 1180 write_p999_ns 8930 write_max_ns 280693 read_per_sec 953827 read_mean_ns 1048 read_p50_ns 1010 read_p99_ns 1150 read_p999_ns 8870 read_max_ns 268269
+rlog6 run 3 write cyclictest_max_us 255 writers 1 size 64 secs 5.00 writes 3842388 per_sec 768306 user_ms 2101 sys_ms 2897 vcsw 2 ivcsw 40
+rlog6 run 3 pair cyclictest_max_us 318 size 64 pairs 1703064 write_per_sec 760196 write_mean_ns 1315 write_p50_ns 1270 write_p99_ns 1660 write_p999_ns 10100 write_max_ns 217894 read_per_sec 642285 read_mean_ns 1557 read_p50_ns 1500 read_p99_ns 1990 read_p999_ns 10670 read_max_ns 243758
+rlog6_c run 3 write cyclictest_max_us 221 writers 1 size 64 secs 5.00 writes 3972970 per_sec 794554 user_ms 2146 sys_ms 2852 vcsw 2 ivcsw 30
+rlog6_c run 3 pair cyclictest_max_us 206 size 64 pairs 1694562 write_per_sec 776135 write_mean_ns 1288 write_p50_ns 1230 write_p99_ns 1660 write_p999_ns 10240 write_max_ns 299632 read_per_sec 625729 read_mean_ns 1598 read_p50_ns 1530 read_p99_ns 2130 read_p999_ns 11040 read_max_ns 242412
+ch16_rlog6_noovf run 3 write cyclictest_max_us 268 writers 1 size 64 secs 5.00 writes 3800767 per_sec 760115 user_ms 2058 sys_ms 2940 vcsw 2 ivcsw 31
+ch16_rlog6_noovf run 3 pair cyclictest_max_us 201 size 64 pairs 1700891 write_per_sec 761324 write_mean_ns 1314 write_p50_ns 1270 write_p99_ns 1500 write_p999_ns 9950 write_max_ns 166264 read_per_sec 639927 read_mean_ns 1563 read_p50_ns 1500 read_p99_ns 1860 read_p999_ns 10580 read_max_ns 245253
+null run 4 write cyclictest_max_us 283 writers 1 size 64 secs 5.00 writes 4643398 per_sec 928632 user_ms 2474 sys_ms 2524 vcsw 2 ivcsw 34
+null run 4 pair cyclictest_max_us 154 size 64 pairs 2292185 write_per_sec 932347 write_mean_ns 1073 write_p50_ns 1040 write_p99_ns 1280 write_p999_ns 9150 write_max_ns 240423 read_per_sec 955764 read_mean_ns 1046 read_p50_ns 1010 read_p99_ns 1230 read_p999_ns 9050 read_max_ns 265093
+rlog6 run 4 write cyclictest_max_us 191 writers 1 size 64 secs 5.00 writes 3794780 per_sec 758775 user_ms 2031 sys_ms 2968 vcsw 2 ivcsw 32
+rlog6 run 4 pair cyclictest_max_us 212 size 64 pairs 1707652 write_per_sec 762462 write_mean_ns 1312 write_p50_ns 1270 write_p99_ns 1500 write_p999_ns 9970 write_max_ns 249336 read_per_sec 645423 read_mean_ns 1549 read_p50_ns 1500 read_p99_ns 1830 read_p999_ns 10530 read_max_ns 264608
+rlog6_c run 4 write cyclictest_max_us 206 writers 1 size 64 secs 5.00 writes 3822521 per_sec 764465 user_ms 2107 sys_ms 2890 vcsw 2 ivcsw 31
+rlog6_c run 4 pair cyclictest_max_us 7045 size 64 pairs 1702097 write_per_sec 779889 write_mean_ns 1282 write_p50_ns 1240 write_p99_ns 1800 write_p999_ns 10150 write_max_ns 271050 read_per_sec 628340 read_mean_ns 1591 read_p50_ns 1540 read_p99_ns 2270 read_p999_ns 11020 read_max_ns 360484
+ch16_rlog6_noovf run 4 write cyclictest_max_us 268 writers 1 size 64 secs 5.00 writes 3849578 per_sec 769818 user_ms 2093 sys_ms 2906 vcsw 2 ivcsw 32
+ch16_rlog6_noovf run 4 pair cyclictest_max_us 248 size 64 pairs 1717524 write_per_sec 766836 write_mean_ns 1304 write_p50_ns 1270 write_p99_ns 1560 write_p999_ns 9970 write_max_ns 200967 read_per_sec 647531 read_mean_ns 1544 read_p50_ns 1500 read_p99_ns 1900 read_p999_ns 10490 read_max_ns 293213
+null run 5 write cyclictest_max_us 220 writers 1 size 64 secs 5.00 writes 4655059 per_sec 930902 user_ms 2559 sys_ms 2440 vcsw 2 ivcsw 32
+null run 5 pair cyclictest_max_us 176 size 64 pairs 2311295 write_per_sec 939670 write_mean_ns 1064 write_p50_ns 1040 write_p99_ns 1240 write_p999_ns 9010 write_max_ns 508625 read_per_sec 963952 read_mean_ns 1037 read_p50_ns 1020 read_p99_ns 1190 read_p999_ns 8820 read_max_ns 178958
+rlog6 run 5 write cyclictest_max_us 183 writers 1 size 64 secs 5.00 writes 3775495 per_sec 754947 user_ms 2037 sys_ms 2961 vcsw 2 ivcsw 30
+rlog6 run 5 pair cyclictest_max_us 234 size 64 pairs 1726092 write_per_sec 770440 write_mean_ns 1298 write_p50_ns 1270 write_p99_ns 1490 write_p999_ns 9990 write_max_ns 277238 read_per_sec 651034 read_mean_ns 1536 read_p50_ns 1490 read_p99_ns 1850 read_p999_ns 10550 read_max_ns 260295
+rlog6_c run 5 write cyclictest_max_us 222 writers 1 size 64 secs 5.00 writes 3866823 per_sec 773212 user_ms 2141 sys_ms 2858 vcsw 2 ivcsw 32
+rlog6_c run 5 pair cyclictest_max_us 313 size 64 pairs 1736958 write_per_sec 795826 write_mean_ns 1257 write_p50_ns 1230 write_p99_ns 1400 write_p999_ns 9700 write_max_ns 252752 read_per_sec 642034 read_mean_ns 1558 read_p50_ns 1520 read_p99_ns 1870 read_p999_ns 10340 read_max_ns 528707
+ch16_rlog6_noovf run 5 write cyclictest_max_us 220 writers 1 size 64 secs 5.00 writes 3794413 per_sec 758843 user_ms 2017 sys_ms 2980 vcsw 2 ivcsw 36
+ch16_rlog6_noovf run 5 pair cyclictest_max_us 319 size 64 pairs 1719694 write_per_sec 768130 write_mean_ns 1302 write_p50_ns 1270 write_p99_ns 1650 write_p999_ns 9840 write_max_ns 319439 read_per_sec 648161 read_mean_ns 1543 read_p50_ns 1500 read_p99_ns 1980 read_p999_ns 10380 read_max_ns 178656
+### summary.sh of the above
+target            rlogbench writes/s       rlogop write/s (ns)    rlogop read/s (ns)     p50/p99 w, r ns; ct us
+null              928632 925030-930902     929337 (1076)          953827 (1048)          1040/1240/1020/1200 296
+rlog6             767758 754947-768582     762462 (1312)          645423 (1549)          1270/1550/1500/1860 318
+rlog6_c           777333 764465-794554     782639 (1278)          632441 (1581)          1230/1630/1520/2100 7045
+ch16_rlog6_noovf  760115 758843-769818     762299 (1312)          640177 (1562)          1270/1560/1500/1900 5978
+### cross.sh
+# 7.0.0-44-generic 2 CPUs model name	: Intel(R) Xeon(R) CPU @ 2.20GHz
+ch16_cross run 1 cyclictest_max_us 217 ps/round: empty 414 refcount_inc 9527 spin 30652 mutex 18958
+ch16_cross_c run 1 cyclictest_max_us 268 ps/round: empty 395 refcount_inc 9459 spin 19755 mutex 19190
+ch16_cross run 2 cyclictest_max_us 251 ps/round: empty 414 refcount_inc 9742 spin 30752 mutex 19778
+ch16_cross_c run 2 cyclictest_max_us 191 ps/round: empty 444 refcount_inc 9555 spin 19850 mutex 20399
+ch16_cross run 3 cyclictest_max_us 226 ps/round: empty 390 refcount_inc 9572 spin 30596 mutex 19033
+ch16_cross_c run 3 cyclictest_max_us 534 ps/round: empty 397 refcount_inc 9444 spin 19674 mutex 19283
+ch16_cross run 4 cyclictest_max_us 163 ps/round: empty 441 refcount_inc 9542 spin 30415 mutex 18894
+ch16_cross_c run 4 cyclictest_max_us 3906 ps/round: empty 443 refcount_inc 9447 spin 19843 mutex 19131
+ch16_cross run 5 cyclictest_max_us 191 ps/round: empty 391 refcount_inc 9575 spin 30537 mutex 19121
+ch16_cross_c run 5 cyclictest_max_us 155 ps/round: empty 388 refcount_inc 9484 spin 19713 mutex 18954
+### perf.sh
+== rlog6-write: writers 1 size 64 secs 6.00 writes 4210041 per_sec 701540 user_ms 2401 sys_ms 3597 vcsw 2 ivcsw 55
+    33.75%  [.] write                                                                                                                        -      -            
+    25.46%  [k] do_syscall_64                                                                                                                -      -            
+    13.98%  [k] pv_native_safe_halt                                                                                                          -      -            
+     2.97%  [k] vfs_write                                                                                                                    -      -            
+     2.60%  [k] memcpy_orig                                                                                                                  -      -            
+     1.81%  [k] memset_orig                                                                                                                  -      -            
+     1.56%  [k] _RNvXs5_Csiflz80UgQEZ_5rlog6NtB5_8RlogFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice10write_iter                      -      -            
+     1.47%  [k] __task_pid_nr_ns                                                                                                             -      -            
+     1.42%  [k] apparmor_file_permission                                                                                                     -      -            
+     1.42%  [k] read_tsc                                                                                                                     -      -            
+     1.18%  [k] _copy_from_iter                                                                                                              -      -            
+     1.16%  [k] __fsnotify_parent                                                                                                            -      -            
+     1.13%  [k] fdget_pos                                                                                                                    -      -            
+     0.94%  [k] rep_movs_alternative                                                                                                         -      -            
+     0.88%  [k] mutex_unlock                                                                                                                 -      -            
+     0.74%  [k] rw_verify_area                                                                                                               -      -            
+     0.66%  [k] fput                                                                                                                         -      -            
+     0.65%  [k] mutex_lock                                                                                                                   -      -            
+     0.62%  [k] ktime_get_with_offset                                                                                                        -      -            
+     0.62%  [.] 0x0000000000098639                                                                                                           -      -            
+     0.59%  [k] ksys_write                                                                                                                   -      -            
+     0.51%  [.] 0x00000000000986c1                                                                                                           -      -            
+     0.34%  [k] aa_file_perm                                                                                                                 -      -            
+     0.33%  [k] x64_sys_call                                                                                                                 -      -            
+     0.30%  [k] security_file_permission                                                                                                     -      -            
+     0.28%  [.] std::io::Write::write_all                                                                                                    -      -            
+     0.25%  [k] __rcu_read_lock                                                                                                              -      -            
+     0.22%  [k] _RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCsiflz80UgQEZ_5rlog68RlogFileE10write_iterB14_          -      -            
+     0.21%  [k] its_return_thunk                                                                                                             -      -            
+     0.19%  [k] __rcu_read_unlock                                                                                                            -      -            
+== rlog6-pair: size 64 pairs 1910157 write_per_sec 714284 write_mean_ns 1400 write_p50_ns 1270 write_p99_ns 2090 write_p999_ns 10930 write_max_ns 491664 read_per_sec 601444 read_mean_ns 1663 read_p50_ns 1500 read_p99_ns 2560 read_p999_ns 12440 read_max_ns 336305
+    24.43%  [k] do_syscall_64                                                                                                                -      -            
+    17.96%  [.] write                                                                                                                        -      -            
+    17.05%  [.] read                                                                                                                         -      -            
+     4.18%  [k] _RNvXsd_NtCsgPTuNF2M8XD_6kernel3strNtB5_9FormatterNtNtCshUrQWOlbLwf_4core3fmt5Write9write_str                                -      -            
+     2.79%  [.] 0x000000000000099a                                                                                                           -      -            
+     2.64%  [k] memcpy_orig                                                                                                                  -      -            
+     1.85%  [k] _RNvXsj_NtNtNtCshUrQWOlbLwf_4core3fmt3num3impiNtB9_7Display3fmt                                                              -      -            
+     1.84%  [k] pv_native_safe_halt                                                                                                          -      -            
+     1.62%  [k] _RNvNtCshUrQWOlbLwf_4core3fmt5write                                                                                          -      -            
+     1.59%  [k] memset_orig                                                                                                                  -      -            
+     1.57%  [k] vfs_read                                                                                                                     -      -            
+     1.45%  [k] vfs_write                                                                                                                    -      -            
+     1.35%  [k] _RNvXs5_Csiflz80UgQEZ_5rlog6NtB5_8RlogFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter                        -      -            
+     1.34%  [k] fdget_pos                                                                                                                    -      -            
+     1.12%  [k] rep_movs_alternative                                                                                                         -      -            
+     1.06%  [k] __fsnotify_parent                                                                                                            -      -            
+     0.92%  [k] read_tsc                                                                                                                     -      -            
+     0.87%  [k] apparmor_file_permission                                                                                                     -      -            
+     0.87%  [k] mutex_lock                                                                                                                   -      -            
+     0.79%  [k] _RNvXs5_Csiflz80UgQEZ_5rlog6NtB5_8RlogFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice10write_iter                      -      -            
+     0.78%  [k] __task_pid_nr_ns                                                                                                             -      -            
+     0.73%  [k] _RNvXs9_NtNtNtCshUrQWOlbLwf_4core3fmt3num3implNtB9_7Display3fmt                                                              -      -            
+     0.72%  [k] _copy_from_iter                                                                                                              -      -            
+     0.72%  [k] mutex_unlock                                                                                                                 -      -            
+     0.71%  [k] rw_verify_area                                                                                                               -      -            
+     0.62%  [k] _RNvMs9_NtCshUrQWOlbLwf_4core3fmtNtB5_9Formatter12pad_integral                                                               -      -            
+     0.61%  [k] _copy_to_iter                                                                                                                -      -            
+     0.52%  [.] clock_gettime                                                                                                                -      -            
+     0.52%  [k] x64_sys_call                                                                                                                 -      -            
+     0.47%  [k] _RNvXsi_NtNtNtCshUrQWOlbLwf_4core3fmt3num3impjNtB9_7Display3fmt                                                              -      -            
+== rlog6_c-write: writers 1 size 64 secs 6.00 writes 4376113 per_sec 729194 user_ms 2697 sys_ms 3302 vcsw 2 ivcsw 45
+    38.48%  [.] write                                              -      -            
+    28.96%  [k] do_syscall_64                                      -      -            
+     5.06%  [k] rlog_write_iter                                    -      -            
+     3.13%  [k] vfs_write                                          -      -            
+     3.06%  [k] pv_native_safe_halt                                -      -            
+     2.26%  [k] fdget_pos                                          -      -            
+     1.87%  [k] _copy_from_iter                                    -      -            
+     1.78%  [k] read_tsc                                           -      -            
+     1.64%  [k] mutex_unlock                                       -      -            
+     1.48%  [k] __task_pid_nr_ns                                   -      -            
+     1.24%  [k] __fsnotify_parent                                  -      -            
+     0.99%  [k] apparmor_file_permission                           -      -            
+     0.96%  [k] rep_movs_alternative                               -      -            
+     0.94%  [k] fput                                               -      -            
+     0.93%  [k] rw_verify_area                                     -      -            
+     0.74%  [k] mutex_lock                                         -      -            
+     0.67%  [.] 0x0000000000098639                                 -      -            
+     0.65%  [k] ksys_write                                         -      -            
+     0.57%  [k] ktime_get_with_offset                              -      -            
+     0.53%  [.] 0x00000000000986c1                                 -      -            
+     0.50%  [k] aa_file_perm                                       -      -            
+     0.42%  [k] security_file_permission                           -      -            
+     0.41%  [k] __rcu_read_lock                                    -      -            
+     0.38%  [k] check_stack_object                                 -      -            
+     0.36%  [k] x64_sys_call                                       -      -            
+     0.29%  [k] __check_object_size                                -      -            
+     0.25%  [.] std::io::Write::write_all                          -      -            
+     0.23%  [k] memcpy_orig                                        -      -            
+     0.21%  [k] __rcu_read_unlock                                  -      -            
+     0.14%  [k] its_return_thunk                                   -      -            
+== rlog6_c-pair: size 64 pairs 1890998 write_per_sec 727399 write_mean_ns 1375 write_p50_ns 1230 write_p99_ns 2070 write_p999_ns 11270 write_max_ns 2045033 read_per_sec 580525 read_mean_ns 1723 read_p50_ns 1530 read_p99_ns 2790 read_p999_ns 13470 read_max_ns 1025250
+    25.10%  [k] do_syscall_64                                       -      -            
+    17.27%  [.] read                                                -      -            
+    16.16%  [.] write                                               -      -            
+     4.59%  [k] pv_native_safe_halt                                 -      -            
+     3.94%  [k] number                                              -      -            
+     3.20%  [k] vsnprintf                                           -      -            
+     2.59%  [.] 0x000000000000099a                                  -      -            
+     2.27%  [k] format_decode                                       -      -            
+     2.06%  [k] rlog_write_iter                                     -      -            
+     1.85%  [k] vfs_read                                            -      -            
+     1.42%  [k] rlog_read_iter                                      -      -            
+     1.33%  [k] vfs_write                                           -      -            
+     1.17%  [k] fdget_pos                                           -      -            
+     1.03%  [k] __fsnotify_parent                                   -      -            
+     0.99%  [k] rep_movs_alternative                                -      -            
+     0.95%  [k] mutex_unlock                                        -      -            
+     0.92%  [k] apparmor_file_permission                            -      -            
+     0.91%  [k] _copy_from_iter                                     -      -            
+     0.88%  [k] memcpy_orig                                         -      -            
+     0.75%  [k] _copy_to_iter                                       -      -            
+     0.72%  [k] mutex_lock                                          -      -            
+     0.71%  [k] put_dec_trunc8                                      -      -            
+     0.68%  [k] read_tsc                                            -      -            
+     0.62%  [k] put_dec_full8                                       -      -            
+     0.57%  [k] __task_pid_nr_ns                                    -      -            
+     0.57%  [k] rw_verify_area                                      -      -            
+     0.47%  [k] put_dec                                             -      -            
+     0.45%  [k] x64_sys_call                                        -      -            
+     0.38%  [.] clock_gettime                                       -      -            
+     0.36%  [k] security_file_permission                            -      -            
+### time.sh, first run (disturbed: rlog6_c runs 2-3 and the hello gcc calls are 2-4x slow; cause not found)
+# 7.0.0-44-generic 2 CPUs, 7934 MB
+ch03-first/hello run 1: 2.79 s wall, 2.06 s user, 0.76 s sys, 193880 KB peak
+ch03-first/hello run 2: 2.60 s wall, 1.93 s user, 0.70 s sys, 193872 KB peak
+ch03-first/hello run 3: 2.65 s wall, 1.93 s user, 0.75 s sys, 191984 KB peak
+ch03-first/hello_c run 1: 2.81 s wall, 2.06 s user, 0.78 s sys, 78472 KB peak
+ch03-first/hello_c run 2: 2.83 s wall, 2.09 s user, 0.77 s sys, 78596 KB peak
+ch03-first/hello_c run 3: 2.84 s wall, 2.14 s user, 0.72 s sys, 78644 KB peak
+ch06-locks/rlog run 1: 3.05 s wall, 2.36 s user, 0.72 s sys, 221680 KB peak
+ch06-locks/rlog run 2: 3.11 s wall, 2.37 s user, 0.78 s sys, 220304 KB peak
+ch06-locks/rlog run 3: 3.00 s wall, 2.30 s user, 0.74 s sys, 220524 KB peak
+./rlog6_c run 1: 2.91 s wall, 2.19 s user, 0.75 s sys, 86620 KB peak
+./rlog6_c run 2: 6.60 s wall, 5.30 s user, 1.31 s sys, 86552 KB peak
+./rlog6_c run 3: 10.92 s wall, 8.28 s user, 2.49 s sys, 86592 KB peak
+== each compiler call, one build each
+-- ../ch03-first/hello
+      1 gcc:1.90s:70772KB
+      1 gcc:3.17s:70692KB
+      1 rustc:1.25s:193844KB
+-- ../ch03-first/hello_c
+      1 gcc:0.52s:70876KB
+      1 gcc:0.62s:78572KB
+      1 gcc:0.70s:70680KB
+-- ../ch06-locks/rlog
+      1 gcc:0.51s:70956KB
+      1 gcc:0.53s:70892KB
+      1 rustc:1.13s:220416KB
+-- rlog6_c
+      1 gcc:0.53s:70672KB
+      1 gcc:0.56s:70808KB
+      1 gcc:0.95s:86632KB
+### time.sh, second run (clean)
+ 05:13:37 up  1:06,  1 user,  load average: 0.39, 0.70, 0.82
+# 7.0.0-44-generic 2 CPUs, 7934 MB
+ch03-first/hello run 1: 2.70 s wall, 1.93 s user, 0.78 s sys, 193908 KB peak
+ch03-first/hello run 2: 2.61 s wall, 1.93 s user, 0.72 s sys, 193972 KB peak
+ch03-first/hello run 3: 2.59 s wall, 1.90 s user, 0.72 s sys, 193872 KB peak
+ch03-first/hello_c run 1: 2.73 s wall, 2.01 s user, 0.74 s sys, 78624 KB peak
+ch03-first/hello_c run 2: 2.77 s wall, 2.08 s user, 0.72 s sys, 78616 KB peak
+ch03-first/hello_c run 3: 2.77 s wall, 2.07 s user, 0.73 s sys, 78576 KB peak
+ch06-locks/rlog run 1: 3.02 s wall, 2.33 s user, 0.73 s sys, 220356 KB peak
+ch06-locks/rlog run 2: 3.04 s wall, 2.34 s user, 0.74 s sys, 220328 KB peak
+ch06-locks/rlog run 3: 3.06 s wall, 2.37 s user, 0.73 s sys, 220376 KB peak
+./rlog6_c run 1: 2.90 s wall, 2.19 s user, 0.74 s sys, 86500 KB peak
+./rlog6_c run 2: 2.91 s wall, 2.21 s user, 0.73 s sys, 86624 KB peak
+./rlog6_c run 3: 2.99 s wall, 2.27 s user, 0.76 s sys, 86488 KB peak
+== each compiler call, one build each
+-- ../ch03-first/hello
+      1 gcc:0.52s:70696KB
+      1 gcc:0.53s:70692KB
+      1 rustc:0.41s:193976KB
+-- ../ch03-first/hello_c
+      1 gcc:0.52s:70788KB
+      1 gcc:0.54s:70908KB
+      1 gcc:0.56s:78656KB
+-- ../ch06-locks/rlog
+      1 gcc:0.51s:70836KB
+      1 gcc:0.54s:70996KB
+      1 rustc:0.86s:220432KB
+-- rlog6_c
+      1 gcc:0.53s:70864KB
+      1 gcc:0.53s:70988KB
+      1 gcc:0.71s:86576KB
+ 05:14:24 up  1:07,  1 user,  load average: 0.85, 0.78, 0.84
+### pkgs.sh (identical to results/raw/ch16-pkgs.txt)
+rustc-1.91                               installed   450778 KiB  download  109528536 bytes
+libstd-rust-1.91                         installed   216315 KiB  download   57009434 bytes
+libstd-rust-1.91-dev                     installed   191865 KiB  download   46433998 bytes
+rust-1.91-src                            installed   187492 KiB  download   25229674 bytes
+rustfmt-1.91                             installed     7737 KiB  download    2146022 bytes
+rust-1.91-clippy                         installed    14287 KiB  download    3719276 bytes
+cargo-1.91                               installed    26604 KiB  download    8068810 bytes
+bindgen-0.65                             installed     6661 KiB  download    1920098 bytes
+linux-lib-rust-7.0.0-44-generic          installed   161783 KiB  download   39602226 bytes
+clang-17                                 installed      370 KiB  download      78646 bytes
+libclang1-17t64                          installed    31757 KiB  download    7352860 bytes
+libclang-cpp17t64                        installed    60211 KiB  download   12853576 bytes
+libllvm17t64                             installed   120829 KiB  download   26162724 bytes
+rustc                                    installed     9672 KiB  download    3371866 bytes
+linux-headers-7.0.0-44-generic           installed    31620 KiB  download    4470376 bytes
+linux-hwe-7.0-headers-7.0.0-44           installed    92714 KiB  download   15123692 bytes
+gcc-13                                   installed      553 KiB  download     494262 bytes
+gcc-13-x86-64-linux-gnu                  installed    61333 KiB  download   21084546 bytes
+cpp-13-x86-64-linux-gnu                  installed    30807 KiB  download   10714542 bytes
+libgcc-13-dev                            installed    16082 KiB  download    2680642 bytes
+== bindgen-0.65's dependencies
+clang-17 rustc libc6 libgcc-s1 
+== rustc-1.91's dependencies
+<libc-dev> binutils gcc libc6 libgcc-s1 libstd-rust-1.91-dev libstdc++6 zlib1g 
+libstd-rust-1.91-dev                     installed   191865 KiB
+== directories
+885M	/usr/lib/rust-1.91
+158M	/usr/src/linux-lib-rust-7.0.0-44-generic
+243M	/usr/src/rustc-1.91.1
+0	/usr/lib/x86_64-linux-gnu/libLLVM-17.0.6.so.1
+0	/usr/lib/x86_64-linux-gnu/libLLVM-17.so
+118M	/usr/lib/x86_64-linux-gnu/libLLVM-17.so.1
+0	/usr/lib/x86_64-linux-gnu/libLLVM-18.so
+0	/usr/lib/x86_64-linux-gnu/libLLVM-19.so
+0	/usr/lib/x86_64-linux-gnu/libLLVM.so.18.1
+123M	/usr/lib/x86_64-linux-gnu/libLLVM.so.19.1
+32M	/usr/src/linux-headers-7.0.0-44-generic
+26M	/usr/lib/gcc/x86_64-linux-gnu/13

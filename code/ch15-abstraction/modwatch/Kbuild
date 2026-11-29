@@ -1,0 +1,3 @@
+# One module from a Rust crate and a C file, as Rust Binder does.
+obj-m := modwatch.o
+modwatch-y := modwatch_main.o notifier_helper.o

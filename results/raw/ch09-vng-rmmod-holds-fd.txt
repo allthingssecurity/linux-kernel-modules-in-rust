@@ -1,0 +1,74 @@
+# knest1 (n2-standard-2), virtme-ng guest booting Ubuntu's 7.0.0-44-generic (no KASAN), 2026-11-29; code/ch09-lifetimes: VERBOSE=1 ./vng-all.sh open-read (first version of guest.sh: rmmod inherited the shell's fd 3 on /dev/rlog)
+== open-read (7.0.0-44-generic)
+[   11.324073] rlog8: loading out-of-tree module taints kernel.
+[   11.324081] rlog8: module verification failed: signature and/or required key missing - tainting kernel
+[   11.331091] rlog8: loaded: 128 slots, stats every 0 s
+Module                  Size  Used by
+rlog8                  45056  0
+[   11.430925] rlog8: unloading: 1 written, 0 overwritten, 0 cleared
+[   11.441166] BUG: unable to handle page fault for address: ffffffffc097a200
+[   11.445690] #PF: supervisor read access in kernel mode
+[   11.448903] #PF: error_code(0x0000) - not-present page
+[   11.450501] PGD 2b847067 P4D 2b847067 PUD 2b849067 PMD 1a32067 PTE 0
+[   11.455942] Oops: Oops: 0000 [#1] SMP NOPTI
+[   11.458156] CPU: 0 UID: 0 PID: 242 Comm: rmmod Tainted: G           OE       7.0.0-44-generic #44~24.04.1-Ubuntu PREEMPT(lazy) 
+[   11.468520] Tainted: [O]=OOT_MODULE, [E]=UNSIGNED_MODULE
+[   11.471296] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[   11.478048] RIP: 0010:filp_flush+0x62/0xb0
+[   11.480305] Code: 48 8b 73 08 67 48 0f b9 3a 45 31 ed 5b 41 5c 44 89 e8 41 5d 5d 31 d2 31 f6 31 ff c3 cc cc cc cc 48 8b 47 08 49 89 f4 45 31 ed <48> 8b 40 70 48 85 c0 74 08 e8 d0 ca 7c 09 41 89 c5 f6 43 05 40 75
+[   11.494647] RSP: 0018:ffffcfe54023faf0 EFLAGS: 00010246
+[   11.498025] RAX: ffffffffc097a190 RBX: ffff8ed9c3fc3f00 RCX: 0000000000000000
+[   11.502500] RDX: bfffffffffffffff RSI: ffff8ed9c1a858c0 RDI: ffff8ed9c3fc3f00
+[   11.506892] RBP: ffffcfe54023fb08 R08: 0000000000000000 R09: 0000000000000000
+[   11.510469] R10: 0000000000000000 R11: 0000000000000000 R12: ffff8ed9c1a858c0
+[   11.514702] R13: 0000000000000000 R14: 0000000000000001 R15: ffff8ed9c1a858e8
+[   11.518912] FS:  0000000000000000(0000) GS:ffff8eda44fdb000(0000) knlGS:0000000000000000
+[   11.524301] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[   11.526730] CR2: ffffffffc097a200 CR3: 000000002b844002 CR4: 0000000000372ef0
+[   11.531672] Call Trace:
+[   11.534088]  <TASK>
+[   11.535890]  filp_close+0x14/0x30
+[   11.538413]  put_files_struct.part.0+0x64/0xd0
+[   11.540742]  exit_files+0x5b/0x70
+[   11.542837]  do_exit+0x20b/0x4c0
+[   11.545395]  do_group_exit+0x34/0x90
+[   11.548029]  __x64_sys_exit_group+0x18/0x20
+[   11.550205]  x64_sys_call+0x175a/0x26e0
+[   11.552232]  do_syscall_64+0xd9/0x5a0
+[   11.553562]  ? do_read_fault+0x10d/0x220
+[   11.556392]  ? do_fault+0x16e/0x2a0
+[   11.557868]  ? handle_pte_fault+0x15e/0x200
+[   11.560478]  ? __handle_mm_fault+0x56a/0x760
+[   11.562266]  ? count_memcg_events+0x101/0x1d0
+[   11.565234]  ? handle_mm_fault+0x272/0x3a0
+[   11.568123]  ? arch_exit_to_user_mode_prepare.isra.0+0xd/0x100
+[   11.571804]  ? irqentry_exit+0x9d/0x640
+[   11.574469]  ? clear_bhb_loop+0x70/0xc0
+[   11.576995]  entry_SYSCALL_64_after_hwframe+0x76/0x7e
+[   11.580702] RIP: 0033:0x72e720eec2dd
+[   11.582316] Code: Unable to access opcode bytes at 0x72e720eec2b3.
+[   11.586596] RSP: 002b:00007fffe7ed6938 EFLAGS: 00000202 ORIG_RAX: 00000000000000e7
+[   11.590982] RAX: ffffffffffffffda RBX: 000072e721003fa8 RCX: 000072e720eec2dd
+[   11.595790] RDX: 00000000000000e7 RSI: ffffffffffffff88 RDI: 0000000000000000
+[   11.598936] RBP: 00007fffe7ed6990 R08: 00007fffe7ed68d8 R09: 0000000000000000
+[   11.602300] R10: 00007fffe7ed684f R11: 0000000000000202 R12: 0000000000000001
+[   11.606481] R13: 0000000000000000 R14: 0000000000000000 R15: 000072e721003fc0
+[   11.610277]  </TASK>
+[   11.611632] Modules linked in: intel_rapl_msr intel_rapl_common intel_uncore_frequency_common joydev skx_edac_common nfit kvm_intel kvm irqbypass ghash_clmulni_intel aesni_intel rapl input_leds psmouse serio_raw mac_hid qemu_fw_cfg i2c_piix4 i2c_smbus pata_acpi overlay 9pnet_virtio virtiofs 9p 9pnet netfs [last unloaded: rlog8(OE)]
+[   11.626886] CR2: ffffffffc097a200
+[   11.629502] ---[ end trace 0000000000000000 ]---
+[   11.632745] RIP: 0010:filp_flush+0x62/0xb0
+[   11.632757] Code: 48 8b 73 08 67 48 0f b9 3a 45 31 ed 5b 41 5c 44 89 e8 41 5d 5d 31 d2 31 f6 31 ff c3 cc cc cc cc 48 8b 47 08 49 89 f4 45 31 ed <48> 8b 40 70 48 85 c0 74 08 e8 d0 ca 7c 09 41 89 c5 f6 43 05 40 75
+[   11.632760] RSP: 0018:ffffcfe54023faf0 EFLAGS: 00010246
+[   11.632763] RAX: ffffffffc097a190 RBX: ffff8ed9c3fc3f00 RCX: 0000000000000000
+[   11.632765] RDX: bfffffffffffffff RSI: ffff8ed9c1a858c0 RDI: ffff8ed9c3fc3f00
+[   11.632767] RBP: ffffcfe54023fb08 R08: 0000000000000000 R09: 0000000000000000
+[   11.632769] R10: 0000000000000000 R11: 0000000000000000 R12: ffff8ed9c1a858c0
+[   11.632771] R13: 0000000000000000 R14: 0000000000000001 R15: ffff8ed9c1a858e8
+[   11.632772] FS:  0000000000000000(0000) GS:ffff8eda44fdb000(0000) knlGS:0000000000000000
+[   11.632775] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[   11.632777] CR2: ffffffffc097a200 CR3: 000000002b844002 CR4: 0000000000372ef0
+[   11.632803] note: rmmod[242] exited with irqs disabled
+[   11.633713] Fixing recursive fault but reboot is needed!
+qemu-system-x86_64: terminating on signal 15 from pid 33027 (timeout)
+== (vng exit status 0)

@@ -1,0 +1,11 @@
+[package]
+name = "ch05-tools"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# No dependencies: std only, built with Ubuntu's cargo-1.91.
+[dependencies]
+
+[profile.release]
+opt-level = 2

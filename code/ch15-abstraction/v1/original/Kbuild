@@ -1,0 +1,4 @@
+# The first version of module_notifier.rs exactly as written, with its
+# first user. It does not build; see results/raw/ch15-v1-build.txt.
+obj-m := modwatch_v1.o
+modwatch_v1-y := modwatch_main.o notifier_helper.o

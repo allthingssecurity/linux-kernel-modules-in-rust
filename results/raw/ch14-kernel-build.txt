@@ -1,0 +1,49 @@
+# knest2 (n2-standard-4, Ubuntu 24.04, host kernel 7.0.0-1018-gcp), 2026-11-29
+$ ./build-kernel.sh build  (log: head, tail, warnings)
+  SYNC    include/config/auto.conf.cmd
+  WRAP    arch/x86/include/generated/uapi/asm/bpf_perf_event.h
+  HOSTCC  scripts/basic/fixdep
+  WRAP    arch/x86/include/generated/uapi/asm/errno.h
+  WRAP    arch/x86/include/generated/uapi/asm/fcntl.h
+  SYSHDR  arch/x86/include/generated/uapi/asm/unistd_32.h
+  WRAP    arch/x86/include/generated/uapi/asm/ioctl.h
+  WRAP    arch/x86/include/generated/uapi/asm/ioctls.h
+  WRAP    arch/x86/include/generated/uapi/asm/ipcbuf.h
+  WRAP    arch/x86/include/generated/uapi/asm/param.h
+  WRAP    arch/x86/include/generated/uapi/asm/poll.h
+  WRAP    arch/x86/include/generated/uapi/asm/resource.h
+...
+185:Failed to run rustfmt: No such file or directory (os error 2) (non-fatal, continuing)
+188:Failed to run rustfmt: No such file or directory (os error 2) (non-fatal, continuing)
+194:Failed to run rustfmt: No such file or directory (os error 2) (non-fatal, continuing)
+...
+  LD      arch/x86/boot/setup.elf
+  OBJCOPY arch/x86/boot/setup.bin
+  BUILD   arch/x86/boot/bzImage
+Kernel: arch/x86/boot/bzImage is ready  (#1)
+  CALL    scripts/checksyscalls.sh
+build took 1460 s on 4 CPUs
+
+== objects
+2784
+20
+  RUSTC L rust/core.o
+  RUSTC PL rust/libproc_macro2.rlib
+  RUSTC PL rust/libquote.rlib
+  RUSTC PL rust/libsyn.rlib
+  RUSTC P rust/libpin_init_internal.so
+  RUSTC P rust/libmacros.so
+  RUSTC L rust/compiler_builtins.o
+  RUSTC L rust/ffi.o
+  RUSTC L rust/pin_init.o
+  RUSTC L rust/build_error.o
+  RUSTC L rust/bindings.o
+  RUSTC L rust/uapi.o
+  RUSTC L rust/kernel.o
+  RUSTC     rust/doctests_kernel_generated.o
+  RUSTC [M] samples/rust/rust_minimal.o
+  RUSTC [M] samples/rust/rust_misc_device.o
+  RUSTC [M] samples/rust/rust_print_main.o
+  RUSTC [M] drivers/block/rnull/rnull.o
+  RUSTC [M] drivers/net/phy/ax88796b_rust.o
+  RUSTC     drivers/android/binder/rust_binder_main.o

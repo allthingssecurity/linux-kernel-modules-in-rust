@@ -1,0 +1,59 @@
+# kmod1 (e2-standard-2), Ubuntu 7.0.0-44-generic, rustc 1.91.1, 2026-11-29
+# code/ch17-design/patch/build-check.sh base, then build-check.sh patch (master 3dbdc13bd4b3)
+# The patch build used commit 10b4ddbc8; make-patch.sh later recreated it as 2ae75ca7935a with the same diff and
+# the placeholder Signed-off-by removed from the message (results/raw/ch17-patch.txt).
+== tree (base)
+3dbdc13bd Merge tag 'block-7.4-20261127' of git://git.kernel.org/pub/scm/linux/kernel/git/axboe/linux
+== config
+CONFIG_CC_IS_GCC=y
+CONFIG_RUST=y
+CONFIG_RUSTC_VERSION_TEXT="rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball)"
+CONFIG_BINDGEN_VERSION_TEXT="bindgen 0.71.1"
+CONFIG_NOVA_CORE=m
+CONFIG_DEBUG_FS=y
+CONFIG_SAMPLE_RUST_DEBUGFS=m
+CONFIG_SAMPLE_RUST_DEBUGFS_SCOPED=m
+== what was compiled (from /home/user/ch17-build-base.full.log)
+  CLIPPY L rust/kernel.o
+  CLIPPY [M] drivers/gpu/nova-core/nova_core.o
+  CLIPPY [M] samples/rust/rust_debugfs.o
+  CLIPPY [M] samples/rust/rust_debugfs_scoped.o
+== warnings and errors
+0 diagnostics
+== samples/rust/rust_debugfs.o: table entries pointing at seq_read, simple_open, single_release
+  8 in '.rela.rodata'
+== samples/rust/rust_debugfs.o: debugfs tables it imports
+== drivers/gpu/nova-core/nova_core.o: table entries pointing at seq_read, simple_open, single_release
+  1 in '.rela.rodata'
+== drivers/gpu/nova-core/nova_core.o: debugfs tables it imports
+seconds: 77
+=====
+== tree (patch)
+10b4ddbc8 rust: debugfs: keep file_operations out of module memory
+== config
+CONFIG_CC_IS_GCC=y
+CONFIG_RUST=y
+CONFIG_RUSTC_VERSION_TEXT="rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball)"
+CONFIG_BINDGEN_VERSION_TEXT="bindgen 0.71.1"
+CONFIG_NOVA_CORE=m
+CONFIG_DEBUG_FS=y
+CONFIG_SAMPLE_RUST_DEBUGFS=m
+CONFIG_SAMPLE_RUST_DEBUGFS_SCOPED=m
+== what was compiled (from /home/user/ch17-build-patch.full.log)
+  CLIPPY L rust/kernel.o
+  CLIPPY [M] drivers/gpu/nova-core/nova_core.o
+  CLIPPY [M] samples/rust/rust_debugfs.o
+  CLIPPY [M] samples/rust/rust_debugfs_scoped.o
+== warnings and errors
+0 diagnostics
+== samples/rust/rust_debugfs.o: table entries pointing at seq_read, simple_open, single_release
+  none
+== samples/rust/rust_debugfs.o: debugfs tables it imports
+                 U kernel::debugfs::BLOB_READ_WRITE_FOPS
+                 U kernel::debugfs::SEQ_READ_FOPS
+                 U kernel::debugfs::SEQ_READ_WRITE_FOPS
+== drivers/gpu/nova-core/nova_core.o: table entries pointing at seq_read, simple_open, single_release
+  none
+== drivers/gpu/nova-core/nova_core.o: debugfs tables it imports
+                 U kernel::debugfs::BLOB_READ_FOPS
+seconds: 97

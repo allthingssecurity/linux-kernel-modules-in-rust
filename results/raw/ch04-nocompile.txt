@@ -1,0 +1,44 @@
+# kver1 (fresh e2-standard-2), Ubuntu 24.04, kernel 7.0.0-44-generic, 2026-11-29 (rerun against the current ch04_cstr.rs; copied from results/verify/ch04-kver1.txt)
+$ sh ~/code/ch04-rules/nocompile.sh
+error[E0596]: cannot borrow data in dereference of `Pin<Box<Counter, Kmalloc>>` as mutable
+  --> ch04_pin.rs:66:21
+   |
+66 |     core::mem::swap(&mut **a, &mut **b);
+   |                     ^^^^^^^^ cannot borrow as mutable
+   |
+   = help: trait `DerefMut` is required to modify through a dereference, but it is not implemented for `Pin<Box<Counter, Kmalloc>>`
+
+error[E0596]: cannot borrow data in dereference of `Pin<Box<Counter, Kmalloc>>` as mutable
+  --> ch04_pin.rs:66:31
+   |
+66 |     core::mem::swap(&mut **a, &mut **b);
+   |                               ^^^^^^^^ cannot borrow as mutable
+   |
+   = help: trait `DerefMut` is required to modify through a dereference, but it is not implemented for `Pin<Box<Counter, Kmalloc>>`
+
+error: aborting due to 2 previous errors
+
+For more information about this error, try `rustc --explain E0596`.
+error: expected expression, found `=`
+  --> ch04_cstr.rs:34:37
+   |
+34 |         pr_info!("same: {}\n", lit == old);
+   |                                     ^ expected expression
+
+warning: named argument `lit` is not used by name
+  --> ch04_cstr.rs:34:32
+   |
+34 |         pr_info!("same: {}\n", lit == old);
+   |                         --     ^^^ this named argument is referred to by position in formatting string
+   |                         |
+   |                         this formatting argument uses named argument `lit` by position
+   |
+   = note: `#[warn(named_arguments_used_positionally)]` on by default
+help: use the named argument by name to avoid ambiguity
+   |
+34 |         pr_info!("same: {lit}\n", lit == old);
+   |                          +++
+
+error: aborting due to 1 previous error; 1 warning emitted
+
+(exit 0)

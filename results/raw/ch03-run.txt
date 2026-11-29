@@ -1,0 +1,50 @@
+# kmod1 (e2-standard-2), Ubuntu 24.04, kernel 7.0.0-44-generic, 2026-11-29
+$ sh ~/code/ch03-first/run.sh
+== modinfo hello/ch03_hello.ko
+filename:       /home/user/code/ch03-first/hello/ch03_hello.ko
+author:         kmod-book
+description:    Says hello a configurable number of times
+license:        GPL
+srcversion:     BD84FBB94BB313C9F4EC6FC
+depends:        
+name:           ch03_hello
+retpoline:      Y
+vermagic:       7.0.0-44-generic SMP preempt mod_unload modversions 
+parm:           repeat:How many times to say hello (at most 5) (u32)
+== load ch03_hello with repeat=3, then with repeat=9
+parameters: ls: cannot access '/sys/module/ch03_hello/parameters/': No such file or directory
+repeat: cat: /sys/module/ch03_hello/parameters/repeat: No such file or directory
+taint: OE
+ch03_hello 12288 0 - Live 0x0000000000000000 (OE)
+insmod: ERROR: could not insert module hello/ch03_hello.ko: Invalid parameters
+insmod exit status 1
+[ 1441.412596] ch03: ch03_hello
+[ 1441.436271] ch03_hello: hello 1 of 3
+[ 1441.436287] ch03_hello: hello 2 of 3
+[ 1441.436288] ch03_hello: hello 3 of 3
+[ 1441.472571] ch03_hello: goodbye after 3 hellos
+[ 1441.500067] ch03_hello: repeat=9 is too many
+== modinfo hello_c/ch03_hello_c.ko
+filename:       /home/user/code/ch03-first/hello_c/ch03_hello_c.ko
+license:        GPL
+description:    Says hello a configurable number of times
+author:         kmod-book
+srcversion:     6C878A59D51FB762BFA79E2
+depends:        
+name:           ch03_hello_c
+retpoline:      Y
+vermagic:       7.0.0-44-generic SMP preempt mod_unload modversions 
+parm:           repeat:How many times to say hello (at most 5) (uint)
+== load ch03_hello_c with repeat=3, then with repeat=9
+parameters: repeat
+repeat: 3
+taint: OE
+ch03_hello_c 12288 0 - Live 0x0000000000000000 (OE)
+insmod: ERROR: could not insert module hello_c/ch03_hello_c.ko: Invalid parameters
+insmod exit status 1
+[ 1441.560599] ch03: ch03_hello_c
+[ 1441.584258] ch03_hello_c: hello 1 of 3
+[ 1441.584262] ch03_hello_c: hello 2 of 3
+[ 1441.584263] ch03_hello_c: hello 3 of 3
+[ 1441.619541] ch03_hello_c: goodbye after 3 hellos
+[ 1441.654702] ch03_hello_c: repeat=9 is too many

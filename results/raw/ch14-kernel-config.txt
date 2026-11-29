@@ -1,0 +1,50 @@
+# knest2 (n2-standard-4, Ubuntu 24.04, host kernel 7.0.0-1018-gcp), 2026-11-29
+$ ./build-kernel.sh config; grep ... .config
+CONFIG_CC_VERSION_TEXT="Ubuntu clang version 18.1.3 (1ubuntu1)"
+CONFIG_CC_IS_CLANG=y
+CONFIG_WERROR=y
+CONFIG_BPF_SYSCALL=y
+CONFIG_RUST=y
+CONFIG_RUSTC_VERSION_TEXT="rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball)"
+CONFIG_BINDGEN_VERSION_TEXT="bindgen 0.65.1"
+CONFIG_NR_CPUS=64
+CONFIG_KPROBES=y
+CONFIG_BLK_DEV_NULL_BLK=m
+CONFIG_BLK_DEV_RUST_NULL=m
+CONFIG_RUST_PHYLIB_ABSTRACTIONS=y
+CONFIG_AX88796B_RUST_PHY=y
+CONFIG_ANDROID_BINDER_IPC_RUST=y
+CONFIG_RANDSTRUCT_NONE=y
+CONFIG_DEBUG_INFO_DWARF5=y
+CONFIG_DEBUG_INFO_BTF=y
+CONFIG_GDB_SCRIPTS=y
+CONFIG_KASAN=y
+CONFIG_KASAN_GENERIC=y
+CONFIG_KASAN_INLINE=y
+CONFIG_PROVE_LOCKING=y
+CONFIG_SAMPLES_RUST=y
+CONFIG_KUNIT=y
+CONFIG_RUST_DEBUG_ASSERTIONS=y
+CONFIG_RUST_OVERFLOW_CHECKS=y
+CONFIG_RUST_KERNEL_DOCTESTS=y
+lines 4942, =y 1528, =m 9
+-rw-rw-r-- 1 user user  28853248 Nov 29 01:58 arch/x86/boot/bzImage
+-rwxrwxr-x 1 user user 404829408 Nov 29 01:58 vmlinux
+./.virtme_mods/lib/modules/0.0.0/kernel/drivers/block/brd.ko
+./.virtme_mods/lib/modules/0.0.0/kernel/drivers/block/null_blk/null_blk.ko
+./.virtme_mods/lib/modules/0.0.0/kernel/drivers/block/rnull/rnull_mod.ko
+./.virtme_mods/lib/modules/0.0.0/kernel/drivers/net/phy/ax88796b_rust.ko
+./.virtme_mods/lib/modules/0.0.0/kernel/drivers/thermal/intel/x86_pkg_temp_thermal.ko
+./.virtme_mods/lib/modules/0.0.0/kernel/fs/efivarfs/efivarfs.ko
+./.virtme_mods/lib/modules/0.0.0/kernel/samples/rust/rust_minimal.ko
+./.virtme_mods/lib/modules/0.0.0/kernel/samples/rust/rust_misc_device.ko
+./.virtme_mods/lib/modules/0.0.0/kernel/samples/rust/rust_print.ko
+./drivers/block/brd.ko
+./drivers/block/null_blk/null_blk.ko
+./drivers/block/rnull/rnull_mod.ko
+./drivers/net/phy/ax88796b_rust.ko
+./drivers/thermal/intel/x86_pkg_temp_thermal.ko
+./fs/efivarfs/efivarfs.ko
+./samples/rust/rust_minimal.ko
+./samples/rust/rust_misc_device.ko
+./samples/rust/rust_print.ko

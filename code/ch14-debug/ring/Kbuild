@@ -1,0 +1,5 @@
+obj-m := ringtest.o
+# `make RING_BUG=1` builds the version with the bug, to see a test fail.
+ifdef RING_BUG
+rustflags-y += --cfg ring_bug
+endif

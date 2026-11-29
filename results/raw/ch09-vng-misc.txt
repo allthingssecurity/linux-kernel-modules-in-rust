@@ -1,0 +1,427 @@
+# knest1 (n2-standard-2), virtme-ng 1.22 guest booting Ubuntu's 7.0.0-44-generic (no KASAN, no lockdep), 2026-11-29; code/ch09-lifetimes/vng-tests.sh (VERBOSE=1: guest console lines carry [timestamps]; '== kernel log' is the guest's own dmesg, printed only when the guest survived)
+[   10.657447] virtme-init: starting script
+== open-read (7.0.0-44-generic)
+[   10.907916] rlog8: loading out-of-tree module taints kernel.
+[   10.907925] rlog8: module verification failed: signature and/or required key missing - tainting kernel
+[   10.908679] rlog8: loaded: 128 slots, stats every 0 s
+hold: /dev/rlog is open as fd 3
+Module                  Size  Used by
+rlog8                  45056  0
+[   11.546754] rlog8: unloading: 2 written, 0 overwritten, 0 cleared
+rmmod rlog8: succeeded
+[   11.593198] BUG: unable to handle page fahold: reading
+ult for address: ffffffffc09831a8
+[   11.597012] #PF: supervisor read access in kernel mode
+[   11.599574] #PF: error_code(0x0000) - not-present page
+[   11.602750] PGD 30447067 P4D 30447067 PUD 30449067 PMD 1a40067 PTE 0
+[   11.606252] Oops: Oops: 0000 [#1] SMP NOPTI
+[   11.609594] CPU: 0 UID: 0 PID: 241 Comm: hold Tainted: G           OE       7.0.0-44-generic #44~24.04.1-Ubuntu PREEMPT(lazy) 
+[   11.614759] Tainted: [O]=OOT_MODULE, [E]=UNSIGNED_MODULE
+[   11.617154] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[   11.622793] RIP: 0010:vfs_read+0x9f/0x390
+[   11.625638] Code: 31 ff e8 f4 cc ff ff 4c 63 e0 4d 85 e4 75 4f b8 00 f0 ff 7f 49 8b 75 08 48 39 c3 48 0f 46 c3 65 48 8b 1d 7c 02 c0 02 48 89 c2 <48> 8b 46 18 48 85 c0 0f 84 d3 00 00 00 4c 89 f1 4c 89 fe 4c 89 ef
+[   11.636673] RSP: 0018:ffffcfab00767d68 EFLAGS: 00010287
+[   11.639067] RAX: 0000000000000200 RBX: ffff8e9683a08000 RCX: 0000000000000000
+[   11.643902] RDX: 0000000000000200 RSI: ffffffffc0983190 RDI: 0000000000000000
+[   11.647391] RBP: ffffcfab00767df8 R08: 0000000000000000 R09: 0000000000000000
+[   11.651045] R10: 0000000000000000 R11: 0000000000000000 R12: 0000000000000000
+[   11.655032] R13: ffff8e968296cc00 R14: ffffcfab00767e08 R15: 00007fff50e8a038
+[   11.659264] FS:  0000765954dad780(0000) GS:ffff8e971e5db000(0000) knlGS:0000000000000000
+[   11.662354] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[   11.666966] CR2: ffffffffc09831a8 CR3: 0000000005040006 CR4: 0000000000372ef0
+[   11.672969] Call Trace:
+[   11.675955]  <TASK>
+[   11.677194]  ? __handle_mm_fault+0x56a/0x760
+[   11.680419]  ksys_read+0x71/0xf0
+[   11.682644]  __x64_sys_read+0x19/0x30
+[   11.684734]  x64_sys_call+0x2554/0x26e0
+[   11.686590]  do_syscall_64+0xd9/0x5a0
+[   11.688755]  ? arch_exit_to_user_mode_prepare.isra.0+0xc3/0x100
+[   11.692455]  ? irqentry_exit+0x9d/0x640
+[   11.694564]  ? clear_bhb_loop+0x70/0xc0
+[   11.696530]  entry_SYSCALL_64_after_hwframe+0x76/0x7e
+[   11.699699] RIP: 0033:0x765954ecbcf1
+[   11.703074] Code: 00 48 8b 15 29 81 0e 00 f7 d8 64 89 02 b8 ff ff ff ff eb bd e8 00 c4 01 00 f3 0f 1e fa 80 3d 55 03 0f 00 00 74 13 31 c0 0f 05 <48> 3d 00 f0 ff ff 77 4f c3 66 0f 1f 44 00 00 55 48 89 e5 48 83 ec
+[   11.718760] RSP: 002b:00007fff50e89f08 EFLAGS: 00000246 ORIG_RAX: 0000000000000000
+[   11.724894] RAX: ffffffffffffffda RBX: 00007fff50e8a038 RCX: 0000765954ecbcf1
+[   11.730811] RDX: 0000000000000200 RSI: 00007fff50e8a038 RDI: 0000000000000003
+[   11.735033] RBP: 00007fff50e89f10 R08: 000000000000000d R09: 000000000000000d
+[   11.738457] R10: 0000000000000fff R11: 0000000000000246 R12: 0000765954f48c40
+[   11.742066] R13: 000063cf70666700 R14: 000063cf7069750a R15: 00007fff50e8a038
+[   11.745417]  </TASK>
+[   11.746479] Modules linked in: intel_rapl_msr intel_rapl_common intel_uncore_frequency_common joydev skx_edac_common nfit kvm_intel kvm irqbypass ghash_clmulni_intel aesni_intel rapl input_leds psmouse serio_raw mac_hid qemu_fw_cfg i2c_piix4 i2c_smbus pata_acpi overlay 9pnet_virtio virtiofs 9p 9pnet netfs [last unloaded: rlog8(OE)]
+[   11.759553] CR2: ffffffffc09831a8
+[   11.761107] ---[ end trace 0000000000000000 ]---
+[   11.763371] RIP: 0010:vfs_read+0x9f/0x390
+** replaying previous printk message **
+[   11.763381] Code: 31 ff e8 f4 cc ff ff 4c 63 e0 4d 85 e4 75 4f b8 00 f0 ff 7f 49 8b 75 08 48 39 c3 48 0f 46 c3 65 48 8b 1d 7c 02 c0 02 48 89 c2 <48> 8b 46 18 48 85 c0 0f 84 d3 00 00 00 4c 89 f1 4c 89 fe 4c 89 ef
+[   11.763384] RSP: 0018:ffffcfab00767d68 EFLAGS: 00010287
+[   11.763386] RAX: 0000000000000200 RBX: ffff8e9683a08000 RCX: 0000000000000000
+[   11.763388] RDX: 0000000000000200 RSI: ffffffffc0983190 RDI: 0000000000000000
+[   11.763389] RBP: ffffcfab00767df8 R08: 0000000000000000 R09: 0000000000000000
+[   11.763390] R10: 0000000000000000 R11: 0000000000000000 R12: 0000000000000000
+[   11.763391] R13: ffff8e968296cc00 R14: ffffcfab00767e08 R15: 00007fff50e8a038
+[   11.763392] FS:  0000765954dad780(0000) GS:ffff8e971e5db000(0000) knlGS:0000000000000000
+[   11.763394] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[   11.763395] CR2: ffffffffc09831a8 CR3: 0000000005040006 CR4: 0000000000372ef0
+[   11.763417] note: hold[241] exited with irqs disabled
+[   11.765150] BUG: unable to handle page fault for address: ffffffffc0983200
+[   11.801752] #PF: supervisor read access in kernel mode
+[   11.804160] #PF: error_code(0x0000) - not-present page
+[   11.806452] PGD 30447067 P4D 30447067 PUD 30449067 PMD 1a40067 PTE 0
+[   11.809245] Oops: Oops: 0000 [#2] SMP NOPTI
+[   11.811298] CPU: 0 UID: 0 PID: 241 Comm: hold Tainted: G      D    OE       7.0.0-44-generic #44~24.04.1-Ubuntu PREEMPT(lazy) 
+[   11.816387] Tainted: [D]=DIE, [O]=OOT_MODULE, [E]=UNSIGNED_MODULE
+[   11.819099] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[   11.824243] RIP: 0010:filp_flush+0x62/0xb0
+[   11.826134] Code: 48 8b 73 08 67 48 0f b9 3a 45 31 ed 5b 41 5c 44 89 e8 41 5d 5d 31 d2 31 f6 31 ff c3 cc cc cc cc 48 8b 47 08 49 89 f4 45 31 ed <48> 8b 40 70 48 85 c0 74 08 e8 d0 ca dc 22 41 89 c5 f6 43 05 40 75
+[   11.834188] RSP: 0018:ffffcfab00767e30 EFLAGS: 00010246
+[   11.836480] RAX: ffffffffc0983190 RBX: ffff8e968296cc00 RCX: 0000000000000000
+[   11.839607] RDX: bfffffffffffffff RSI: ffff8e9681a7c2c0 RDI: ffff8e968296cc00
+[   11.842740] RBP: ffffcfab00767e48 R08: 0000000000000000 R09: 0000000000000000
+[   11.845880] R10: 0000000000000000 R11: 0000000000000000 R12: ffff8e9681a7c2c0
+[   11.849087] R13: 0000000000000000 R14: 0000000000000001 R15: ffff8e9681a7c2e8
+[   11.852211] FS:  0000000000000000(0000) GS:ffff8e971e5db000(0000) knlGS:0000000000000000
+[   11.855885] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[   11.859009] CR2: ffffffffc0983200 CR3: 0000000030444002 CR4: 0000000000372ef0
+[   11.862236] Call Trace:
+[   11.863395]  <TASK>
+[   11.864410]  filp_close+0x14/0x30
+[   11.865982]  put_files_struct.part.0+0x64/0xd0
+[   11.868014]  exit_files+0x5b/0x70
+[   11.869670]  do_exit+0x20b/0x4c0
+[   11.871250]  make_task_dead+0x7e/0x140
+[   11.873009]  rewind_stack_and_make_dead+0x16/0x20
+[   11.875145] RIP: 0033:0x765954ecbcf1
+[   11.876763] Code: Unable to access opcode bytes at 0x765954ecbcc7.
+[   11.879516] RSP: 002b:00007fff50e89f08 EFLAGS: 00000246 ORIG_RAX: 0000000000000000
+[   11.882788] RAX: ffffffffffffffda RBX: 00007fff50e8a038 RCX: 0000765954ecbcf1
+[   11.885961] RDX: 0000000000000200 RSI: 00007fff50e8a038 RDI: 0000000000000003
+[   11.889134] RBP: 00007fff50e89f10 R08: 000000000000000d R09: 000000000000000d
+[   11.892262] R10: 0000000000000fff R11: 0000000000000246 R12: 0000765954f48c40
+[   11.895402] R13: 000063cf70666700 R14: 000063cf7069750a R15: 00007fff50e8a038
+[   11.898523]  </TASK>
+[   11.899556] Modules linked in: intel_rapl_msr intel_rapl_common intel_uncore_frequency_common joydev skx_edac_common nfit kvm_intel kvm irqbypass ghash_clmulni_intel aesni_intel rapl input_leds psmouse serio_raw mac_hid qemu_fw_cfg i2c_piix4 i2c_smbus pata_acpi overlay 9pnet_virtio virtiofs 9p 9pnet netfs [last unloaded: rlog8(OE)]
+[   11.912039] CR2: ffffffffc0983200
+[   11.913535] ---[ end trace 0000000000000000 ]---
+[   11.915606] RIP: 0010:vfs_read+0x9f/0x390
+[   11.915614] Code: 31 ff e8 f4 cc ff ff 4c 63 e0 4d 85 e4 75 4f b8 00 f0 ff 7f 49 8b 75 08 48 39 c3 48 0f 46 c3 65 48 8b 1d 7c 02 c0 02 48 89 c2 <48> 8b 46 18 48 85 c0 0f 84 d3 00 00 00 4c 89 f1 4c 89 fe 4c 89 ef
+[   11.915616] RSP: 0018:ffffcfab00767d68 EFLAGS: 00010287
+[   11.915618] RAX: 0000000000000200 RBX: ffff8e9683a08000 RCX: 0000000000000000
+[   11.915620] RDX: 0000000000000200 RSI: ffffffffc0983190 RDI: 0000000000000000
+[   11.915621] RBP: ffffcfab00767df8 R08: 0000000000000000 R09: 0000000000000000
+[   11.915622] R10: 0000000000000000 R11: 0000000000000000 R12: 0000000000000000
+[   11.915623] R13: ffff8e968296cc00 R14: ffffcfab00767e08 R15: 00007fff50e8a038
+[   11.915624] FS:  0000000000000000(0000) GS:ffff8e971e5db000(0000) knlGS:0000000000000000
+[   11.915626] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[   11.915627] CR2: ffffffffc0983200 CR3: 0000000030444002 CR4: 0000000000372ef0
+[   11.915647] note: hold[241] exited with irqs disabled
+[   11.915720] Fixing recursive fault but reboot is needed!
+== kernel log
+rlog8: loading out-of-tree module taints kernel.
+rlog8: module verification failed: signature and/or required key missing - tainting kernel
+rlog8: unloading: 2 written, 0 overwritten, 0 cleared
+BUG: unable to handle page fault for address: ffffffffc09831a8
+#PF: supervisor read access in kernel mode
+#PF: error_code(0x0000) - not-present page
+PGD 30447067 P4D 30447067 PUD 30449067 PMD 1a40067 PTE 0
+Oops: Oops: 0000 [#1] SMP NOPTI
+CPU: 0 UID: 0 PID: 241 Comm: hold Tainted: G           OE       7.0.0-44-generic #44~24.04.1-Ubuntu PREEMPT(lazy) 
+Tainted: [O]=OOT_MODULE, [E]=UNSIGNED_MODULE
+Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+RIP: 0010:vfs_read+0x9f/0x390
+Code: 31 ff e8 f4 cc ff ff 4c 63 e0 4d 85 e4 75 4f b8 00 f0 ff 7f 49 8b 75 08 48 39 c3 48 0f 46 c3 65 48 8b 1d 7c 02 c0 02 48 89 c2 <48> 8b 46 18 48 85 c0 0f 84 d3 00 00 00 4c 89 f1 4c 89 fe 4c 89 ef
+RSP: 0018:ffffcfab00767d68 EFLAGS: 00010287
+RAX: 0000000000000200 RBX: ffff8e9683a08000 RCX: 0000000000000000
+RDX: 0000000000000200 RSI: ffffffffc0983190 RDI: 0000000000000000
+RBP: ffffcfab00767df8 R08: 0000000000000000 R09: 0000000000000000
+R10: 0000000000000000 R11: 0000000000000000 R12: 0000000000000000
+R13: ffff8e968296cc00 R14: ffffcfab00767e08 R15: 00007fff50e8a038
+FS:  0000765954dad780(0000) GS:ffff8e971e5db000(0000) knlGS:0000000000000000
+CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+CR2: ffffffffc09831a8 CR3: 0000000005040006 CR4: 0000000000372ef0
+Call Trace:
+ <TASK>
+ ? __handle_mm_fault+0x56a/0x760
+ ksys_read+0x71/0xf0
+ __x64_sys_read+0x19/0x30
+ x64_sys_call+0x2554/0x26e0
+ do_syscall_64+0xd9/0x5a0
+ ? arch_exit_to_user_mode_prepare.isra.0+0xc3/0x100
+ ? irqentry_exit+0x9d/0x640
+ ? clear_bhb_loop+0x70/0xc0
+ entry_SYSCALL_64_after_hwframe+0x76/0x7e
+RIP: 0033:0x765954ecbcf1
+Code: 00 48 8b 15 29 81 0e 00 f7 d8 64 89 02 b8 ff ff ff ff eb bd e8 00 c4 01 00 f3 0f 1e fa 80 3d 55 03 0f 00 00 74 13 31 c0 0f 05 <48> 3d 00 f0 ff ff 77 4f c3 66 0f 1f 44 00 00 55 48 89 e5 48 83 ec
+RSP: 002b:00007fff50e89f08 EFLAGS: 00000246 ORIG_RAX: 0000000000000000
+RAX: ffffffffffffffda RBX: 00007fff50e8a038 RCX: 0000765954ecbcf1
+RDX: 0000000000000200 RSI: 00007fff50e8a038 RDI: 0000000000000003
+RBP: 00007fff50e89f10 R08: 000000000000000d R09: 000000000000000d
+R10: 0000000000000fff R11: 0000000000000246 R12: 0000765954f48c40
+R13: 000063cf70666700 R14: 000063cf7069750a R15: 00007fff50e8a038
+ </TASK>
+Modules linked in: intel_rapl_msr intel_rapl_common intel_uncore_frequency_common joydev skx_edac_common nfit kvm_intel kvm irqbypass ghash_clmulni_intel aesni_intel rapl input_leds psmouse serio_raw mac_hid qemu_fw_cfg i2c_piix4 i2c_smbus pata_acpi overlay 9pnet_virtio virtiofs 9p 9pnet netfs [last unloaded: rlog8(OE)]
+CR2: ffffffffc09831a8
+---[ end trace 0000000000000000 ]---
+RIP: 0010:vfs_read+0x9f/0x390
+Code: 31 ff e8 f4 cc ff ff 4c 63 e0 4d 85 e4 75 4f b8 00 f0 ff 7f 49 8b 75 08 48 39 c3 48 0f 46 c3 65 48 8b 1d 7c 02 c0 02 48 89 c2 <48> 8b 46 18 48 85 c0 0f 84 d3 00 00 00 4c 89 f1 4c 89 fe 4c 89 ef
+RSP: 0018:ffffcfab00767d68 EFLAGS: 00010287
+RAX: 0000000000000200 RBX: ffff8e9683a08000 RCX: 0000000000000000
+RDX: 0000000000000200 RSI: ffffffffc0983190 RDI: 0000000000000000
+RBP: ffffcfab00767df8 R08: 0000000000000000 R09: 0000000000000000
+R10: 0000000000000000 R11: 0000000000000000 R12: 0000000000000000
+R13: ffff8e968296cc00 R14: ffffcfab00767e08 R15: 00007fff50e8a038
+FS:  0000765954dad780(0000) GS:ffff8e971e5db000(0000) knlGS:0000000000000000
+CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+CR2: ffffffffc09831a8 CR3: 0000000005040006 CR4: 0000000000372ef0
+note: hold[241] exited with irqs disabled
+BUG: unable to handle page fault for address: ffffffffc0983200
+#PF: supervisor read access in kernel mode
+#PF: error_code(0x0000) - not-present page
+PGD 30447067 P4D 30447067 PUD 30449067 PMD 1a40067 PTE 0
+Oops: Oops: 0000 [#2] SMP NOPTI
+CPU: 0 UID: 0 PID: 241 Comm: hold Tainted: G      D    OE       7.0.0-44-generic #44~24.04.1-Ubuntu PREEMPT(lazy) 
+Tainted: [D]=DIE, [O]=OOT_MODULE, [E]=UNSIGNED_MODULE
+Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+RIP: 0010:filp_flush+0x62/0xb0
+Code: 48 8b 73 08 67 48 0f b9 3a 45 31 ed 5b 41 5c 44 89 e8 41 5d 5d 31 d2 31 f6 31 ff c3 cc cc cc cc 48 8b 47 08 49 89 f4 45 31 ed <48> 8b 40 70 48 85 c0 74 08 e8 d0 ca dc 22 41 89 c5 f6 43 05 40 75
+RSP: 0018:ffffcfab00767e30 EFLAGS: 00010246
+RAX: ffffffffc0983190 RBX: ffff8e968296cc00 RCX: 0000000000000000
+RDX: bfffffffffffffff RSI: ffff8e9681a7c2c0 RDI: ffff8e968296cc00
+RBP: ffffcfab00767e48 R08: 0000000000000000 R09: 0000000000000000
+R10: 0000000000000000 R11: 0000000000000000 R12: ffff8e9681a7c2c0
+R13: 0000000000000000 R14: 0000000000000001 R15: ffff8e9681a7c2e8
+FS:  0000000000000000(0000) GS:ffff8e971e5db000(0000) knlGS:0000000000000000
+CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+CR2: ffffffffc0983200 CR3: 0000000030444002 CR4: 0000000000372ef0
+Call Trace:
+ <TASK>
+ filp_close+0x14/0x30
+ put_files_struct.part.0+0x64/0xd0
+ exit_files+0x5b/0x70
+ do_exit+0x20b/0x4c0
+ make_task_dead+0x7e/0x140
+ rewind_stack_and_make_dead+0x16/0x20
+RIP: 0033:0x765954ecbcf1
+Code: Unable to access opcode bytes at 0x765954ecbcc7.
+RSP: 002b:00007fff50e89f08 EFLAGS: 00000246 ORIG_RAX: 0000000000000000
+RAX: ffffffffffffffda RBX: 00007fff50e8a038 RCX: 0000765954ecbcf1
+RDX: 0000000000000200 RSI: 00007fff50e8a038 RDI: 0000000000000003
+RBP: 00007fff50e89f10 R08: 000000000000000d R09: 000000000000000d
+R10: 0000000000000fff R11: 0000000000000246 R12: 0000765954f48c40
+R13: 000063cf70666700 R14: 000063cf7069750a R15: 00007fff50e8a038
+ </TASK>
+Modules linked in: intel_rapl_msr intel_rapl_common intel_uncore_frequency_common joydev skx_edac_common nfit kvm_intel kvm irqbypass ghash_clmulni_intel aesni_intel rapl input_leds psmouse serio_raw mac_hid qemu_fw_cfg i2c_piix4 i2c_smbus pata_acpi overlay 9pnet_virtio virtiofs 9p 9pnet netfs [last unloaded: rlog8(OE)]
+CR2: ffffffffc0983200
+---[ end trace 0000000000000000 ]---
+RIP: 0010:vfs_read+0x9f/0x390
+Code: 31 ff e8 f4 cc ff ff 4c 63 e0 4d 85 e4 75 4f b8 00 f0 ff 7f 49 8b 75 08 48 39 c3 48 0f 46 c3 65 48 8b 1d 7c 02 c0 02 48 89 c2 <48> 8b 46 18 48 85 c0 0f 84 d3 00 00 00 4c 89 f1 4c 89 fe 4c 89 ef
+RSP: 0018:ffffcfab00767d68 EFLAGS: 00010287
+RAX: 0000000000000200 RBX: ffff8e9683a08000 RCX: 0000000000000000
+RDX: 0000000000000200 RSI: ffffffffc0983190 RDI: 0000000000000000
+RBP: ffffcfab00767df8 R08: 0000000000000000 R09: 0000000000000000
+R10: 0000000000000000 R11: 0000000000000000 R12: 0000000000000000
+R13: ffff8e968296cc00 R14: ffffcfab00767e08 R15: 00007fff50e8a038
+FS:  0000000000000000(0000) GS:ffff8e971e5db000(0000) knlGS:0000000000000000
+CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+CR2: ffffffffc0983200 CR3: 0000000030444002 CR4: 0000000000372ef0
+note: hold[241] exited with irqs disabled
+Fixing recursive fault but reboot is needed!
+[   13.652479] virtme-init: script returned {0}
+Powering off.
+[   13.838471] ACPI: PM: Preparing to enter system sleep state S5
+[   13.838561] kvm: exiting hardware virtualization
+[   13.843604] reboot: Power down
+== (vng exit status 0)
+[   10.795916] virtme-init: starting script
+== open-close (7.0.0-44-generic)
+[   11.045633] rlog8: loading out-of-tree module taints kernel.
+[   11.045641] rlog8: module verification failed: signature and/or required key missing - tainting kernel
+[   11.046453] rlog8: loaded: 128 slots, stats every 0 s
+hold: /dev/rlog is open as fd 3
+Module                  Size  Used by
+rlog8                  45056  0
+[   11.668171] rlog8: unloading: 2 written, 0 overwritten, 0 cleared
+rmmod rlog8: succeeded
+hold: closing
+[   11.716770] BUG: unable to handle page fault for address: ffffffffc0a5e200
+[   11.721550] #PF: supervisor read access in kernel mode
+[   11.725501] #PF: error_code(0x0000) - not-present page
+[   11.728201] PGD dc47067 P4D dc47067 PUD dc49067 PMD 4416067 PTE 0
+[   11.731764] Oops: Oops: 0000 [#1] SMP NOPTI
+[   11.734437] CPU: 0 UID: 0 PID: 241 Comm: hold Tainted: G           OE       7.0.0-44-generic #44~24.04.1-Ubuntu PREEMPT(lazy) 
+[   11.739736] Tainted: [O]=OOT_MODULE, [E]=UNSIGNED_MODULE
+[   11.743568] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[   11.748712] RIP: 0010:filp_flush+0x62/0xb0
+[   11.750450] Code: 48 8b 73 08 67 48 0f b9 3a 45 31 ed 5b 41 5c 44 89 e8 41 5d 5d 31 d2 31 f6 31 ff c3 cc cc cc cc 48 8b 47 08 49 89 f4 45 31 ed <48> 8b 40 70 48 85 c0 74 08 e8 d0 ca 5c 36 41 89 c5 f6 43 05 40 75
+[   11.760540] RSP: 0018:ffffd389c04c3e80 EFLAGS: 00010246
+[   11.763154] RAX: ffffffffc0a5e190 RBX: ffff8d0dc3b33000 RCX: 0000000000000000
+[   11.767244] RDX: bfffffffffffffff RSI: ffff8d0dc1a9e940 RDI: ffff8d0dc3b33000
+[   11.770228] RBP: ffffd389c04c3e98 R08: 0000000000000000 R09: 0000000000000000
+[   11.773843] R10: 0000000000000000 R11: 0000000000000000 R12: ffff8d0dc1a9e940
+[   11.777974] R13: 0000000000000000 R14: 0000000000000003 R15: 0000000000000003
+[   11.781912] FS:  0000792888a1d780(0000) GS:ffff8d0e71ddb000(0000) knlGS:0000000000000000
+[   11.786765] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[   11.790868] CR2: ffffffffc0a5e200 CR3: 0000000004668002 CR4: 0000000000372ef0
+[   11.795638] Call Trace:
+[   11.798278]  <TASK>
+[   11.799366]  __x64_sys_close+0x33/0x90
+[   11.802327]  x64_sys_call+0x1b7c/0x26e0
+[   11.805866]  do_syscall_64+0xd9/0x5a0
+[   11.808310]  ? clear_bhb_loop+0x70/0xc0
+[   11.810492]  entry_SYSCALL_64_after_hwframe+0x76/0x7e
+[   11.814353] RIP: 0033:0x792888b36984
+[   11.816361] Code: 00 f7 d8 64 89 01 48 83 c8 ff c3 66 2e 0f 1f 84 00 00 00 00 00 90 f3 0f 1e fa 80 3d c5 56 0f 00 00 74 13 b8 03 00 00 00 0f 05 <48> 3d 00 f0 ff ff 77 3c c3 0f 1f 00 55 48 89 e5 48 83 ec 10 89 7d
+[   11.826510] RSP: 002b:00007ffe587344b8 EFLAGS: 00000202 ORIG_RAX: 0000000000000003
+[   11.832114] RAX: ffffffffffffffda RBX: 00007ffe58734530 RCX: 0000792888b36984
+[   11.835563] RDX: fffffffffffffffc RSI: 000062d6fa2ee978 RDI: 0000000000000003
+[   11.838705] RBP: 000062d6fa2b9f60 R08: 000000000000000d R09: 000000000000000d
+[   11.841810] R10: 0000000000000fff R11: 0000000000000202 R12: 0000792888bb8c40
+[   11.844908] R13: 000062d6fa2a9700 R14: 000062d6fa2da50a R15: 00007ffe587345d8
+[   11.847973]  </TASK>
+[   11.848987] Modules linked in: intel_rapl_msr intel_rapl_common joydev intel_uncore_frequency_common skx_edac_common nfit kvm_intel kvm irqbypass ghash_clmulni_intel aesni_intel rapl input_leds psmouse mac_hid serio_raw qemu_fw_cfg i2c_piix4 i2c_smbus pata_acpi overlay 9pnet_virtio virtiofs 9p 9pnet netfs [last unloaded: rlog8(OE)]
+[   11.861429] CR2: ffffffffc0a5e200
+[   11.862952] ---[ end trace 0000000000000000 ]---
+[   11.865003] RIP: 0010:filp_flush+0x62/0xb0
+[   11.865012] Code: 48 8b 73 08 67 48 0f b9 3a 45 31 ed 5b 41 5c 44 89 e8 41 5d 5d 31 d2 31 f6 31 ff c3 cc cc cc cc 48 8b 47 08 49 89 f4 45 31 ed <48> 8b 40 70 48 85 c0 74 08 e8 d0 ca 5c 36 41 89 c5 f6 43 05 40 75
+[   11.865014] RSP: 0018:ffffd389c04c3e80 EFLAGS: 00010246
+[   11.865016] RAX: ffffffffc0a5e190 RBX: ffff8d0dc3b33000 RCX: 0000000000000000
+[   11.865017] RDX: bfffffffffffffff RSI: ffff8d0dc1a9e940 RDI: ffff8d0dc3b33000
+[   11.865018] RBP: ffffd389c04c3e98 R08: 0000000000000000 R09: 0000000000000000
+[   11.865019] R10: 0000000000000000 R11: 0000000000000000 R12: ffff8d0dc1a9e940
+[   11.865020] R13: 0000000000000000 R14: 0000000000000003 R15: 0000000000000003
+[   11.865021] FS:  0000792888a1d780(0000) GS:ffff8d0e71ddb000(0000) knlGS:0000000000000000
+[   11.865023] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[   11.865024] CR2: ffffffffc0a5e200 CR3: 0000000004668002 CR4: 0000000000372ef0
+[   11.865045] note: hold[241] exited with irqs disabled
+== kernel log
+rlog8: loading out-of-tree module taints kernel.
+rlog8: module verification failed: signature and/or required key missing - tainting kernel
+rlog8: unloading: 2 written, 0 overwritten, 0 cleared
+BUG: unable to handle page fault for address: ffffffffc0a5e200
+#PF: supervisor read access in kernel mode
+#PF: error_code(0x0000) - not-present page
+PGD dc47067 P4D dc47067 PUD dc49067 PMD 4416067 PTE 0
+Oops: Oops: 0000 [#1] SMP NOPTI
+CPU: 0 UID: 0 PID: 241 Comm: hold Tainted: G           OE       7.0.0-44-generic #44~24.04.1-Ubuntu PREEMPT(lazy) 
+Tainted: [O]=OOT_MODULE, [E]=UNSIGNED_MODULE
+Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+RIP: 0010:filp_flush+0x62/0xb0
+Code: 48 8b 73 08 67 48 0f b9 3a 45 31 ed 5b 41 5c 44 89 e8 41 5d 5d 31 d2 31 f6 31 ff c3 cc cc cc cc 48 8b 47 08 49 89 f4 45 31 ed <48> 8b 40 70 48 85 c0 74 08 e8 d0 ca 5c 36 41 89 c5 f6 43 05 40 75
+RSP: 0018:ffffd389c04c3e80 EFLAGS: 00010246
+RAX: ffffffffc0a5e190 RBX: ffff8d0dc3b33000 RCX: 0000000000000000
+RDX: bfffffffffffffff RSI: ffff8d0dc1a9e940 RDI: ffff8d0dc3b33000
+RBP: ffffd389c04c3e98 R08: 0000000000000000 R09: 0000000000000000
+R10: 0000000000000000 R11: 0000000000000000 R12: ffff8d0dc1a9e940
+R13: 0000000000000000 R14: 0000000000000003 R15: 0000000000000003
+FS:  0000792888a1d780(0000) GS:ffff8d0e71ddb000(0000) knlGS:0000000000000000
+CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+CR2: ffffffffc0a5e200 CR3: 0000000004668002 CR4: 0000000000372ef0
+Call Trace:
+ <TASK>
+ __x64_sys_close+0x33/0x90
+ x64_sys_call+0x1b7c/0x26e0
+ do_syscall_64+0xd9/0x5a0
+ ? clear_bhb_loop+0x70/0xc0
+ entry_SYSCALL_64_after_hwframe+0x76/0x7e
+RIP: 0033:0x792888b36984
+Code: 00 f7 d8 64 89 01 48 83 c8 ff c3 66 2e 0f 1f 84 00 00 00 00 00 90 f3 0f 1e fa 80 3d c5 56 0f 00 00 74 13 b8 03 00 00 00 0f 05 <48> 3d 00 f0 ff ff 77 3c c3 0f 1f 00 55 48 89 e5 48 83 ec 10 89 7d
+RSP: 002b:00007ffe587344b8 EFLAGS: 00000202 ORIG_RAX: 0000000000000003
+RAX: ffffffffffffffda RBX: 00007ffe58734530 RCX: 0000792888b36984
+RDX: fffffffffffffffc RSI: 000062d6fa2ee978 RDI: 0000000000000003
+RBP: 000062d6fa2b9f60 R08: 000000000000000d R09: 000000000000000d
+R10: 0000000000000fff R11: 0000000000000202 R12: 0000792888bb8c40
+R13: 000062d6fa2a9700 R14: 000062d6fa2da50a R15: 00007ffe587345d8
+ </TASK>
+Modules linked in: intel_rapl_msr intel_rapl_common joydev intel_uncore_frequency_common skx_edac_common nfit kvm_intel kvm irqbypass ghash_clmulni_intel aesni_intel rapl input_leds psmouse mac_hid serio_raw qemu_fw_cfg i2c_piix4 i2c_smbus pata_acpi overlay 9pnet_virtio virtiofs 9p 9pnet netfs [last unloaded: rlog8(OE)]
+CR2: ffffffffc0a5e200
+---[ end trace 0000000000000000 ]---
+RIP: 0010:filp_flush+0x62/0xb0
+Code: 48 8b 73 08 67 48 0f b9 3a 45 31 ed 5b 41 5c 44 89 e8 41 5d 5d 31 d2 31 f6 31 ff c3 cc cc cc cc 48 8b 47 08 49 89 f4 45 31 ed <48> 8b 40 70 48 85 c0 74 08 e8 d0 ca 5c 36 41 89 c5 f6 43 05 40 75
+RSP: 0018:ffffd389c04c3e80 EFLAGS: 00010246
+RAX: ffffffffc0a5e190 RBX: ffff8d0dc3b33000 RCX: 0000000000000000
+RDX: bfffffffffffffff RSI: ffff8d0dc1a9e940 RDI: ffff8d0dc3b33000
+RBP: ffffd389c04c3e98 R08: 0000000000000000 R09: 0000000000000000
+R10: 0000000000000000 R11: 0000000000000000 R12: ffff8d0dc1a9e940
+R13: 0000000000000000 R14: 0000000000000003 R15: 0000000000000003
+FS:  0000792888a1d780(0000) GS:ffff8d0e71ddb000(0000) knlGS:0000000000000000
+CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+CR2: ffffffffc0a5e200 CR3: 0000000004668002 CR4: 0000000000372ef0
+note: hold[241] exited with irqs disabled
+[   13.771210] virtme-init: script returned {0}
+Powering off.
+[   13.918956] ACPI: PM: Preparing to enter system sleep state S5
+[   13.919155] kvm: exiting hardware virtualization
+[   13.923823] reboot: Power down
+== (vng exit status 0)
+[   10.738563] virtme-init: starting script
+== sleeper (7.0.0-44-generic)
+[   10.987545] rlog8: loading out-of-tree module taints kernel.
+[   10.987553] rlog8: module verification failed: signature and/or required key missing - tainting kernel
+[   10.994301] rlog8: loaded: 128 slots, stats every 0 s
+cat sleeps in rlog8
+[<0>] _RNvXsc_Csen66U3FK6ol_5rlog8NtB5_8RlogFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter+0xda/0x4c0 [rlog8]
+[<0>] _RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCsen66U3FK6ol_5rlog88RlogFileE9read_iterB14_+0x22/0x70 [rlog8]
+[   12.124270] rlog8: unloading: 0 written, 0 overwritten, 0 cleared
+rmmod rlog8: succeeded
+cat still asleep: 0
+sending SIGTERM at 14.13 s
+[   14.209521] Oops: int3: 0000 [#1] SMP NOPTI
+[   14.211489] CPU: 0 UID: 0 PID: 242 Comm: cat Tainted: G           OE       7.0.0-44-generic #44~24.04.1-Ubuntu PREEMPT(lazy) 
+[   14.222083] Tainted: [O]=OOT_MODULE, [E]=UNSIGNED_MODULE
+[   14.225696] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[   14.233447] RIP: 0010:0xffffffffc03a8aeb
+[   14.235209] Code: cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc <cc> cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc
+[   14.244725] RSP: 0018:ffffcec8c04af818 EFLAGS: 00000246
+[   14.247093] RAX: 7fffffffffffffff RBX: ffff8e4c83497c00 RCX: 0000000000000000
+[   14.250231] RDX: 0000000000000000 RSI: 0000000000000000 RDI: 0000000000000000
+[   14.253376] RBP: ffffcec8c04afa38 R08: 0000000000000000 R09: 0000000000000000
+[   14.256873] R10: 0000000000000000 R11: 0000000000000000 R12: ffff8e4c83497ca8
+[   14.260206] R13: ffff8e4c81bb8400 R14: ffff8e4c83497c48 R15: ffffcec8c04af9c0
+[   14.263544] FS:  000078bbd2205740(0000) GS:ffff8e4d0abdb000(0000) knlGS:0000000000000000
+[   14.267492] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[   14.270068] CR2: 00007851e72ee2c0 CR3: 0000000003aa7003 CR4: 0000000000372ef0
+[   14.273248] Call Trace:
+[   14.274408]  <TASK>
+[   14.275401]  ? aa_file_perm+0x1af/0x3c0
+[   14.277143]  ? __pfx_autoremove_wake_function+0x10/0x10
+[   14.279448]  ? apparmor_file_permission+0x62/0x180
+[   14.281572]  ? rw_verify_area+0x57/0x190
+[   14.283383]  ? rmqueue.isra.0+0x4c8/0x1d20
+[   14.285238]  ? vfs_read+0x261/0x390
+[   14.286816]  ? ksys_read+0x71/0xf0
+[   14.288385]  ? __x64_sys_read+0x19/0x30
+[   14.290116]  ? x64_sys_call+0x2554/0x26e0
+[   14.291937]  ? do_syscall_64+0xd9/0x5a0
+[   14.293627]  ? __alloc_frozen_pages_noprof+0x180/0x370
+[   14.295912]  ? count_memcg_events+0x101/0x1d0
+[   14.297892]  ? mod_memcg_lruvec_state+0x105/0x290
+[   14.300002]  ? lruvec_stat_mod_folio+0x8b/0xf0
+[   14.301973]  ? set_ptes.isra.0+0x3b/0x90
+[   14.303694]  ? _raw_spin_unlock+0xe/0x40
+[   14.305439]  ? do_anonymous_page+0x106/0x480
+[   14.307377]  ? handle_pte_fault+0x1df/0x200
+[   14.309228]  ? __handle_mm_fault+0x56a/0x760
+[   14.311155]  ? count_memcg_events+0x101/0x1d0
+[   14.313134]  ? handle_mm_fault+0x272/0x3a0
+[   14.315000]  ? arch_exit_to_user_mode_prepare.isra.0+0xd/0x100
+[   14.317575]  ? irqentry_exit+0x9d/0x640
+[   14.319467]  ? clear_bhb_loop+0x70/0xc0
+[   14.321283]  ? entry_SYSCALL_64_after_hwframe+0x76/0x7e
+[   14.323614]  </TASK>
+[   14.324655] Modules linked in: intel_rapl_msr intel_rapl_common intel_uncore_frequency_common joydev skx_edac_common nfit kvm_intel kvm irqbypass ghash_clmulni_intel aesni_intel rapl input_leds psmouse mac_hid serio_raw qemu_fw_cfg i2c_piix4 i2c_smbus pata_acpi overlay 9pnet_virtio virtiofs 9p 9pnet netfs [last unloaded: rlog8(OE)]
+[   14.337105] ---[ end trace 0000000000000000 ]---
+[   14.339187] RIP: 0010:0xffffffffc03a8aeb
+[   14.339195] Code: cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc <cc> cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc cc
+[   14.339197] RSP: 0018:ffffcec8c04af818 EFLAGS: 00000246
+[   14.339199] RAX: 7fffffffffffffff RBX: ffff8e4c83497c00 RCX: 0000000000000000
+[   14.339201] RDX: 0000000000000000 RSI: 0000000000000000 RDI: 0000000000000000
+[   14.339202] RBP: ffffcec8c04afa38 R08: 0000000000000000 R09: 0000000000000000
+[   14.339203] R10: 0000000000000000 R11: 0000000000000000 R12: ffff8e4c83497ca8
+[   14.339204] R13: ffff8e4c81bb8400 R14: ffff8e4c83497c48 R15: ffffcec8c04af9c0
+[   14.339205] FS:  000078bbd2205740(0000) GS:ffff8e4d0abdb000(0000) knlGS:0000000000000000
+[   14.339207] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[   14.339208] CR2: 00007851e72ee2c0 CR3: 0000000003aa7003 CR4: 0000000000372ef0
+[   14.339228] Kernel panic - not syncing: Fatal exception in interrupt
+[   14.381075] Kernel Offset: 0x2f800000 from 0xffffffff81000000 (relocation range: 0xffffffff80000000-0xffffffffbfffffff)
+== (vng exit status 0)

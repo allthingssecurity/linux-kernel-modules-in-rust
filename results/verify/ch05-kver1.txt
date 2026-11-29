@@ -1,0 +1,85 @@
+# kver1 (fresh e2-standard-2), kernel 7.0.0-44-generic, 2026-11-29, after a gcloud reset (fresh boot); ch05-chardev pushed fresh; sh run.sh
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Skipping BTF generation for rlog5.ko due to unavailability of vmlinux
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Skipping BTF generation for rlog5_c.ko due to unavailability of vmlinux
+== kernel 7.0.0-44-generic
+[   77.173348] rlog5: loading out-of-tree module taints kernel.
+[   77.173356] rlog5: module verification failed: signature and/or required key missing - tainting kernel
+[   77.174351] rlog5: loaded, 128 records of 256 bytes
+crw------- 1 root root 10, 263 Nov 29 04:25 /dev/rlog
+major:minor 10:263
+== three writes, then cat
+0 1795926319.647297178 1217 first record
+1 1795926319.647321194 1217 no newline
+2 1795926319.647339612 1217 third record
+== cat again: the ring is empty
+cat exit status 0
+== one read per record
+read(3, "3 1795926319.650447384 1217 alph"..., 131072) = 34
+3 1795926319.650447384 1217 alpha
+read(3, "4 1795926319.650466153 1217 beta"..., 131072) = 33
+4 1795926319.650466153 1217 beta
+read(3, "", 131072)                     = 0
+== a 300-byte record
+write failed
+== a 16-byte read buffer
+dd: error reading '/dev/rlog': Invalid argument
+0+0 records in
+0+0 records out
+0 bytes copied, 6.4394e-05 s, 0.0 kB/s
+5 1795926319.670958714 1217 a record longer than sixteen bytes
+== 200 writes into 128 slots
+128
+78 1795926319.677092508 1217 record 73
+205 1795926319.678911964 1217 record 200
+== bad buffers (rlog5)
+buffer at 0x10: read = -1, Bad address (os error 14)
+16 mapped bytes, then a hole: read = -1, Bad address (os error 14)
+  the first 16 bytes now hold "206 1795926319.6"
+good buffer: read = 61
+  206 1795926319.686446454 1751 one record for the efault test
+good buffer again: read = 0
+== writev and lseek
+writev of 2 segments = 25
+read = 55: 207 1795926319.687988075 1752 two segments, one record
+lseek = -1, Illegal seek (os error 29)
+== an open file and the module's use count
+tr: write error: Invalid argument
+Module                  Size  Used by
+rlog5                  16384  0
+[   80.328481] rlog5: unloading: 208 written, 72 overwritten
+== the C twin
+0 1795926322.847194673 1217 first record
+Module                  Size  Used by
+rlog5_c                16384  1
+== bad buffers (rlog5_c)
+buffer at 0x10: read = -1, Bad address (os error 14)
+16 mapped bytes, then a hole: read = -1, Bad address (os error 14)
+  the first 16 bytes now hold "1 1795926325.852"
+good buffer: read = 59
+  1 1795926325.852411259 1781 one record for the efault test
+good buffer again: read = 0
+== bad buffers (rlog5_c wrong_efault=1)
+buffer at 0x10: read = 59
+16 mapped bytes, then a hole: read = 0
+  the first 16 bytes now hold "\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
+good buffer: read = 0
+good buffer again: read = 0
+[   80.414166] rlog5_c: loaded, 128 records of 256 bytes
+[   83.464485] rlog5_c: unloading: 2 written, 0 overwritten
+[   83.499690] rlog5_c: loaded, 128 records of 256 bytes
+[   83.549698] rlog5_c: unloading: 1 written, 0 overwritten
+== sizes
+   text	   data	    bss	    dec	    hex	filename
+   8550	   1488	      8	  10046	   273e	rlog/rlog5.ko
+   4545	   1648	     40	   6233	   1859	rlog_c/rlog5_c.ko
+## wc -l
+     132 rlog/rlog5.rs
+     126 rlog/ring.rs
+     152 rlog_c/rlog5_c.c
+     410 total

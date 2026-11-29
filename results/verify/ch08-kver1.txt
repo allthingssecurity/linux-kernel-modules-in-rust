@@ -1,0 +1,159 @@
+# kver1 (fresh e2-standard-2), kernel 7.0.0-44-generic, 2026-11-29; ch08-controls pushed fresh; cd ~/code/ch08-controls && ./run.sh
+== the parameters, as modinfo sees them
+$ modinfo -F parm rlog/rlog8.ko
+period:Seconds between stats lines, 0 for none (u32)
+records:Slots in the ring, 1 to 4096 (read once, at load) (u32)
+== parameters that load, and where they are not
+$ sudo insmod rlog/rlog8.ko records=16 period=0
+rlog8: loaded: 16 slots, stats every 0 s
+$ ls /sys/module/rlog8
+coresize
+holders
+initsize
+initstate
+notes
+refcnt
+sections
+srcversion
+taint
+uevent
+$ ls /sys/module/rlog8/parameters
+ls: cannot access '/sys/module/rlog8/parameters': No such file or directory
+$ sudo rmmod rlog8
+== values the kernel crate or rlog8 refuse
+$ sudo insmod rlog/rlog8.ko records=0
+insmod: ERROR: could not insert module rlog/rlog8.ko: Invalid parameters
+rlog8: records=0 is not in 1..=4096
+$ sudo insmod rlog/rlog8.ko records=5000
+insmod: ERROR: could not insert module rlog/rlog8.ko: Invalid parameters
+rlog8: records=5000 is not in 1..=4096
+$ sudo insmod rlog/rlog8.ko records=-1
+insmod: ERROR: could not insert module rlog/rlog8.ko: Invalid parameters
+rlog8: `-1' invalid for parameter `records'
+$ sudo insmod rlog/rlog8.ko records=abc
+insmod: ERROR: could not insert module rlog/rlog8.ko: Invalid parameters
+rlog8: `abc' invalid for parameter `records'
+$ sudo insmod rlog/rlog8.ko records=99999999999
+insmod: ERROR: could not insert module rlog/rlog8.ko: Invalid parameters
+rlog8: `99999999999' invalid for parameter `records'
+$ sudo insmod rlog/rlog8.ko records
+insmod: ERROR: could not insert module rlog/rlog8.ko: Invalid parameters
+rlog8: `' invalid for parameter `records'
+$ sudo insmod rlog/rlog8.ko period=3601
+insmod: ERROR: could not insert module rlog/rlog8.ko: Invalid parameters
+rlog8: period=3601 is more than an hour
+== values that load, perhaps not as meant
+$ sudo insmod rlog/rlog8.ko records=0x20
+rlog8: loaded: 32 slots, stats every 5 s
+$ sudo insmod rlog/rlog8.ko records=020
+rlog8: loaded: 16 slots, stats every 5 s
+$ sudo insmod rlog/rlog8.ko records=8 records=64
+insmod: ERROR: could not insert module rlog/rlog8.ko: File exists
+rlog8: `64' invalid for parameter `records'
+$ sudo insmod rlog/rlog8.ko colour=blue
+rlog8: unknown parameter 'colour' ignored
+rlog8: loaded: 128 slots, stats every 5 s
+== the ioctls
+$ tools/target/release/rlogctl stats
+RLOG_IOC_STATS (0x8028c102) = 0
+RlogStats { written: 20, overwritten: 4, cleared: 0, in_ring: 16, limit: 16, slots: 16, readers_waiting: 0 }
+$ tools/target/release/rlogctl limit 8
+RLOG_IOC_SET_LIMIT (0x4004c103) = 0
+$ tools/target/release/rlogctl stats
+RLOG_IOC_STATS (0x8028c102) = 0
+RlogStats { written: 20, overwritten: 12, cleared: 0, in_ring: 8, limit: 8, slots: 16, readers_waiting: 0 }
+$ tools/target/release/rlogctl limit 0
+RLOG_IOC_SET_LIMIT (0x4004c103) = -1, Invalid argument (os error 22)
+$ tools/target/release/rlogctl limit 17
+RLOG_IOC_SET_LIMIT (0x4004c103) = -1, Invalid argument (os error 22)
+$ tools/target/release/rlogctl ro-clear
+RLOG_IOC_CLEAR (0x0000c101) = -1, Bad file descriptor (os error 9)
+$ tools/target/release/rlogctl clear
+RLOG_IOC_CLEAR (0x0000c101) = 8
+$ tools/target/release/rlogctl badcmd
+STATS, size 32 (0x8020c102) = -1, Inappropriate ioctl for device (os error 25)
+TCGETS (0x00005401) = -1, Inappropriate ioctl for device (os error 25)
+$ tools/target/release/rlogctl badptr
+RLOG_IOC_STATS (0x8028c102) = -1, Bad address (os error 14)
+$ strace -e trace=ioctl -e signal=none tools/target/release/rlogctl stats 2>&1 | grep -v ^Rlog
+ioctl(3, _IOC(_IOC_READ, 0xc1, 0x2, 0x28), 0x7ffdcd1198d0) = 0
+RLOG_IOC_STATS (0x8028c102) = 0
++++ exited with 0 +++
+== debugfs
+$ sudo ls -l /sys/kernel/debug/rlog8
+total 0
+-rw------- 1 root root 0 Nov 29 04:36 limit
+-r-------- 1 root root 0 Nov 29 04:36 records
+-r-------- 1 root root 0 Nov 29 04:36 stats
+$ sudo cat /sys/kernel/debug/rlog8/stats
+written:         23
+overwritten:     12
+cleared:         8
+in_ring:         3
+limit:           8
+slots:           16
+readers_waiting: 0
+$ sudo cat /sys/kernel/debug/rlog8/records
+20 1795927009.070885735 6520 debug 1
+21 1795927009.070906546 6520 debug 2
+22 1795927009.070924759 6520 debug 3
+$ sudo cat /sys/kernel/debug/rlog8/records
+20 1795927009.070885735 6520 debug 1
+21 1795927009.070906546 6520 debug 2
+22 1795927009.070924759 6520 debug 3
+$ echo 2 | sudo tee /sys/kernel/debug/rlog8/limit
+2
+$ sudo cat /sys/kernel/debug/rlog8/records
+21 1795927009.070906546 6520 debug 2
+22 1795927009.070924759 6520 debug 3
+$ echo 0 | sudo tee /sys/kernel/debug/rlog8/limit
+0
+tee: /sys/kernel/debug/rlog8/limit: Invalid argument
+$ echo many | sudo tee /sys/kernel/debug/rlog8/limit
+many
+tee: /sys/kernel/debug/rlog8/limit: Invalid argument
+$ cat /sys/kernel/debug/rlog8/stats
+cat: /sys/kernel/debug/rlog8/stats: Permission denied
+$ timeout 1 cat /dev/rlog
+21 1795927009.070906546 6520 debug 2
+22 1795927009.070924759 6520 debug 3
+== sysfs
+$ ls /sys/class/misc/rlog
+dev
+limit
+power
+subsystem
+uevent
+$ ls -l /sys/class/misc/rlog/limit
+-r--r--r-- 1 root root 4096 Nov 29 04:36 /sys/class/misc/rlog/limit
+$ cat /sys/class/misc/rlog/limit
+2
+$ echo 4 > /sys/class/misc/rlog/limit
+sh: 1: cannot create /sys/class/misc/rlog/limit: Permission denied
+$ sudo rmmod rlog8
+rlog8: loaded: 16 slots, stats every 0 s
+rlog8: unloading: 23 written, 13 overwritten, 8 cleared
+== parameter types the module! macro refuses
+  RUSTC [M] ch08_bool.o
+error: proc macro panicked
+  --> ch08_bool.rs:7:1
+   |
+ 7 | / module! {
+ 8 | |     type: Bad,
+ 9 | |     name: "ch08_bool",
+10 | |     authors: ["kmod-book"],
+...  |
+18 | |     },
+19 | | }
+   | |_^
+   |
+   = help: message: Unsupported parameter type bool
+error: aborting due to 1 previous error
+  RUSTC [M] ch08_str.o
+error: expected identifier
+  --> ch08_str.rs:14:18
+   |
+14 |         devname: &'static CStr {
+   |                  ^
+error: aborting due to 1 previous error
+## unsafe in rlog8.rs sysfs part: blocks at lines 283, 307, 310, 321; impls 259, 298, 300; fn 273

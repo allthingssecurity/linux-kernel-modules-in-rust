@@ -1,0 +1,79 @@
+# kmod1 (e2-standard-2), Ubuntu 24.04, kernel 7.0.0-44-generic, 2026-11-29 (SRC = upstream v7.0; rust/macros/module.rs line 174 and modpost.c are the same at v7.0.14, checked on GitHub gregkh/linux)
+$ sh ~/code/ch03-first/evidence.sh
+== 1. the parameter
+$ ls /sys/module/ch03_hello/
+coresize
+holders
+initsize
+initstate
+notes
+refcnt
+sections
+srcversion
+taint
+uevent
+$ ls /sys/module/ch03_hello/parameters
+ls: cannot access '/sys/module/ch03_hello/parameters': No such file or directory
+$ grep -n -B4 -A1 "perm: 0" rust/macros/module.rs   (v7.0)
+170-                                },
+171-                                #[cfg(not(MODULE))]
+172-                                mod_: ::core::ptr::null_mut(),
+173-                                ops: core::ptr::from_ref(&#ops),
+174:                                perm: 0, // Will not appear in sysfs
+175-                                level: -1,
+== 2. the imports
+$ grep MODVERSIONS /boot/config-$(uname -r)
+CONFIG_HAVE_ASM_MODVERSIONS=y
+CONFIG_MODVERSIONS=y
+CONFIG_ASM_MODVERSIONS=y
+CONFIG_EXTENDED_MODVERSIONS=y
+CONFIG_BASIC_MODVERSIONS=y
+$ grep -n -A3 "struct modversion_info {" include/linux/module.h
+38:struct modversion_info {
+39-	unsigned long crc;
+40-	char name[MODULE_NAME_LEN];
+41-};
+/usr/src/linux-hwe-7.0-headers-7.0.0-44/include/linux/moduleparam.h:19:#define __MODULE_NAME_LEN (64 - sizeof(unsigned long))
+$ readelf -W -S hello/ch03_hello.ko | grep vers
+  [28] __version_ext_names PROGBITS        0000000000000000 000b40 000151 00   A  0   0 32
+  [29] __version_ext_crcs PROGBITS        0000000000000000 000ca0 000020 00   A  0   0 32
+  [30] __versions        PROGBITS        0000000000000000 000cc0 000180 00   A  0   0 32
+$ readelf -p __version_ext_names hello/ch03_hello.ko
+
+String dump of section '__version_ext_names':
+  [     0]  rust_helper_atomic_read_acquire
+  [    20]  _RNvNtNtCsgPTuNF2M8XD_6kernel5print14format_strings3ERR
+  [    58]  _RNvNtCsgPTuNF2M8XD_6kernel5print11call_printk
+  [    87]  _RNvNtNtCsgPTuNF2M8XD_6kernel5print14format_strings4INFO
+  [    c0]  __x86_return_thunk
+  [    d3]  _RNvXsl_NtCsgPTuNF2M8XD_6kernel3fmtmNtB5_7Display3fmt
+  [   109]  _RNvNtCsgPTuNF2M8XD_6kernel12module_param13PARAM_OPS_U32
+  [   142]  module_layout
+
+$ readelf -p __versions hello/ch03_hello.ko   (names in the 64-byte entries)
+
+String dump of section '__versions':
+  [     8]  rust_helper_atomic_read_acquire
+  [    43]  J
+  [    48]  _RNvNtNtCsgPTuNF2M8XD_6kernel5print14format_strings3ERR
+  [    80]  &äZ(
+  [    88]  _RNvNtCsgPTuNF2M8XD_6kernel5print11call_printk
+  [    c0]  FÔrÒ
+  [    c8]  __x86_return_thunk
+  [   100]  nc¦
+  [   108]  _RNvXsl_NtCsgPTuNF2M8XD_6kernel3fmtmNtB5_7Display3fmt
+  [   140]  y¼Íd
+  [   148]  module_layout
+
+$ grep -n -A9 "if (strlen(s->name) >= MODULE_NAME_LEN)" modpost.c
+1963-		}
+1964:		if (strlen(s->name) >= MODULE_NAME_LEN) {
+1965-			if (extended_modversions) {
+1966-				/* this symbol will only be in the extended info */
+1967-				continue;
+1968-			} else {
+1969-				error("too long symbol \"%s\" [%s.ko]\n",
+1970-				      s->name, mod->name);
+1971-				break;
+1972-			}
+1973-		}

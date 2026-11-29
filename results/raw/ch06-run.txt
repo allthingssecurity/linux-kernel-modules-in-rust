@@ -1,0 +1,87 @@
+# VM kmod2 (e2-standard-2, us-central1-a), kernel 7.0.0-44-generic, 2026-11-29 02:20 UTC
+# command: cd ~/code/ch06-locks && ./run.sh
+== nolock attempt: plain
+error[E0596]: cannot borrow data in dereference of `Arc<Shared>` as mutable
+  --> rlog6_nolock.rs:69:9
+   |
+69 |         me.shared.ring.push(rec);
+   |         ^^^^^^^^^^^^^^ cannot borrow as mutable
+   |
+   = help: trait `DerefMut` is required to modify through a dereference, but it is not implemented for `Arc<Shared>`
+
+error: aborting due to 1 previous error
+== nolock attempt: refcell
+error[E0277]: `RefCell<Ring>` cannot be shared between threads safely
+  --> rlog6_nolock.rs:53:16
+   |
+53 |     type Ptr = KBox<Self>;
+   |                ^^^^^^^^^^ `RefCell<Ring>` cannot be shared between threads safely
+   |
+   = help: within `Shared`, the trait `Sync` is not implemented for `RefCell<Ring>`
+   = note: if you want to do aliasing and mutation between multiple threads, use `std::sync::RwLock` instead
+note: required because it appears within the type `Shared`
+  --> rlog6_nolock.rs:39:8
+   |
+39 | struct Shared {
+   |        ^^^^^^
+   = note: required for `Arc<Shared>` to implement `Sync`
+note: required because it appears within the type `RlogFile`
+  --> rlog6_nolock.rs:46:8
+   |
+46 | struct RlogFile {
+   |        ^^^^^^^^
+   = note: required for `Box<RlogFile, Kmalloc>` to implement `Sync`
+note: required by a bound in `kernel::miscdevice::MiscDevice::Ptr`
+  --> /build/linux-hwe-7.0-mbPsIk/linux-hwe-7.0-7.0.0/rust/kernel/miscdevice.rs:116:5
+
+error: aborting due to 1 previous error
+== nolock attempt: static
+error[E0133]: use of mutable static is unsafe and requires unsafe block
+  --> rlog6_nolock.rs:73:9
+   |
+73 |         RING.push(rec);
+   |         ^^^^ use of mutable static
+   |
+   = note: mutable statics can be mutated by multiple threads: aliasing violations or data races will cause undefined behavior
+
+error: aborting due to 1 previous error
+== lock debugging in this kernel
+CONFIG_LOCKDEP_SUPPORT=y
+# CONFIG_PROVE_LOCKING is not set
+# CONFIG_DEBUG_ATOMIC_SLEEP is not set
+== rlog6-mutex
+[ 3403.921046] rlog6: loaded, ring lock: mutex
+0 1795918846.750996245 21185 one
+pos:	0
+flags:	0100002
+mnt_id:	28
+ino:	510
+rlog_writes:	2
+rlog_reads:	1
+rlog_lost:	0
+writers 4 x 50000 = 200000 written; read 43152; lost (gaps in seq) 156848; bad or out of order 0
+-- bad buffers: the record is gone after a faulting read
+buffer at 0x10: read = -1, Bad address (os error 14)
+16 mapped bytes, then a hole: read = 0
+  the first 16 bytes now hold "\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
+good buffer: read = 0
+good buffer again: read = 0
+[ 3404.333727] rlog6: unloading: 200003 written, 156848 overwritten
+== rlog6-spin
+[ 3404.417923] rlog6: loaded, ring lock: spinlock
+0 1795918847.240223380 21215 one
+pos:	0
+flags:	0100002
+mnt_id:	28
+ino:	512
+rlog_writes:	2
+rlog_reads:	1
+rlog_lost:	0
+writers 4 x 50000 = 200000 written; read 51490; lost (gaps in seq) 148510; bad or out of order 0
+-- bad buffers: the record is gone after a faulting read
+buffer at 0x10: read = -1, Bad address (os error 14)
+16 mapped bytes, then a hole: read = 0
+  the first 16 bytes now hold "\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
+good buffer: read = 0
+good buffer again: read = 0
+[ 3404.828754] rlog6: unloading: 200003 written, 148510 overwritten

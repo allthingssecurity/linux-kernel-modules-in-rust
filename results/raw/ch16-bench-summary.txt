@@ -1,0 +1,7 @@
+# kmod2 (e2-standard-2, us-central1-a), Ubuntu 24.04, kernel 7.0.0-44-generic, 2026-11-29
+# command: cd ~/code/ch16-cost && ./summary.sh results/raw/ch16-bench.txt (medians of 5 runs; ct = worst cyclictest pause before any run of that target)
+target            rlogbench writes/s       rlogop write/s (ns)    rlogop read/s (ns)     p50/p99 w, r ns; ct us
+null              1048485 1010265-1053220  1051217 (951)          1072741 (932)          920/1110/910/1070 4951
+rlog6             871350 870177-872573     868584 (1151)          777275 (1287)          1120/1360/1250/1590 156
+rlog6_c           880068 870070-881920     876144 (1141)          728493 (1373)          1110/1330/1330/1680 191
+ch16_rlog6_noovf  871349 867449-874956     868649 (1151)          777888 (1286)          1120/1370/1260/1590 7257

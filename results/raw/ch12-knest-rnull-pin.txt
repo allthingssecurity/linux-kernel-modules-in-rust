@@ -1,0 +1,7 @@
+# knest2, virtme-ng guest running chapter 14's 7.0 test kernel; code/ch12-block/knest-rnull-pin.sh; 2026-11-29
+Module                  Size  Used by
+rnull_mod              94208  2
+rmmod: ERROR: Module rnull_mod is in use
+rnull_mod              94208  0
+rmmod rnull_mod: succeeded after rmdir
+

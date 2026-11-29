@@ -1,0 +1,253 @@
+# kver2 (e2-standard-2, fresh lab VM), Ubuntu 7.0.0-44-generic, 2026-11-29: cd ~/code/ch17-design && time ./run.sh (under locked.sh), with ~/src/linux-7.0 already a git clone (ch02 src.sh, widened by ch13 get-source.sh)
+# master fetched = 3dbdc13bd4b313b3d94c0f719378a4641a39db46 (same as the book). apt/debconf noise removed.
+warning: filtering not recognized by server, ignoring
+From https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux
+ * branch                master     -> FETCH_HEAD
+3dbdc13bd4b313b3d94c0f719378a4641a39db46 2026-11-28 Merge tag 'block-7.4-20261127' of git://git.kernel.org/pub/scm/linux/kernel/git/axboe/linux
+028ef9c96 2026-04-12 Linux 7.0
+/rust/
+/scripts/
+/Documentation/rust/
+/Documentation/process/
+/Documentation/dev-tools/checkpatch.rst
+/MAINTAINERS
+/Makefile
+/fs/debugfs/
+/include/linux/debugfs.h
+/samples/rust/
+/init/Kconfig
+/drivers/gpu/nova-core/
+HEAD is now at 028ef9c96 Linux 7.0
+Already on 'ch17-debugfs-owner'
+3dbdc13bd 2026-11-28 Merge tag 'block-7.4-20261127' of git://git.kernel.org/pub/scm/linux/kernel/git/axboe/linux
+
+
+
+
+Pending kernel upgrade
+----------------------
+
+Newer kernel available
+
+The currently running kernel version is 7.0.0-44-generic which is not the 
+expected kernel version 7.0.0-1018-gcp.
+
+Restarting the system to load the new kernel will not be handled automatically, 
+so you should consider rebooting.
+
+bindgen 0.71.1
+== rustfmt with the kernel's .rustfmt.toml
+edition = "2021"
+newline_style = "Unix"
+16 hunks differ
+Diff in /home/user/ch17-tools/rlog9/ring.rs:57:
+     }
+ 
+     /// The same line as `format`, for debugfs; odd bytes are escaped.
+-    pub(crate) fn show(
+-        &self,
+-        f: &mut kernel::fmt::Formatter<'_>,
+-    ) -> kernel::fmt::Result {
++    pub(crate) fn show(&self, f: &mut kernel::fmt::Formatter<'_>) -> kernel::fmt::Result {
+         let sec = self.time_ns / 1_000_000_000;
+         let nsec = self.time_ns % 1_000_000_000;
+         write!(f, "{} {}.{:09} {} ", self.seq, sec, nsec, self.pid)?;
+Diff in /home/user/ch17-tools/rlog9/rlog9.rs:23:
+     },
+     time::{
+         hrtimer::{
+-            ArcHrTimerHandle, HrTimer, HrTimerCallback, HrTimerCallbackContext,
+-            HrTimerPointer, HrTimerRestart, RelativeSoftMode,
++            ArcHrTimerHandle, HrTimer, HrTimerCallback, HrTimerCallbackContext, HrTimerPointer,
++            HrTimerRestart, RelativeSoftMode,
+         },
+         ClockSource, Delta, Monotonic, RealTime,
+     },
+Diff in /home/user/ch17-tools/rlog9/rlog9.rs:34:
+== rustfmt with the book's settings (max_width = 80)
+clean
+== plain build
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Skipping BTF generation for rlog9.ko due to unavailability of vmlinux
+1260872 rlog9.ko
+== CLIPPY=1
+      1 warning: the compiler differs from the one used to build the kernel
+      1 warning: casts from `u32` to `i64` can be expressed infallibly using `From`
+      1 warning: 1 warning emitted
+3 warnings
+== W=1
+      1 warning: the compiler differs from the one used to build the kernel
+1 warnings
+== checkpatch.pl -f (v7.0) on rlog9.rs
+total: 0 errors, 0 warnings, 0 checks, 571 lines checked
+
+rlog9.rs has no obvious style problems and is ready for submission.
+== make rustdoc for the external module
+make[2]: *** No rule to make target 'rustdoc'.  Stop.
+make[1]: *** [/usr/src/linux-headers-7.0.0-44-generic/Makefile:248: __sub-make] Error 2
+make: *** [Makefile:248: __sub-make] Error 2
+rendered: 44 HTML files
+all.html
+constant.__LOG_PREFIX.html
+enum.DEVICE.html
+fn.dbg_limit.html
+fn.dbg_records.html
+fn.dbg_set_limit.html
+fn.dbg_stats.html
+fn.limit_show.html
+fn.nonblocking.html
+fn.register_owned.html
+ rlog9 - Rust if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>` `).join("")) This old brows
+0001-rust-debugfs-keep-file_operations-out-of-module-memo.patch
+
+ rust/kernel/debugfs/entry.rs    |   4 +-
+ rust/kernel/debugfs/file_ops.rs | 276 ++++++++++++++++++++++++++++++----------
+ 2 files changed, 208 insertions(+), 72 deletions(-)
+== the patch
+From f4fe9352701ca29daf94e462ea26e25bcffcc8bf Mon Sep 17 00:00:00 2001
+From: "A. Reader" <a.reader@example.org>
+Date: Sun, 29 Nov 2026 05:17:28 +0000
+Subject: [RFC PATCH] rust: debugfs: keep file_operations out of module memory
+
+The file_operations tables that the debugfs abstraction builds are
+generic over the data type, so each one is monomorphized into the module
+that creates the file and placed in that module's .rodata. None of them
+sets ->owner, so an open debugfs file does not pin the module.
+
+The debugfs proxy refuses ->read and ->write once a file is removed, but
+full_proxy_release() still calls ->release of the real table, and
+---
+
+Notes:
+    RFC: compile-tested only (x86_64 defconfig + RUST + DEBUG_FS, the two
+    debugfs samples and nova-core, rustc 1.91.1, CLIPPY=1). Not yet run: the
+    reproducer above, KUnit/doctests, other architectures.
+
+ rust/kernel/debugfs/entry.rs    |   4 +-
+ rust/kernel/debugfs/file_ops.rs | 276 ++++++++++++++++++++++++--------
+ 2 files changed, 208 insertions(+), 72 deletions(-)
+
+diff --git a/rust/kernel/debugfs/entry.rs b/rust/kernel/debugfs/entry.rs
+== checkpatch.pl --strict (master)
+WARNING: Unknown commit id '5e40b591cb46', maybe rebased or not pulled?
+#46: 
+Fixes: 5e40b591cb46 ("rust: debugfs: Add support for read-only files")
+
+ERROR: Missing Signed-off-by: line(s)
+
+total: 1 errors, 1 warnings, 0 checks, 394 lines checked
+
+NOTE: For some of the reported defects, checkpatch may be able to
+      mechanically convert to the typical style using --fix or --fix-inplace.
+
+/home/user/code/ch17-design/patch/out/0001-rust-debugfs-keep-file_operations-out-of-module-memo.patch has style problems, please review.
+
+NOTE: If any of the errors are false positives, please report
+      them to the maintainer, see CHECKPATCH in MAINTAINERS.
+== get_maintainer.pl (master)
+fatal: ambiguous argument '5e40b591cb46': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+"Rafael J. Wysocki" <rafael@kernel.org>
+Danilo Krummrich <dakr@kernel.org>
+Johan Hovold <johan@kernel.org>
+Miguel Ojeda <ojeda@kernel.org>
+Boqun Feng <boqun@kernel.org>
+Gary Guo <gary@garyguo.net>
+"Björn Roy Baron" <bjorn3_gh@protonmail.com>
+Benno Lossin <lossin@kernel.org>
+Andreas Hindborg <a.hindborg@kernel.org>
+Alice Ryhl <aliceryhl@google.com>
+Trevor Gross <tmgross@umich.edu>
+Daniel Almeida <daniel.almeida@collabora.com>
+Tamir Duberstein <tamird@kernel.org>
+Alexandre Courbot <acourbot@nvidia.com>
+"Onur Özkan" <work@onurozkan.dev>
+driver-core@lists.linux.dev
+rust-for-linux@vger.kernel.org
+== git apply --check against v7.0
+    mode: u16,
+    _phantom: PhantomData<T>,
+}
+
+error: patch failed: rust/kernel/debugfs/file_ops.rs:24
+error: rust/kernel/debugfs/file_ops.rs: patch does not apply
+== git apply --check against master
+Checking patch rust/kernel/debugfs/entry.rs...
+Checking patch rust/kernel/debugfs/file_ops.rs...
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+== tree (base)
+3dbdc13bd Merge tag 'block-7.4-20261127' of git://git.kernel.org/pub/scm/linux/kernel/git/axboe/linux
+== config
+CONFIG_CC_IS_GCC=y
+CONFIG_RUST=y
+CONFIG_RUSTC_VERSION_TEXT="rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball)"
+CONFIG_BINDGEN_VERSION_TEXT="bindgen 0.71.1"
+CONFIG_NOVA_CORE=m
+CONFIG_DEBUG_FS=y
+CONFIG_SAMPLE_RUST_DEBUGFS=m
+CONFIG_SAMPLE_RUST_DEBUGFS_SCOPED=m
+== what was compiled (from /home/user/ch17-build-base.full.log)
+  CLIPPY L rust/kernel.o
+  CLIPPY [M] drivers/gpu/nova-core/nova_core.o
+  CLIPPY [M] samples/rust/rust_debugfs.o
+  CLIPPY [M] samples/rust/rust_debugfs_scoped.o
+== warnings and errors
+0 diagnostics
+== samples/rust/rust_debugfs.o: table entries pointing at seq_read, simple_open, single_release
+  8 in '.rela.rodata'
+== samples/rust/rust_debugfs.o: debugfs tables it imports
+== drivers/gpu/nova-core/nova_core.o: table entries pointing at seq_read, simple_open, single_release
+  1 in '.rela.rodata'
+== drivers/gpu/nova-core/nova_core.o: debugfs tables it imports
+seconds: 94
+== tree (patch)
+f4fe93527 rust: debugfs: keep file_operations out of module memory
+== config
+CONFIG_CC_IS_GCC=y
+CONFIG_RUST=y
+CONFIG_RUSTC_VERSION_TEXT="rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball)"
+CONFIG_BINDGEN_VERSION_TEXT="bindgen 0.71.1"
+CONFIG_NOVA_CORE=m
+CONFIG_DEBUG_FS=y
+CONFIG_SAMPLE_RUST_DEBUGFS=m
+CONFIG_SAMPLE_RUST_DEBUGFS_SCOPED=m
+== what was compiled (from /home/user/ch17-build-patch.full.log)
+  CLIPPY L rust/kernel.o
+  CLIPPY [M] drivers/gpu/nova-core/nova_core.o
+  CLIPPY [M] samples/rust/rust_debugfs.o
+  CLIPPY [M] samples/rust/rust_debugfs_scoped.o
+== warnings and errors
+0 diagnostics
+== samples/rust/rust_debugfs.o: table entries pointing at seq_read, simple_open, single_release
+== samples/rust/rust_debugfs.o: debugfs tables it imports
+                 U kernel::debugfs::BLOB_READ_WRITE_FOPS
+                 U kernel::debugfs::SEQ_READ_FOPS
+                 U kernel::debugfs::SEQ_READ_WRITE_FOPS
+== drivers/gpu/nova-core/nova_core.o: table entries pointing at seq_read, simple_open, single_release
+== drivers/gpu/nova-core/nova_core.o: debugfs tables it imports
+                 U kernel::debugfs::BLOB_READ_FOPS
+seconds: 81
+689.67user 77.45system 9:16.98elapsed 137%CPU (0avgtext+0avgdata 1013248maxresident)k
+1268344inputs+7805640outputs (1078major+7313688minor)pagefaults 0swaps
+### disk used
+~/src/linux-7.0/.git 527M (after master fetch); ~/src/ch17-master 1.9G; ~/build/ch17-master 230M; ~/src/ch17-linux 12M
+### REV=3dbdc13bd4b313b3d94c0f719378a4641a39db46 ./fetch-src.sh: fetch by full SHA works on git.kernel.org

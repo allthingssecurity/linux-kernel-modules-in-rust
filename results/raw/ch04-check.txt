@@ -1,0 +1,7 @@
+# kmod1, 7.0.0-44-generic, 2026-11-29
+$ sh ~/code/ch04-rules/check.sh
+rustfmt: alloc/ch04_alloc.rs clean
+rustfmt: cstr/ch04_cstr.rs clean
+rustfmt: errno/ch04_errno.rs clean
+rustfmt: panic/ch04_panic.rs clean
+rustfmt: pin/ch04_pin.rs clean

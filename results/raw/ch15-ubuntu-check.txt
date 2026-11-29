@@ -1,0 +1,6 @@
+# kmod3 (Ubuntu 7.0.0-44-generic, linux-lib-rust-7.0.0-44-generic), read-only look, 2026-11-29
+$ L=/usr/src/linux-lib-rust-7.0.0-44-generic/rust; grep -c ... (see below)
+notifier: Rust exports in Module.symvers: 0, in exports_kernel_generated.h: 0, helpers exported: 0, helper bindings: 0, mentions in libkernel.rmeta: 2
+ratelimit: Rust exports in Module.symvers: 0, in exports_kernel_generated.h: 0, helpers exported: 0, helper bindings: 0, mentions in libkernel.rmeta: 0
+bindings: pub fn register_module_notifier(nb: *mut notifier_block) -> ffi::c_int
+42

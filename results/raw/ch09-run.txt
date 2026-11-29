@@ -1,0 +1,53 @@
+# VM kmod1 (e2-standard-2, us-central1-a), kernel 7.0.0-44-generic, 2026-11-29 03:06 UTC
+# command: cd ~/code/ch09-lifetimes && ./run.sh
+== ch09_order: unload
+$ sudo insmod order/ch09_order.ko
+$ sudo rmmod ch09_order
+ch09_order: step 1: first built
+ch09_order: step 2: inner.x built
+ch09_order: step 3: inner.y built
+ch09_order: step 4: last built
+ch09_order: init done (the static FOREVER exists too)
+ch09_order: Order::drop runs first
+ch09_order: drop first
+ch09_order: drop inner.x
+ch09_order: drop inner.y
+ch09_order: drop last
+== ch09_order: init fails at step 3
+$ sudo insmod order/ch09_order.ko fail_at=3
+insmod: ERROR: could not insert module order/ch09_order.ko: Cannot allocate memory
+ch09_order: step 1: first built
+ch09_order: step 2: inner.x built
+ch09_order: step 3: inner.y fails
+ch09_order: drop inner.x
+ch09_order: drop first
+ch09_order: step 1: first built
+ch09_order: step 2: inner.x built
+ch09_order: step 3: inner.y fails
+ch09_order: drop inner.x
+ch09_order: drop first
+== ch09_order: init fails at step 1
+$ sudo insmod order/ch09_order.ko fail_at=1
+insmod: ERROR: could not insert module order/ch09_order.ko: Cannot allocate memory
+ch09_order: step 1: first fails
+ch09_order: step 1: first fails
+== rlog9: who holds the module
+$ sudo insmod rlog/rlog9.ko records=16 period=5
+$ lsmod | grep -E '^(Module|rlog9) '
+Module                  Size  Used by
+rlog9                  49152  1
+$ sudo rmmod rlog9
+rmmod: ERROR: Module rlog9 is in use
+$ lsmod | grep -E '^rlog9 '
+rlog9                  49152  0
+== rlog9: unloading, step by step
+$ sudo rmmod rlog9
+rlog9: loaded: 16 slots, stats every 5 s
+rlog9: Rlog::drop runs first
+rlog9: unloading: 0 written, 0 overwritten, 0 cleared
+rlog9: Rlog::drop done: DEVICE no longer holds the Arc
+rlog9: dropping field _timer
+rlog9: dropping field _debugfs
+rlog9: Shared dropped: the last Arc is gone, the ring is freed
+rlog9: dropping field _sysfs
+rlog9: dropping field _misc

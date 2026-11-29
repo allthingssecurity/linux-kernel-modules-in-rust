@@ -1,0 +1,3 @@
+obj-m := ch04_pin.o
+# make BAD=y: compile the code that moves a pinned object.
+rustflags-$(BAD) += --cfg bad

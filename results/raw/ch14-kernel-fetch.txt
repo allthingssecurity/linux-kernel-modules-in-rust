@@ -1,0 +1,29 @@
+# knest2 (n2-standard-4, Ubuntu 24.04, host kernel 7.0.0-1018-gcp), 2026-11-29
+$ ./build-kernel.sh fetch
+pub   rsa4096 2013-01-24 [SC]
+      B8868C80BA62A1FFFAF5FDA9632D3A06589DA6B1
+uid           [ unknown] Kernel.org checksum autosigner <autosigner@kernel.org>
+
+pub   rsa4096 2011-09-23 [SC]
+      647F28654894E3BD457199BE38DBBDC86092693E
+uid           [ unknown] Greg Kroah-Hartman <gregkh@kernel.org>
+sub   rsa4096 2011-09-23 [E]
+
+pub   rsa2048 2011-09-20 [SC]
+      ABAF11C65A2970B130ABE3C479BE3E4300411886
+uid           [ unknown] Linus Torvalds <torvalds@kernel.org>
+sub   rsa2048 2011-09-20 [E]
+
+gpg: Signature made Mon Apr 13 04:17:32 2026 UTC
+gpg:                using RSA key 647F28654894E3BD457199BE38DBBDC86092693E
+gpg: Good signature from "Greg Kroah-Hartman <gregkh@kernel.org>" [unknown]
+gpg: WARNING: This key is not certified with a trusted signature!
+gpg:          There is no indication that the signature belongs to the owner.
+Primary key fingerprint: 647F 2865 4894 E3BD 4571  99BE 38DB BDC8 6092 693E
+gpg: Signature made Mon Nov 23 08:05:17 2026 UTC
+gpg:                using RSA key B8868C80BA62A1FFFAF5FDA9632D3A06589DA6B1
+gpg: Good signature from "Kernel.org checksum autosigner <autosigner@kernel.org>" [unknown]
+gpg: WARNING: This key is not certified with a trusted signature!
+gpg:          There is no indication that the signature belongs to the owner.
+Primary key fingerprint: B886 8C80 BA62 A1FF FAF5  FDA9 632D 3A06 589D A6B1
+linux-7.0.tar.xz: OK

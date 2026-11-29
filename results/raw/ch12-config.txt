@@ -1,0 +1,18 @@
+# kmod3, Ubuntu 7.0.0-44-generic, 2026-11-29: code/ch12-block/check-kernel.sh
+== 7.0.0-44-generic: block and Rust options
+CONFIG_RUST=y
+CONFIG_BLOCK=y
+CONFIG_CONFIGFS_FS=y
+CONFIG_BLK_DEV_NULL_BLK=m
+# CONFIG_BLK_DEV_RUST_NULL is not set
+CONFIG_BLK_DEV_RAM=m
+== kernel crate functions exported for modules (block::mq)
+_RNvMs_NtNtNtCsgPTuNF2M8XD_6kernel5block2mq8gen_diskNtB4_14GenDiskBuilder18logical_block_size
+_RNvMs_NtNtNtCsgPTuNF2M8XD_6kernel5block2mq8gen_diskNtB4_14GenDiskBuilder19physical_block_size
+_RNvMs_NtNtNtCsgPTuNF2M8XD_6kernel5block2mq8gen_diskNtB4_14GenDiskBuilder19validate_block_size
+_RNvNvMs_NtNtNtCsgPTuNF2M8XD_6kernel5block2mq8gen_diskNtB6_14GenDiskBuilder5build5CLASS
+== C helpers the abstractions call
+rust_helper_blk_mq_rq_to_pdu
+rust_helper_blk_mq_rq_from_pdu
+== the same symbols in the running kernel
+3

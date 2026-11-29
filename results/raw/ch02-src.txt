@@ -1,0 +1,4 @@
+# kmod1, 7.0.0-44-generic, 2026-11-29
+$ sh ~/code/ch02-lab/src.sh ~/src/test-7.0
+028ef9c96 Linux 7.0
+296M	/home/user/src/test-7.0

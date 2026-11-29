@@ -1,0 +1,17 @@
+# knest1, upstream 7.0.14 source tree (~/src/linux-7.0.14), 2026-11-29: is there a sysfs attribute abstraction?
+$ grep -rn -i -E "sysfs|attribute_group|device_attribute" rust/kernel
+rust/kernel/device.rs:43:/// identifying information. Bus devices are visible in sysfs under `/sys/bus/<bus-name>/devices/`.
+rust/kernel/soc.rs:60:    inner: Opaque<bindings::soc_device_attribute>,
+rust/kernel/soc.rs:70:    fn as_mut_ptr(&self) -> *mut bindings::soc_device_attribute {
+rust/kernel/soc.rs:78:            inner: Opaque::new(bindings::soc_device_attribute {
+rust/kernel/module_param.rs:38:/// the module or when set through `sysfs`.
+rust/kernel/module_param.rs:53:/// - Currently, we only support read-only parameters that are not readable from `sysfs`. Thus, this
+rust/kernel/module_param.rs:135:    // Note: When sysfs access to parameters are enabled, we have to pass in a
+$ grep -n -A4 "pub struct MiscDeviceOptions" rust/kernel/miscdevice.rs
+27:pub struct MiscDeviceOptions {
+28-    /// The name of the miscdevice.
+29-    pub name: &'static CStr,
+30-}
+31-
+$ grep -n "groups" include/linux/miscdevice.h
+91:	const struct attribute_group **groups;

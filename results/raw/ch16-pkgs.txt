@@ -1,0 +1,40 @@
+# kmod2 (e2-standard-2, us-central1-a), Ubuntu 24.04, kernel 7.0.0-44-generic, 2026-11-29
+# command: cd ~/code/ch16-cost && ./pkgs.sh   (under flock ~/.vm.lock)
+rustc-1.91                               installed   450778 KiB  download  109528536 bytes
+libstd-rust-1.91                         installed   216315 KiB  download   57009434 bytes
+libstd-rust-1.91-dev                     installed   191865 KiB  download   46433998 bytes
+rust-1.91-src                            installed   187492 KiB  download   25229674 bytes
+rustfmt-1.91                             installed     7737 KiB  download    2146022 bytes
+rust-1.91-clippy                         installed    14287 KiB  download    3719276 bytes
+cargo-1.91                               installed    26604 KiB  download    8068810 bytes
+bindgen-0.65                             installed     6661 KiB  download    1920098 bytes
+linux-lib-rust-7.0.0-44-generic          installed   161783 KiB  download   39602226 bytes
+clang-17                                 installed      370 KiB  download      78646 bytes
+libclang1-17t64                          installed    31757 KiB  download    7352860 bytes
+libclang-cpp17t64                        installed    60211 KiB  download   12853576 bytes
+libllvm17t64                             installed   120829 KiB  download   26162724 bytes
+rustc                                    installed     9672 KiB  download    3371866 bytes
+linux-headers-7.0.0-44-generic           installed    31620 KiB  download    4470376 bytes
+linux-hwe-7.0-headers-7.0.0-44           installed    92714 KiB  download   15123692 bytes
+gcc-13                                   installed      553 KiB  download     494262 bytes
+gcc-13-x86-64-linux-gnu                  installed    61333 KiB  download   21084546 bytes
+cpp-13-x86-64-linux-gnu                  installed    30807 KiB  download   10714542 bytes
+libgcc-13-dev                            installed    16082 KiB  download    2680642 bytes
+== bindgen-0.65's dependencies
+clang-17 rustc libc6 libgcc-s1 
+== rustc-1.91's dependencies
+<libc-dev> binutils gcc libc6 libgcc-s1 libstd-rust-1.91-dev libstdc++6 zlib1g 
+libstd-rust-1.91-dev                     installed   191865 KiB
+== directories
+885M	/usr/lib/rust-1.91
+158M	/usr/src/linux-lib-rust-7.0.0-44-generic
+243M	/usr/src/rustc-1.91.1
+0	/usr/lib/x86_64-linux-gnu/libLLVM-17.0.6.so.1
+0	/usr/lib/x86_64-linux-gnu/libLLVM-17.so
+118M	/usr/lib/x86_64-linux-gnu/libLLVM-17.so.1
+0	/usr/lib/x86_64-linux-gnu/libLLVM-18.so
+0	/usr/lib/x86_64-linux-gnu/libLLVM-19.so
+0	/usr/lib/x86_64-linux-gnu/libLLVM.so.18.1
+123M	/usr/lib/x86_64-linux-gnu/libLLVM.so.19.1
+32M	/usr/src/linux-headers-7.0.0-44-generic
+26M	/usr/lib/gcc/x86_64-linux-gnu/13

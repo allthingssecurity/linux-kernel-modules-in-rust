@@ -1,0 +1,24 @@
+# knest2 (n2-standard-4, Ubuntu 24.04, host kernel 7.0.0-1018-gcp), 2026-11-29
+$ ./check-toolchain.sh
+== make LLVM=-17 RUSTC=rustc-1.91 BINDGEN=bindgen-0.65 rustavailable
+***
+*** libclang (used by the Rust bindings generator 'bindgen-0.65')
+*** version does not match Clang's. This may be a problem.
+***   libclang version: 18.1.3
+***   Clang version:    17.0.6
+***
+***
+*** Please see Documentation/rust/quick-start.rst for details
+*** on how to set up the Rust support.
+***
+Rust is available!
+== make LLVM=1 RUSTC=rustc-1.91 BINDGEN=bindgen-0.65 rustavailable
+Rust is available!
+== make CC=gcc RUSTC=rustc-1.91 BINDGEN=bindgen-0.65 rustavailable
+Rust is available!
+== versions
+rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball)
+bindgen 0.65.1
+Ubuntu clang version 18.1.3 (1ubuntu1)
+Ubuntu clang version 17.0.6 (9ubuntu1)
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0

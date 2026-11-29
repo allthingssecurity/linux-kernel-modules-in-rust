@@ -1,0 +1,141 @@
+# kmod1 (e2-standard-2), Ubuntu 24.04, kernel 7.0.0-44-generic, 2026-11-29 (rustc-1.89 and rustc-1.97 installed with apt for this test)
+$ sh ~/code/ch02-lab/wrong-rustc.sh rustc
+kernel: CONFIG_RUSTC_VERSION_TEXT="rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball)"
+using:  rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball)
+make: Entering directory '/usr/src/linux-headers-7.0.0-44-generic'
+make[1]: Entering directory '/home/user/code/probe/hello'
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  RUSTC [M] rust_hello.o
+error: unknown unstable option: `function-return`
+
+make[3]: *** [/usr/src/linux-headers-7.0.0-44-generic/scripts/Makefile.build:358: rust_hello.o] Error 1
+make[2]: *** [/usr/src/linux-headers-7.0.0-44-generic/Makefile:2140: .] Error 2
+make[1]: *** [/usr/src/linux-headers-7.0.0-44-generic/Makefile:248: __sub-make] Error 2
+make[1]: Leaving directory '/home/user/code/probe/hello'
+make: *** [Makefile:248: __sub-make] Error 2
+make: Leaving directory '/usr/src/linux-headers-7.0.0-44-generic'
+make failed: 2
+$ sh ~/code/ch02-lab/wrong-rustc.sh rustc-1.89
+kernel: CONFIG_RUSTC_VERSION_TEXT="rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball)"
+using:  rustc 1.89.0 (29483883e 2025-08-04) (built from a source tarball)
+make: Entering directory '/usr/src/linux-headers-7.0.0-44-generic'
+make[1]: Entering directory '/home/user/code/probe/hello'
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  RUSTC [M] rust_hello.o
+error: error loading target specification: Field target-pointer-width in target specification is required
+  |
+  = help: run `rustc --print target-list` for a list of built-in targets
+
+make[3]: *** [/usr/src/linux-headers-7.0.0-44-generic/scripts/Makefile.build:358: rust_hello.o] Error 1
+make[2]: *** [/usr/src/linux-headers-7.0.0-44-generic/Makefile:2140: .] Error 2
+make[1]: *** [/usr/src/linux-headers-7.0.0-44-generic/Makefile:248: __sub-make] Error 2
+make[1]: Leaving directory '/home/user/code/probe/hello'
+make: *** [Makefile:248: __sub-make] Error 2
+make: Leaving directory '/usr/src/linux-headers-7.0.0-44-generic'
+make failed: 2
+$ sh ~/code/ch02-lab/wrong-rustc.sh rustc-1.97
+kernel: CONFIG_RUSTC_VERSION_TEXT="rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball)"
+using:  rustc 1.97.1 (8bab26f4f 2026-07-14) (built from a source tarball)
+make: Entering directory '/usr/src/linux-headers-7.0.0-44-generic'
+make[1]: Entering directory '/home/user/code/probe/hello'
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  RUSTC [M] rust_hello.o
+error[E0514]: found crate `core` compiled by an incompatible version of rustc
+  |
+  = note: the following crate versions were found:
+          crate `core` compiled by rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball): /usr/src/linux-headers-7.0.0-44-generic/rust/libcore.rmeta
+  = help: please recompile that crate using this compiler (rustc 1.97.1 (8bab26f4f 2026-07-14) (built from a source tarball)) (consider running `cargo clean` first)
+
+error: cannot resolve a prelude import
+
+error[E0514]: found crate `kernel` compiled by an incompatible version of rustc
+ --> rust_hello.rs:3:5
+  |
+3 | use kernel::prelude::*;
+  |     ^^^^^^
+  |
+  = note: the following crate versions were found:
+          crate `kernel` compiled by rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball): /usr/src/linux-headers-7.0.0-44-generic/rust/libkernel.rmeta
+  = help: please recompile that crate using this compiler (rustc 1.97.1 (8bab26f4f 2026-07-14) (built from a source tarball)) (consider running `cargo clean` first)
+
+error: cannot find macro `pr_info` in this scope
+  --> rust_hello.rs:24:9
+   |
+24 |         pr_info!("goodbye from Rust\n");
+   |         ^^^^^^^
+
+error: cannot find macro `pr_info` in this scope
+  --> rust_hello.rs:17:9
+   |
+17 |         pr_info!("hello from Rust\n");
+   |         ^^^^^^^
+
+error: cannot find macro `module` in this scope
+ --> rust_hello.rs:5:1
+  |
+5 | module! {
+  | ^^^^^^
+
+error[E0425]: cannot find type `ThisModule` in this scope
+  --> rust_hello.rs:16:31
+   |
+16 |     fn init(_module: &'static ThisModule) -> Result<Self> {
+   |                               ^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find type `Result` in this scope
+  --> rust_hello.rs:16:46
+   |
+16 |     fn init(_module: &'static ThisModule) -> Result<Self> {
+   |                                              ^^^^^^ not found in this scope
+
+error[E0405]: cannot find trait `Drop` in this scope
+  --> rust_hello.rs:22:6
+   |
+22 | impl Drop for Hello {
+   |      ^^^^ not found in this scope
+
+error[E0514]: found crate `compiler_builtins` compiled by an incompatible version of rustc
+ --> rust_hello.rs:2:1
+  |
+2 | //! Probe: the smallest Rust module, to check the lab.
+  | ^
+  |
+  = note: the following crate versions were found:
+          crate `compiler_builtins` compiled by rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball): /usr/src/linux-headers-7.0.0-44-generic/rust/libcompiler_builtins.rmeta
+  = help: please recompile that crate using this compiler (rustc 1.97.1 (8bab26f4f 2026-07-14) (built from a source tarball)) (consider running `cargo clean` first)
+
+error[E0635]: unknown feature `slice_ptr_len`
+ --> <crate attribute>:1:93
+  |
+1 | #![feature(asm_const,asm_goto,arbitrary_self_types,lint_reasons,offset_of_nested,raw_ref_op,slice_ptr_len,strict_provenance,used_with...
+  |                                                                                             ^^^^^^^^^^^^^
+
+error[E0635]: unknown feature `strict_provenance`
+ --> <crate attribute>:1:107
+  |
+1 | #![feature(asm_const,asm_goto,arbitrary_self_types,lint_reasons,offset_of_nested,raw_ref_op,slice_ptr_len,strict_provenance,used_with...
+  |                                                                                                           ^^^^^^^^^^^^^^^^^
+
+error[E0425]: cannot find function, tuple struct or tuple variant `Ok` in this scope
+  --> rust_hello.rs:18:9
+   |
+18 |         Ok(Hello)
+   |         ^^ not found in this scope
+
+error: aborting due to 13 previous errors
+
+Some errors have detailed explanations: E0405, E0425, E0514, E0635.
+For more information about an error, try `rustc --explain E0405`.
+make[3]: *** [/usr/src/linux-headers-7.0.0-44-generic/scripts/Makefile.build:358: rust_hello.o] Error 1
+make[2]: *** [/usr/src/linux-headers-7.0.0-44-generic/Makefile:2140: .] Error 2
+make[1]: *** [/usr/src/linux-headers-7.0.0-44-generic/Makefile:248: __sub-make] Error 2
+make[1]: Leaving directory '/home/user/code/probe/hello'
+make: *** [Makefile:248: __sub-make] Error 2
+make: Leaving directory '/usr/src/linux-headers-7.0.0-44-generic'
+make failed: 2

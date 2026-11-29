@@ -1,0 +1,13 @@
+# kmod3 (e2-standard-2, Ubuntu 24.04), read-only look, 2026-11-29
+$ grep -E "CONFIG_(KUNIT|KASAN|PROVE_LOCKING|...)" /boot/config-$(uname -r)
+7.0.0-44-generic
+CONFIG_BPF_SYSCALL=y
+CONFIG_KPROBES=y
+CONFIG_DEBUG_INFO_DWARF5=y
+CONFIG_DEBUG_INFO_BTF=y
+CONFIG_GDB_SCRIPTS=y
+# CONFIG_KASAN is not set
+CONFIG_KFENCE=y
+# CONFIG_PROVE_LOCKING is not set
+# CONFIG_DEBUG_ATOMIC_SLEEP is not set
+# CONFIG_KUNIT is not set

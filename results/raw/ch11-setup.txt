@@ -1,0 +1,24 @@
+# knest1 (n2-standard-2, us-central1-a, nested virtualization), 2026-11-29. Command: ./setup-check.sh (code/ch11-pci); the second half runs inside the vng guest.
+$ uname -r
+7.0.0-1018-gcp
+$ vng --version
+virtme-ng 1.22
+$ qemu-system-x86_64 --version | head -1
+QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+$ qemu-system-x86_64 -device help | grep "\"edu\""
+name "edu", bus PCI
+$ ls -l /boot/vmlinuz-7.0.0-44-generic
+-rw-r--r-- 1 root root 17078664 Nov 10 19:11 /boot/vmlinuz-7.0.0-44-generic
+$ grep -c vmx /proc/cpuinfo; ls -l /dev/kvm
+4
+crw-rw---- 1 root kvm 10, 232 Nov 29 01:58 /dev/kvm
+$ uname -r
+7.0.0-44-generic
+$ grep "^CONFIG_RUST=" /lib/modules/$(uname -r)/build/.config
+CONFIG_RUST=y
+$ modprobe -n -v ax88796b
+insmod /lib/modules/7.0.0-44-generic/kernel/drivers/net/phy/ax88796b.ko.zst 
+$ lspci -nn -d 1234:
+00:0a.0 Unclassified device [00ff]: Device [1234:11e8] (rev 10)
+
+[exited with code 0]

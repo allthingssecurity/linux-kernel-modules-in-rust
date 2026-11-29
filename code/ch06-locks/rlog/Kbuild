@@ -1,0 +1,7 @@
+obj-m := rlog6.o
+# make SPIN=1 builds the same module with a SpinLock around the ring.
+# Any --check-cfg turns checking on, so MODULE (used by module!) is listed.
+rustflags-y += --check-cfg='cfg(MODULE,rlog_spin)'
+ifeq ($(SPIN),1)
+rustflags-y += --cfg rlog_spin
+endif

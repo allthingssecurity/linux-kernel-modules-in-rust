@@ -1,0 +1,71 @@
+# VM kmod2 (e2-standard-2, us-central1-a), kernel 7.0.0-44-generic, 2026-11-29 02:14 UTC
+# command: cd ~/code/ch07-sleep && timeout 120 ./run.sh
+[ 3060.773944] rlog7: loaded
+== empty ring, O_NONBLOCK
+dd: error reading '/dev/rlog': Resource temporarily unavailable
+rlogcat exit status 0
+== empty ring, blocking read; a writer comes after 2 s
+0 1795918505.593997853 17175 late record
+head waited 2003 ms
+== a sleeping reader
+    PID STAT WCHAN                CMD
+  17182 S    RNvXs6_Csg6tZKzSInE9 cat /dev/rlog
+[<0>] _RNvXs6_Csg6tZKzSInE9_5rlog7NtB5_8RlogFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter+0xda/0x4c0 [rlog7]
+[<0>] _RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCsg6tZKzSInE9_5rlog78RlogFileE9read_iterB14_+0x22/0x70 [rlog7]
+[<0>] vfs_read+0x261/0x390
+[<0>] ksys_read+0x71/0xf0
+[<0>] __x64_sys_read+0x19/0x30
+[<0>] x64_sys_call+0x2554/0x26e0
+[<0>] do_syscall_64+0xd9/0x5a0
+[<0>] entry_SYSCALL_64_after_hwframe+0x76/0x7e
+== Ctrl-C (SIGINT) on a blocked cat, seen by strace
+read(3, 0x738cc6f28000, 131072)         = ? ERESTARTSYS (To be restarted if SA_RESTART is set)
+--- SIGINT {si_signo=SIGINT, si_code=SI_USER, si_pid=16959, si_uid=1001} ---
++++ killed by SIGINT +++
+== SIGSTOP and SIGCONT on a blocked cat
+1 1795918510.172128866 16959 after the stop
+read(3, 0x7a801d786000, 131072)         = ? ERESTARTSYS (To be restarted if SA_RESTART is set)
+--- SIGSTOP {si_signo=SIGSTOP, si_code=SI_USER, si_pid=16959, si_uid=1001} ---
+--- stopped by SIGSTOP ---
+--- SIGCONT {si_signo=SIGCONT, si_code=SI_USER, si_pid=16959, si_uid=1001} ---
+read(3, "1 1795918510.172128866 16959 aft"..., 131072) = 44
+read(3, 0x7a801d786000, 131072)         = ? ERESTARTSYS (To be restarted if SA_RESTART is set)
+--- SIGTERM {si_signo=SIGTERM, si_code=SI_USER, si_pid=16959, si_uid=1001} ---
++++ killed by SIGTERM +++
+== SIGALRM with and without SA_RESTART
+  (SIGALRM handler ran)
+norestart: read = -1 after 1000 ms, Interrupted system call (os error 4)
+  (SIGALRM handler ran)
+restart: read = 44 after 3000 ms: 2 1795918515.181729098 17208 written at 3 s
+== poll and epoll
+/dev/rlog: poll = 1 after 0 ms, revents 0x1 ["POLLIN"]
+/dev/rlog: read = -1, Resource temporarily unavailable (os error 11)
+/dev/rlog: epoll_ctl(ADD) = -1, Operation not permitted (os error 1)
+/dev/kmsg: poll = 0 after 2002 ms, revents 0x0 []
+/dev/kmsg: read = -1, Resource temporarily unavailable (os error 11)
+/dev/kmsg: epoll_ctl(ADD) = 0
+== follow mode: two followers share the records
+-- follower 1:
+3 1795918517.711819988 16959 shared 1
+4 1795918517.711855377 16959 shared 2
+5 1795918517.711881548 16959 shared 3
+6 1795918517.711898278 16959 shared 4
+7 1795918517.711915118 16959 shared 5
+8 1795918517.711931949 16959 shared 6
+9 1795918517.711950424 16959 shared 7
+10 1795918517.711993638 16959 shared 8
+11 1795918517.712016929 16959 shared 9
+-- follower 2:
+12 1795918517.712062156 16959 shared 10
+== follow mode: a stopped follower misses records
+13 1795918518.519103384 16959 before 1
+14 1795918518.519128645 16959 before 2
+15 1795918518.519143733 16959 before 3
+-- 72 records lost --
+88 1795918518.822090224 16959 during 73
+...
+215 1795918518.823809908 16959 during 200
+follower 3 printed 132 lines
+== the stats timer
+[ 3080.772064] rlog7: 253 writes in the last 5 s, 3 readers waiting
+[ 3088.691652] rlog7: unloading: 266 written, 72 overwritten

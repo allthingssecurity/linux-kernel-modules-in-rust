@@ -1,0 +1,91 @@
+# knest2 (n2-standard-4), test kernel 7.0 in vng 1.22, 2 vCPUs, 2 GB; 2026-11-29
+$ guest/kasan.sh uaf-c/uafc.ko /dev/uafc
+== trigger: read after the other file was closed
+0000000  \r 003  \0  \0 250  \0   P  \a   o   m       u   a   f   c  \n
+0000016  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0
+*
+0000064
+
+== dmesg
+[   28.877704] ==================================================================
+[   28.877715] BUG: KASAN: slab-use-after-free in uafc_read+0x5f/0x80 [uafc]
+[   28.877731] Read of size 8 at addr ffff888003fe7400 by task head/782
+
+[   28.877808] CPU: 0 UID: 0 PID: 782 Comm: head Tainted: G           O     N  7.0.0 #1 PREEMPT(lazy) 
+[   28.877817] Tainted: [O]=OOT_MODULE, [N]=TEST
+[   28.877820] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[   28.877824] Call Trace:
+[   28.877828]  <TASK>
+[   28.877831]  dump_stack_lvl+0x67/0x90
+[   28.877850]  print_report+0x171/0x7f0
+[   28.877860]  ? __virt_addr_valid+0x178/0x360
+[   28.877867]  ? __virt_addr_valid+0x30e/0x360
+[   28.877875]  ? uafc_read+0x5f/0x80 [uafc]
+[   28.877881]  kasan_report+0x15e/0x1a0
+[   28.877889]  ? uafc_read+0x5f/0x80 [uafc]
+[   28.877898]  uafc_read+0x5f/0x80 [uafc]
+[   28.877904]  vfs_read+0x160/0x990
+[   28.877914]  ksys_read+0xbb/0x170
+[   28.877920]  do_syscall_64+0x143/0xf80
+[   28.877926]  ? entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[   28.877929]  ? clear_bhb_loop+0x40/0x90
+[   28.877933]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[   28.877936] RIP: 0033:0x7fcaa9837cf1
+[   28.877941] Code: 00 48 8b 15 29 81 0e 00 f7 d8 64 89 02 b8 ff ff ff ff eb bd e8 00 c4 01 00 f3 0f 1e fa 80 3d 55 03 0f 00 00 74 13 31 c0 0f 05 <48> 3d 00 f0 ff ff 77 4f c3 66 0f 1f 44 00 00 55 48 89 e5 48 83 ec
+[   28.877944] RSP: 002b:00007ffdacdeb908 EFLAGS: 00000246 ORIG_RAX: 0000000000000000
+[   28.877954] RAX: ffffffffffffffda RBX: 0000000000000040 RCX: 00007fcaa9837cf1
+[   28.877957] RDX: 0000000000000040 RSI: 00007ffdacdeb990 RDI: 0000000000000000
+[   28.877959] RBP: 00007ffdacdeb930 R08: 00005613d7595277 R09: 0000000000000000
+[   28.877960] R10: 00005613d7595265 R11: 0000000000000246 R12: 0000000000000040
+[   28.877962] R13: 00007ffdacdeb990 R14: 0000000000000000 R15: 00005613d7595f8c
+[   28.877968]  </TASK>
+
+[   28.877983] Allocated by task 781:
+[   28.877991]  kasan_save_track+0x3e/0x80
+[   28.877995]  __kasan_kmalloc+0x72/0x90
+[   28.877999]  uafc_open+0x5b/0xe0 [uafc]
+[   28.878002]  misc_open+0x289/0x2e0
+[   28.878006]  chrdev_open+0x3ad/0x490
+[   28.878010]  do_dentry_open+0x3e7/0x1100
+[   28.878014]  vfs_open+0x3b/0x2c0
+[   28.878017]  path_openat+0x2084/0x2710
+[   28.878020]  do_file_open+0x19d/0x370
+[   28.878023]  do_sys_openat2+0x98/0x100
+[   28.878027]  __x64_sys_openat+0xf8/0x130
+[   28.878030]  do_syscall_64+0x143/0xf80
+[   28.878034]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
+
+[   28.878039] Freed by task 781:
+[   28.878042]  kasan_save_track+0x3e/0x80
+[   28.878045]  kasan_save_free_info+0x40/0x50
+[   28.878049]  __kasan_slab_free+0x3a/0x60
+[   28.878052]  kfree+0x136/0x4e0
+[   28.878056]  uafc_release+0x38/0x50 [uafc]
+[   28.878059]  __fput+0x31c/0x7a0
+[   28.878064]  fput_close_sync+0x96/0x110
+[   28.878067]  __x64_sys_close+0x80/0xc0
+[   28.878071]  do_syscall_64+0x143/0xf80
+[   28.878075]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
+
+[   28.878080] The buggy address belongs to the object at ffff888003fe7400
+                which belongs to the cache kmalloc-96 of size 96
+[   28.878083] The buggy address is located 0 bytes inside of
+                freed 96-byte region [ffff888003fe7400, ffff888003fe7460)
+
+[   28.878089] The buggy address belongs to the physical page:
+[   28.878092] page: refcount:0 mapcount:0 mapping:0000000000000000 index:0x0 pfn:0x3fe7
+[   28.878096] flags: 0x80000000000000(node=0|zone=1)
+[   28.878100] page_type: f5(slab)
+[   28.878104] raw: 0080000000000000 ffff888001041280 dead000000000100 dead000000000122
+[   28.878108] raw: 0000000000000000 0000000000200020 00000000f5000000 0000000000000000
+[   28.878110] page dumped because: kasan: bad access detected
+
+[   28.878114] Memory state around the buggy address:
+[   28.878117]  ffff888003fe7300: fa fb fb fb fb fb fb fb fb fb fb fb fc fc fc fc
+[   28.878120]  ffff888003fe7380: fa fb fb fb fb fb fb fb fb fb fb fb fc fc fc fc
+[   28.878122] >ffff888003fe7400: fa fb fb fb fb fb fb fb fb fb fb fb fc fc fc fc
+[   28.878124]                    ^
+[   28.878127]  ffff888003fe7480: fa fb fb fb fb fb fb fb fb fb fb fb fc fc fc fc
+[   28.878129]  ffff888003fe7500: fa fb fb fb fb fb fb fb fb fb fb fb fc fc fc fc
+[   28.878131] ==================================================================
+[   28.878165] Disabling lock debugging due to kernel taint

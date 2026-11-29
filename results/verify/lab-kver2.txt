@@ -1,0 +1,22 @@
+# kver2: code/lab/free-vm.sh kver2 e2-standard-2; setup-vm.sh kver2; rust-kernel.sh kver2 (2026-11-29). Then perf check and the inside-rust-kernel.sh fix (linux-tools-$KVER) rerun on the same VM: perf version 7.0.14
+kver2 is up
+Running kernel seems to be up-to-date.
+No services need to be restarted.
+No containers need to be restarted.
+No user sessions are running outdated binaries.
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+kernel 7.0.0-1018-gcp
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+fio-3.36
+strace -- version 6.8
+bpftrace v0.20.2
+Running kernel seems to be up-to-date.
+No services need to be restarted.
+No containers need to be restarted.
+No user sessions are running outdated binaries.
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+installed 7.0.0-44-generic; reboot to use it
+kver2 is up
+7.0.0-44-generic
+rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball)
+CONFIG_RUST=y

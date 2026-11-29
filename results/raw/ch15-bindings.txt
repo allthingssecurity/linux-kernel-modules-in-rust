@@ -1,0 +1,64 @@
+# knest2 (n2-standard-4), test kernel 7.0 in vng 1.22, 2 vCPUs, 2 GB; 2026-11-29
+$ ./show-bindings.sh
+      2 /home/user/kernel/linux-7.0/rust/bindings/bindings_generated.rs
+ 127549 /tmp/bindings_formatted.rs
+ 127551 total
+== pub struct notifier_block {
+31913: #[repr(C)]
+31914: #[derive(Copy, Clone, MaybeZeroable)]
+31915: pub struct notifier_block {
+31916:     pub notifier_call: notifier_fn_t,
+31917:     pub next: *mut notifier_block,
+31918:     pub priority: ffi::c_int,
+31919: }
+== pub type notifier_fn_t
+31904:     }
+31905: }
+31906: pub type notifier_fn_t = ::core::option::Option<
+31907:     unsafe extern "C" fn(
+31908:         nb: *mut notifier_block,
+31909:         action: ffi::c_ulong,
+31910:         data: *mut ffi::c_void,
+31911:     ) -> ffi::c_int,
+31912: >;
+== pub fn register_module_notifier
+55573: }
+55574: extern "C" {
+55575:     pub fn register_module_notifier(nb: *mut notifier_block) -> ffi::c_int;
+55576: }
+== pub const NOTIFY_DONE
+4686: pub const SRCU_GET_STATE_COMPLETED: u32 = 1;
+4687: pub const NUM_ACTIVE_SRCU_POLL_OLDSTATE: u32 = 2;
+4688: pub const NOTIFY_DONE: u32 = 0;
+4689: pub const NOTIFY_OK: u32 = 1;
+4690: pub const NOTIFY_STOP_MASK: u32 = 32768;
+4691: pub const NOTIFY_BAD: u32 = 32770;
+== pub const module_state_MODULE_STATE_LIVE
+55448:     ) -> *mut module_kobject;
+55449: }
+55450: pub const module_state_MODULE_STATE_LIVE: module_state = 0;
+55451: pub const module_state_MODULE_STATE_COMING: module_state = 1;
+55452: pub const module_state_MODULE_STATE_GOING: module_state = 2;
+55453: pub const module_state_MODULE_STATE_UNFORMED: module_state = 3;
+== pub struct module {
+17184: #[repr(align(64))]
+17185: #[derive(Copy, Clone, MaybeZeroable)]
+17186: pub struct module {
+17187:     pub state: module_state,
+17188:     pub list: list_head,
+17189:     pub name: [ffi::c_char; 56usize],
+17190:     pub mkobj: module_kobject,
+17191:     pub modinfo_attrs: *mut module_attribute,
+17192:     pub version: *const ffi::c_char,
+17193:     pub srcversion: *const ffi::c_char,
+17194:     pub holders_dir: *mut kobject,
+== static inline functions bindgen cannot see
+57 helper files
+389
+14-
+15:__rust_helper void rust_helper_refcount_inc(refcount_t *r)
+16-{
+17-	refcount_inc(r);
+18-}
+19-
+pub fn refcount_inc (r : * mut refcount_t)

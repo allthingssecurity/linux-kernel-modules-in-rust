@@ -1,0 +1,25 @@
+# knest2 (n2-standard-4), test kernel 7.0 in vng 1.22, 2 vCPUs, 2 GB; 2026-11-29
+
+pv_native_safe_halt () at arch/x86/kernel/paravirt.c:63
+63	}
+loading vmlinux
+scanning for modules in /home/user/code/ch14-debug
+loading @0xffffffffc0011000: /home/user/code/ch14-debug/uaf-c/uafc_arc.ko
+Breakpoint 1 at 0xffffffffc0011c00: file /home/user/code/ch14-debug/uaf-c/uafc_arc.rs, line 62.
+
+Thread 1 hit Breakpoint 1, uafc_arc::{impl#4}::read_iter (kiocb=..., iov=0xffff88800eb9fe10) at /home/user/code/ch14-debug/uaf-c/uafc_arc.rs:62
+62	        iov.simple_read_from_buffer(kiocb.ki_pos_mut(), &buf.data[..buf.len])
+#0  uafc_arc::{impl#4}::read_iter (kiocb=..., iov=0xffff88800eb9fe10) at /home/user/code/ch14-debug/uaf-c/uafc_arc.rs:62
+#1  0xffffffffc001129a in kernel::miscdevice::MiscdeviceVTable<uafc_arc::UafFile>::read_iter<uafc_arc::UafFile> (kiocb=0xffff88800eb9fe38, iter=0xffff88800eb9fe10) at /home/user/kernel/linux-7.0/rust/kernel/miscdevice.rs:272
+#2  0xffffffff81dc4755 in new_sync_read (filp=0xffff88800af63dc0, len=131072, ppos=0xffff88800eb9fea8, buf=<optimized out>) at fs/read_write.c:493
+buf = kernel::sync::arc::Arc<uafc_arc::Buf> {ptr: core::ptr::non_null::NonNull<kernel::sync::arc::ArcInner<uafc_arc::Buf>> {pointer: 0xffff88800b56e900}, _p: core::marker::PhantomData<kernel::sync::arc::ArcInner<uafc_arc::Buf>>}
+$1 = kernel::sync::arc::Arc<uafc_arc::Buf> {ptr: core::ptr::non_null::NonNull<kernel::sync::arc::ArcInner<uafc_arc::Buf>> {pointer: 0xffff88800b56e900}, _p: core::marker::PhantomData<kernel::sync::arc::ArcInner<uafc_arc::Buf>>}
+$2 = kernel::sync::arc::ArcInner<uafc_arc::Buf> {refcount: kernel::sync::refcount::Refcount (kernel::types::Opaque<bindings::bindings_raw::refcount_struct> {value: core::cell::UnsafeCell<core::mem::maybe_uninit::MaybeUninit<bindings::bindings_raw::refcount_struct>> {value: core::mem::maybe_uninit::MaybeUninit<bindings::bindings_raw::refcount_struct> {uninit: (), value: core::mem::manually_drop::ManuallyDrop<bindings::bindings_raw::refcount_struct> {value: bindings::bindings_raw::refcount_struct {refs: bindings::bindings_raw::atomic_t {counter: 3}}}}}, _pin: core::marker::PhantomPinned}), data: uafc_arc::Buf {len: 20, data: [104, 101, 108, 108, 111, 32, 102, 114, 111, 109, 32, 117, 97, 102, 99, 95, 97, 114, 99, 10, 0 <repeats 44 times>]}}
+$3 = 20
+$4 = [104 'h', 101 'e', 108 'l', 108 'l', 111 'o', 32 ' ', 102 'f', 114 'r', 111 'o', 109 'm', 32 ' ', 117 'u', 97 'a', 102 'f', 99 'c', 95 '_', 97 'a', 114 'r', 99 'c']
+
+Thread 1 hit Breakpoint 1, uafc_arc::{impl#4}::read_iter (kiocb=..., iov=0xffff88800eb9fe10) at /home/user/code/ch14-debug/uaf-c/uafc_arc.rs:62
+62	        iov.simple_read_from_buffer(kiocb.ki_pos_mut(), &buf.data[..buf.len])
+[Inferior 1 (process 1) detached]
+== guest output
+hello from uafc_arc

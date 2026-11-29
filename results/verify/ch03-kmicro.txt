@@ -1,0 +1,281 @@
+# kmicro (e2-micro, 2 shared vCPUs, 1 GB + 2 GB swap, us-central1-a, free tier), Ubuntu 24.04, created with free-vm.sh kmicro, setup-vm.sh kmicro, rust-kernel.sh kmicro; kernel 7.0.0-44-generic; 2026-11-29; verifier batch ~/ch03all.sh: build.sh timed, run.sh, compare.sh, cmdline.sh, check.sh, ch02 src.sh, evidence.sh
+## build.sh (timed)
+make[2]: Leaving directory '/home/user/code/ch03-first/hello_c'
+make[1]: Leaving directory '/usr/src/linux-headers-7.0.0-44-generic'
+make: Leaving directory '/home/user/code/ch03-first/hello_c'
+build.sh: 6.78 s wall, 193360 KB max RSS
+## run.sh
+== modinfo hello/ch03_hello.ko
+filename:       /home/user/code/ch03-first/hello/ch03_hello.ko
+author:         kmod-book
+description:    Says hello a configurable number of times
+license:        GPL
+srcversion:     BD84FBB94BB313C9F4EC6FC
+depends:        
+name:           ch03_hello
+retpoline:      Y
+vermagic:       7.0.0-44-generic SMP preempt mod_unload modversions 
+parm:           repeat:How many times to say hello (at most 5) (u32)
+== load ch03_hello with repeat=3, then with repeat=9
+parameters: ls: cannot access '/sys/module/ch03_hello/parameters/': No such file or directory
+repeat: cat: /sys/module/ch03_hello/parameters/repeat: No such file or directory
+taint: OE
+ch03_hello 12288 0 - Live 0x0000000000000000 (OE)
+insmod: ERROR: could not insert module hello/ch03_hello.ko: Invalid parameters
+insmod exit status 1
+[  233.472698] ch03: ch03_hello
+[  233.495216] ch03_hello: hello 1 of 3
+[  233.495223] ch03_hello: hello 2 of 3
+[  233.495224] ch03_hello: hello 3 of 3
+[  233.523381] ch03_hello: goodbye after 3 hellos
+[  233.549773] ch03_hello: repeat=9 is too many
+== modinfo hello_c/ch03_hello_c.ko
+filename:       /home/user/code/ch03-first/hello_c/ch03_hello_c.ko
+license:        GPL
+description:    Says hello a configurable number of times
+author:         kmod-book
+srcversion:     6C878A59D51FB762BFA79E2
+depends:        
+name:           ch03_hello_c
+retpoline:      Y
+vermagic:       7.0.0-44-generic SMP preempt mod_unload modversions 
+parm:           repeat:How many times to say hello (at most 5) (uint)
+== load ch03_hello_c with repeat=3, then with repeat=9
+parameters: repeat
+repeat: 3
+taint: OE
+ch03_hello_c 12288 0 - Live 0x0000000000000000 (OE)
+insmod: ERROR: could not insert module hello_c/ch03_hello_c.ko: Invalid parameters
+insmod exit status 1
+[  233.613761] ch03: ch03_hello_c
+[  233.635194] ch03_hello_c: hello 1 of 3
+[  233.635198] ch03_hello_c: hello 2 of 3
+[  233.635199] ch03_hello_c: hello 3 of 3
+[  233.672938] ch03_hello_c: goodbye after 3 hellos
+[  233.698703] ch03_hello_c: repeat=9 is too many
+## compare.sh
+== source lines (all, then without blank and comment lines)
+  44 hello/ch03_hello.rs
+  40 hello_c/ch03_hello_c.c
+  84 total
+hello/ch03_hello.rs: 35
+hello_c/ch03_hello_c.c: 29
+== .ko size
+hello/ch03_hello.ko: 765024 bytes, 11008 stripped
+hello_c/ch03_hello_c.ko: 328872 bytes, 7648 stripped
+== size (text data bss) of the stripped modules
+   2172	   1332	      4	   3508	    db4	/tmp/s.ko
+   1144	   1316	      4	   2464	    9a0	/tmp/s.ko
+== nm -u hello/ch03_hello.ko
+                 U _RNvNtCsgPTuNF2M8XD_6kernel12module_param13PARAM_OPS_U32
+                 U _RNvNtCsgPTuNF2M8XD_6kernel5print11call_printk
+                 U _RNvNtNtCsgPTuNF2M8XD_6kernel5print14format_strings3ERR
+                 U _RNvNtNtCsgPTuNF2M8XD_6kernel5print14format_strings4INFO
+                 U _RNvXsl_NtCsgPTuNF2M8XD_6kernel3fmtmNtB5_7Display3fmt
+                 U __x86_return_thunk
+                 U rust_helper_atomic_read_acquire
+== nm -u hello_c/ch03_hello_c.ko
+                 U __fentry__
+                 U __x86_return_thunk
+                 U _printk
+                 U param_ops_uint
+== defined symbols in hello/ch03_hello.ko (nm --defined-only, text and data)
+37
+== defined symbols in hello_c/ch03_hello_c.ko (nm --defined-only, text and data)
+30
+== modprobe --dump-modversions hello/ch03_hello.ko
+0x061e1cf2	rust_helper_atomic_read_acquire
+0x4a00bccb	_RNvNtNtCsgPTuNF2M8XD_6kernel5print14format_strings3ERR
+0x285ae426	_RNvNtCsgPTuNF2M8XD_6kernel5print11call_printk
+0xd272d446	__x86_return_thunk
+0xa6638d6e	_RNvXsl_NtCsgPTuNF2M8XD_6kernel3fmtmNtB5_7Display3fmt
+0x64cdbc79	module_layout
+## cmdline.sh
+OBJTREE=/usr/src/linux-headers-7.0.0-44-generic
+RUST_MODFILE=./ch03_hello
+/usr/lib/rust-1.91/bin/rustc
+--edition=2021
+-Zbinary_dep_depinfo=y
+-Astable_features
+-Aunused_features
+-Dnon_ascii_idents
+-Dunsafe_op_in_unsafe_fn
+-Wmissing_docs
+-Wrust_2018_idioms
+-Wunreachable_pub
+-Wclippy::all
+-Wclippy::as_ptr_cast_mut
+-Wclippy::as_underscore
+-Wclippy::cast_lossless
+-Aclippy::collapsible_if
+-Aclippy::collapsible_match
+-Wclippy::ignored_unit_patterns
+-Wclippy::mut_mut
+-Wclippy::needless_bitwise_bool
+-Aclippy::needless_lifetimes
+-Wclippy::no_mangle_with_rust_abi
+-Wclippy::ptr_as_ptr
+-Wclippy::ptr_cast_constness
+-Wclippy::ref_as_ptr
+-Wclippy::undocumented_unsafe_blocks
+-Aclippy::uninlined_format_args
+-Wclippy::unnecessary_safety_comment
+-Wclippy::unnecessary_safety_doc
+-Aclippy::unwrap_or_default
+-Wrustdoc::missing_crate_level_docs
+-Wrustdoc::unescaped_backticks
+-Cpanic=abort
+-Cembed-bitcode=n
+-Clto=n
+-Cforce-unwind-tables=n
+-Ccodegen-units=1
+-Csymbol-mangling-version=v0
+-Crelocation-model=static
+-Zfunction-sections=n
+-Wclippy::float_arithmetic
+--target=/usr/src/linux-headers-7.0.0-44-generic/scripts/target.json
+-Ctarget-feature=-sse,-sse2,-sse3,-ssse3,-sse4.1,-sse4.2,-avx,-avx2
+-Ctarget-cpu=x86-64
+-Ztune-cpu=generic
+-Cno-redzone=y
+-Ccode-model=kernel
+-Zfunction-return=thunk-extern
+-Zpatchable-function-entry=16,16
+-Copt-level=2
+-Cdebug-assertions=n
+-Coverflow-checks=y
+-Cforce-frame-pointers=y
+-Zllvm_module_flag=frame-pointer:u32:2:max
+-Zdwarf-version=5
+-Cdebuginfo=2
+--cfg
+MODULE
+@/usr/src/linux-headers-7.0.0-44-generic/include/generated/rustc_cfg
+-Zallow-features=asm_const,asm_goto,arbitrary_self_types,lint_reasons,offset_of_nested,raw_ref_op,slice_ptr_len,strict_provenance,used_with_arg
+-Zcrate-attr=no_std
+-Zcrate-attr='feature(asm_const,asm_goto,arbitrary_self_types,lint_reasons,offset_of_nested,raw_ref_op,slice_ptr_len,strict_provenance,used_with_arg)'
+-Zunstable-options
+--extern
+pin_init
+--extern
+kernel
+--crate-type
+rlib
+-L
+/usr/src/linux-headers-7.0.0-44-generic/rust/
+--crate-name
+ch03_hello
+--sysroot=/dev/null
+--out-dir
+./
+--emit=dep-info=./.ch03_hello.o.d
+--emit=obj=ch03_hello.o
+ch03_hello.rs
+;
+/usr/src/linux-headers-7.0.0-44-generic/tools/objtool/objtool
+--hacks=jump_label
+--hacks=noinstr
+--hacks=skylake
+--prefix=16
+--retpoline
+--rethunk
+--sls
+--stackval
+--static-call
+--uaccess
+--link
+--module
+ch03_hello.o
+## check.sh
+rustfmt: clean
+make -C /lib/modules/7.0.0-44-generic/build M=/home/user/code/ch03-first/hello RUSTC=/usr/lib/rust-1.91/bin/rustc RUSTFMT=/usr/lib/rust-1.91/bin/rustfmt CLIPPY_DRIVER=/usr/lib/rust-1.91/bin/clippy-driver BINDGEN=bindgen-0.65 CC=x86_64-linux-gnu-gcc-13 modules
+  CLIPPY [M] ch03_hello.o
+## src.sh (ch02, needed by evidence.sh)
+028ef9c96 Linux 7.0
+296M	/home/user/src/linux-7.0
+src.sh: 106.78 s wall, 95516 KB max RSS
+## evidence.sh
+== 1. the parameter
+$ ls /sys/module/ch03_hello/
+coresize
+holders
+initsize
+initstate
+notes
+refcnt
+sections
+srcversion
+taint
+uevent
+$ ls /sys/module/ch03_hello/parameters
+ls: cannot access '/sys/module/ch03_hello/parameters': No such file or directory
+$ grep -n -B4 -A1 "perm: 0" rust/macros/module.rs   (v7.0)
+170-                                },
+171-                                #[cfg(not(MODULE))]
+172-                                mod_: ::core::ptr::null_mut(),
+173-                                ops: core::ptr::from_ref(&#ops),
+174:                                perm: 0, // Will not appear in sysfs
+175-                                level: -1,
+== 2. the imports
+$ grep MODVERSIONS /boot/config-$(uname -r)
+CONFIG_HAVE_ASM_MODVERSIONS=y
+CONFIG_MODVERSIONS=y
+CONFIG_ASM_MODVERSIONS=y
+CONFIG_EXTENDED_MODVERSIONS=y
+CONFIG_BASIC_MODVERSIONS=y
+$ grep -n -A3 "struct modversion_info {" include/linux/module.h
+38:struct modversion_info {
+39-	unsigned long crc;
+40-	char name[MODULE_NAME_LEN];
+41-};
+/usr/src/linux-hwe-7.0-headers-7.0.0-44/include/linux/moduleparam.h:19:#define __MODULE_NAME_LEN (64 - sizeof(unsigned long))
+$ readelf -W -S hello/ch03_hello.ko | grep vers
+  [28] __version_ext_names PROGBITS        0000000000000000 000b40 000151 00   A  0   0 32
+  [29] __version_ext_crcs PROGBITS        0000000000000000 000ca0 000020 00   A  0   0 32
+  [30] __versions        PROGBITS        0000000000000000 000cc0 000180 00   A  0   0 32
+$ readelf -p __version_ext_names hello/ch03_hello.ko
+
+String dump of section '__version_ext_names':
+  [     0]  rust_helper_atomic_read_acquire
+  [    20]  _RNvNtNtCsgPTuNF2M8XD_6kernel5print14format_strings3ERR
+  [    58]  _RNvNtCsgPTuNF2M8XD_6kernel5print11call_printk
+  [    87]  _RNvNtNtCsgPTuNF2M8XD_6kernel5print14format_strings4INFO
+  [    c0]  __x86_return_thunk
+  [    d3]  _RNvXsl_NtCsgPTuNF2M8XD_6kernel3fmtmNtB5_7Display3fmt
+  [   109]  _RNvNtCsgPTuNF2M8XD_6kernel12module_param13PARAM_OPS_U32
+  [   142]  module_layout
+
+$ readelf -p __versions hello/ch03_hello.ko   (names in the 64-byte entries)
+
+String dump of section '__versions':
+  [     8]  rust_helper_atomic_read_acquire
+  [    43]  J
+  [    48]  _RNvNtNtCsgPTuNF2M8XD_6kernel5print14format_strings3ERR
+  [    80]  &äZ(
+  [    88]  _RNvNtCsgPTuNF2M8XD_6kernel5print11call_printk
+  [    c0]  FÔrÒ
+  [    c8]  __x86_return_thunk
+  [   100]  nc¦
+  [   108]  _RNvXsl_NtCsgPTuNF2M8XD_6kernel3fmtmNtB5_7Display3fmt
+  [   140]  y¼Íd
+  [   148]  module_layout
+
+$ grep -n -A9 "if (strlen(s->name) >= MODULE_NAME_LEN)" modpost.c
+1963-		}
+1964:		if (strlen(s->name) >= MODULE_NAME_LEN) {
+1965-			if (extended_modversions) {
+1966-				/* this symbol will only be in the extended info */
+1967-				continue;
+1968-			} else {
+1969-				error("too long symbol \"%s\" [%s.ko]\n",
+1970-				      s->name, mod->name);
+1971-				break;
+1972-			}
+1973-		}
+## lib-rust sizes
+158M	/usr/src/linux-lib-rust-7.0.0-44-generic
+-rw-r--r-- 1 root root 59191195 Nov 10 17:13 /usr/src/linux-lib-rust-7.0.0-44-generic/rust/libcore.rmeta
+               total        used        free      shared  buff/cache   available
+Mem:             953         320         115           0         634         633
+Swap:           2047           1        2046
+VRUN rc=0 secs=188

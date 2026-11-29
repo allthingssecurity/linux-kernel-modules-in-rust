@@ -1,0 +1,457 @@
+# kver1 (fresh e2-standard-2, us-central1-a), Ubuntu 24.04, created with free-vm.sh kver1 e2-standard-2, setup-vm.sh kver1, rust-kernel.sh kver1; kernel 7.0.0-44-generic; 2026-11-29
+## lab scripts on the fresh VM (tail of rust-kernel.sh)
+installed 7.0.0-44-generic; reboot to use it
+kver1 is up
+7.0.0-44-generic
+rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball)
+CONFIG_RUST=y
+EXIT=0
+## fresh-VM state (verifier script fresh-state.sh)
+$ ls -l /usr/src
+total 24
+drwxr-xr-x 26 root root 4096 Nov 25 09:08 linux-gcp-7.0-headers-7.0.0-1018
+drwxr-xr-x  7 root root 4096 Nov 25 09:08 linux-headers-7.0.0-1018-gcp
+drwxr-xr-x  7 root root 4096 Nov 29 04:06 linux-headers-7.0.0-44-generic
+drwxr-xr-x 26 root root 4096 Nov 29 04:05 linux-hwe-7.0-headers-7.0.0-44
+lrwxrwxrwx  1 root root   31 Nov 29 04:06 linux-hwe-7.0-lib-rust-7.0.0-44-generic -> linux-lib-rust-7.0.0-44-generic
+drwxr-xr-x  3 root root 4096 Nov 29 04:06 linux-lib-rust-7.0.0-44-generic
+drwxr-xr-x  7 root root 4096 Nov 29 04:06 rustc-1.91.1
+$ readlink /usr/src/linux-headers-7.0.0-44-generic/rust
+../linux-hwe-7.0-lib-rust-7.0.0-44-generic/rust
+$ dpkg -S /usr/src/linux-hwe-7.0-lib-rust-7.0.0-44-generic
+dpkg-query: no path found matching pattern /usr/src/linux-hwe-7.0-lib-rust-7.0.0-44-generic
+$ dpkg -S linux-headers-7.0.0-44-generic/rust
+linux-headers-7.0.0-44-generic: /usr/src/linux-headers-7.0.0-44-generic/rust
+$ apt-cache policy linux-modules-extra-7.0.0-44-generic
+$ which rustc cargo-1.91 rustfmt-1.91 rustc-1.91 bindgen-0.65
+/usr/bin/rustc
+/usr/bin/cargo-1.91
+/usr/bin/rustc-1.91
+/usr/bin/bindgen-0.65
+$ rustc --version
+rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball)
+$ apt-cache rdepends --installed rustc
+rustc
+Reverse Depends:
+  cargo-1.91
+  cargo-1.91
+  bindgen-0.65
+    rustc-1.74
+$ dpkg -l | grep -E rust|cargo|bindgen
+ii bindgen-0.65 0.65.1+dfsg0-0ubuntu1
+ii cargo-1.91 1.91.1+dfsg~24.04-0ubuntu0.24.04.3
+ii libstd-rust-1.75:amd64 1.75.0+dfsg0ubuntu1-0ubuntu7.4
+ii libstd-rust-1.91:amd64 1.91.1+dfsg~24.04-0ubuntu0.24.04.3
+ii libstd-rust-1.91-dev:amd64 1.91.1+dfsg~24.04-0ubuntu0.24.04.3
+ii libstd-rust-dev:amd64 1.75.0+dfsg0ubuntu1-0ubuntu7.4
+ii linux-lib-rust-7.0.0-44-generic 7.0.0-44.44~24.04.1
+ii rust-1.91-clippy 1.91.1+dfsg~24.04-0ubuntu0.24.04.3
+ii rust-1.91-src 1.91.1+dfsg~24.04-0ubuntu0.24.04.3
+ii rustc 1.75.0+dfsg0ubuntu1-0ubuntu7.4
+ii rustc-1.91 1.91.1+dfsg~24.04-0ubuntu0.24.04.3
+ii rustfmt-1.91 1.91.1+dfsg~24.04-0ubuntu0.24.04.3
+$ ls /usr/lib/rust-1.91/libexec
+total 1560
+drwxr-xr-x 2 root root    4096 Nov 29 04:05 .
+drwxr-xr-x 8 root root    4096 Nov 29 04:06 ..
+-rwxr-xr-x 1 root root 1588048 Apr 27  2026 rust-analyzer-proc-macro-srv
+$ dpkg-query -s linux-lib-rust-7.0.0-44-generic | grep -i desc -A2
+Description: Rust library files related to Linux kernel version 7.0.0
+ This package provides kernel library files for version 7.0.0, that allow to
+ compile out-of-tree kernel modules written in Rust.
+$ du -sh lib-rust; ls -l libcore.rmeta
+158M	/usr/src/linux-lib-rust-7.0.0-44-generic
+-rw-r--r-- 1 root root 59191195 Nov 10 17:13 /usr/src/linux-lib-rust-7.0.0-44-generic/rust/libcore.rmeta
+-rw-r--r-- 1 root root  7137859 Nov 10 17:13 /usr/src/linux-lib-rust-7.0.0-44-generic/rust/libkernel.rmeta
+/usr/src/linux-lib-rust-7.0.0-44-generic/rust/bindings/bindings_generated.rs
+/usr/src/linux-lib-rust-7.0.0-44-generic/rust/exports_bindings_generated.h
+/usr/src/linux-lib-rust-7.0.0-44-generic/rust/kernel.o
+/usr/src/linux-lib-rust-7.0.0-44-generic/rust/libbindings.rmeta
+/usr/src/linux-lib-rust-7.0.0-44-generic/rust/libbuild_error.rmeta
+/usr/src/linux-lib-rust-7.0.0-44-generic/rust/libcompiler_builtins.rmeta
+/usr/src/linux-lib-rust-7.0.0-44-generic/rust/libcore.rmeta
+/usr/src/linux-lib-rust-7.0.0-44-generic/rust/libffi.rmeta
+/usr/src/linux-lib-rust-7.0.0-44-generic/rust/libkernel.rmeta
+/usr/src/linux-lib-rust-7.0.0-44-generic/rust/libmacros.so
+/usr/src/linux-lib-rust-7.0.0-44-generic/rust/libpin_init.rmeta
+/usr/src/linux-lib-rust-7.0.0-44-generic/rust/libuapi.rmeta
+$ grep GRUB_DEFAULT
+GRUB_DEFAULT="Advanced options for Ubuntu>Ubuntu, with Linux 7.0.0-44-generic"
+System.map-7.0.0-1018-gcp
+System.map-7.0.0-44-generic
+config-7.0.0-1018-gcp
+config-7.0.0-44-generic
+efi
+grub
+initrd.img
+initrd.img-7.0.0-1018-gcp
+initrd.img-7.0.0-44-generic
+initrd.img.old
+lost+found
+vmlinuz
+vmlinuz-7.0.0-1018-gcp
+vmlinuz-7.0.0-44-generic
+vmlinuz.old
+## run.sh (first module load after the fresh boot)
+make -C /lib/modules/7.0.0-44-generic/build M=/home/user/code/probe/hello CC=x86_64-linux-gnu-gcc-13 RUSTC=/usr/lib/rust-1.91/bin/rustc RUSTFMT=/usr/lib/rust-1.91/bin/rustfmt CLIPPY_DRIVER=/usr/lib/rust-1.91/bin/clippy-driver BINDGEN=bindgen-0.65 modules
+make[1]: Entering directory '/usr/src/linux-headers-7.0.0-44-generic'
+make[2]: Entering directory '/home/user/code/probe/hello'
+  RUSTC [M] rust_hello.o
+  MODPOST Module.symvers
+  CC [M]  rust_hello.mod.o
+  CC [M]  .module-common.o
+  LD [M]  rust_hello.ko
+  BTF [M] rust_hello.ko
+Skipping BTF generation for rust_hello.ko due to unavailability of vmlinux
+make[2]: Leaving directory '/home/user/code/probe/hello'
+make[1]: Leaving directory '/usr/src/linux-headers-7.0.0-44-generic'
+-rw-rw-r-- 1 user user 748448 Nov 29 04:08 rust_hello.ko
+license:        GPL
+name:           rust_hello
+vermagic:       7.0.0-44-generic SMP preempt mod_unload modversions 
+== before: 0
+== /sys/module/rust_hello/taint: OE
+[   78.383976] ch02: insmod rust_hello
+[   78.411934] rust_hello: loading out-of-tree module taints kernel.
+[   78.411942] rust_hello: module verification failed: signature and/or required key missing - tainting kernel
+[   78.412224] rust_hello: hello from Rust
+[   78.447124] rust_hello: goodbye from Rust
+tainted = 12288
+  bit 12 (4096): O = out-of-tree module
+  bit 13 (8192): E = unsigned module
+## kconfig, versions, signing, rustfmt, kvm, buildtime, dangling, wrong-rustc rustc
+######## $ sh ~/code/ch02-lab/kconfig.sh
+== /boot/config-7.0.0-1018-gcp
+CONFIG_RUST_IS_AVAILABLE=y
+# CONFIG_RUST is not set
+CONFIG_HAVE_RUST=y
+== /boot/config-7.0.0-44-generic
+CONFIG_RUST_IS_AVAILABLE=y
+CONFIG_RUST=y
+CONFIG_HAVE_RUST=y
+CONFIG_RUSTC_VERSION_TEXT="rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball)"
+CONFIG_RUST_OVERFLOW_CHECKS=y
+== running: 7.0.0-44-generic
+######## $ sh ~/code/ch02-lab/versions.sh
+CONFIG_CC_VERSION_TEXT="x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+CONFIG_RUSTC_VERSION_TEXT="rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball)"
+CONFIG_BINDGEN_VERSION_TEXT="bindgen 0.65.1"
+CONFIG_RUSTC_VERSION=109101
+CONFIG_RUSTC_LLVM_VERSION=210102
+gcc:         gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+rustc-1.91:  rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball)
+rustc:       rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+bindgen-0.65: bindgen 0.65.1
+######## $ sh ~/code/ch02-lab/signing.sh
+SecureBoot disabled
+lockdown: [none] integrity confidentiality
+sig_enforce: N
+CONFIG_MODULE_SIG_FORMAT=y
+CONFIG_MODULE_SIG=y
+# CONFIG_MODULE_SIG_FORCE is not set
+CONFIG_MODULE_SIG_ALL=y
+CONFIG_MODULE_SIG_SHA512=y
+CONFIG_MODULE_SIG_HASH="sha512"
+CONFIG_MODULE_SIG_KEY="certs/signing_key.pem"
+CONFIG_MODULE_SIG_KEY_TYPE_RSA=y
+== a module Ubuntu ships
+/lib/modules/7.0.0-44-generic/kernel/net/wireless/cfg80211.ko.zst
+Build time autogenerated kernel key
+sha512
+last bytes: ~Module signature appended~
+######## $ sh ~/code/ch02-lab/rustfmt.sh
+$ dpkg -L rustfmt-1.91 rust-1.91-clippy | grep bin/
+/usr/lib/rust-1.91/bin/cargo-fmt
+/usr/lib/rust-1.91/bin/rustfmt
+/usr/lib/rust-1.91/bin/cargo-clippy
+/usr/lib/rust-1.91/bin/clippy-driver
+$ rustfmt-1.91 --check rust_hello.rs
+/home/user/code/ch02-lab/rustfmt.sh: 8: rustfmt-1.91: not found
+exit 127
+$ /usr/lib/rust-1.91/bin/rustfmt --check --edition 2021 rust_hello.rs
+exit 0
+######## $ sh ~/code/ch02-lab/kvm.sh
+machine: e2-standard-2
+vmx flags: 0
+ls: cannot access '/dev/kvm': No such file or directory
+######## $ sh ~/code/ch02-lab/buildtime.sh
+build 1: 2.51 s wall, 184276 KB max RSS
+build 2: 2.45 s wall, 184232 KB max RSS
+build 3: 2.50 s wall, 184292 KB max RSS
+######## $ sh ~/code/ch02-lab/dangling.sh
+$ ls -l /usr/src/linux-headers-7.0.0-44-generic/rust
+/usr/src/linux-headers-7.0.0-44-generic/rust -> ../linux-hwe-7.0-lib-rust-7.0.0-44-generic/rust
+$ ls /usr/src/linux-headers-7.0.0-44-generic/rust/
+ls: cannot access '/usr/src/linux-headers-7.0.0-44-generic/rust/': No such file or directory
+$ make
+make -C /lib/modules/7.0.0-44-generic/build M=/home/user/code/probe/hello CC=x86_64-linux-gnu-gcc-13 RUSTC=/usr/lib/rust-1.91/bin/rustc RUSTFMT=/usr/lib/rust-1.91/bin/rustfmt CLIPPY_DRIVER=/usr/lib/rust-1.91/bin/clippy-driver BINDGEN=bindgen-0.65 modules
+make[1]: Entering directory '/usr/src/linux-headers-7.0.0-44-generic'
+make[2]: Entering directory '/home/user/code/probe/hello'
+  RUSTC [M] rust_hello.o
+error[E0463]: can't find crate for `core`
+  |
+  = note: the `target` target may not be installed
+  = help: consider downloading the target with `rustup target add target`
+  = help: consider building the standard library from source with `cargo build -Zbuild-std`
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0463`.
+make[4]: *** [/usr/src/linux-headers-7.0.0-44-generic/scripts/Makefile.build:358: rust_hello.o] Error 1
+make[3]: *** [/usr/src/linux-headers-7.0.0-44-generic/Makefile:2140: .] Error 2
+make[2]: *** [/usr/src/linux-headers-7.0.0-44-generic/Makefile:248: __sub-make] Error 2
+make[2]: Leaving directory '/home/user/code/probe/hello'
+make[1]: *** [Makefile:248: __sub-make] Error 2
+make[1]: Leaving directory '/usr/src/linux-headers-7.0.0-44-generic'
+make: *** [Makefile:11: all] Error 2
+make failed: 2
+######## $ sh ~/code/ch02-lab/wrong-rustc.sh rustc
+kernel: CONFIG_RUSTC_VERSION_TEXT="rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball)"
+using:  rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball)
+make: Entering directory '/usr/src/linux-headers-7.0.0-44-generic'
+make[1]: Entering directory '/home/user/code/probe/hello'
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  RUSTC [M] rust_hello.o
+error: unknown unstable option: `function-return`
+
+make[3]: *** [/usr/src/linux-headers-7.0.0-44-generic/scripts/Makefile.build:358: rust_hello.o] Error 1
+make[2]: *** [/usr/src/linux-headers-7.0.0-44-generic/Makefile:2140: .] Error 2
+make[1]: *** [/usr/src/linux-headers-7.0.0-44-generic/Makefile:248: __sub-make] Error 2
+make[1]: Leaving directory '/home/user/code/probe/hello'
+make: *** [Makefile:248: __sub-make] Error 2
+make: Leaving directory '/usr/src/linux-headers-7.0.0-44-generic'
+make failed: 2
+######## after dangling.sh: link restored?
+total 153120
+lrwxrwxrwx 1 root root       50 Nov 10 17:13 Makefile -> ../../linux-hwe-7.0-headers-7.0.0-44/rust/Makefile
+drwxr-xr-x 2 root root     4096 Nov 29 04:06 bindings
+## rustc-1.89, rustc-1.97, rust-1.97-analyzer installed with apt; wrong-rustc, src.sh, ra.sh, ra-check.sh, then rust-analyzer with rustc-1.91's proc-macro server
+plain rustc after install: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball)
+######## $ sh ~/code/ch02-lab/wrong-rustc.sh rustc-1.89
+kernel: CONFIG_RUSTC_VERSION_TEXT="rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball)"
+using:  rustc 1.89.0 (29483883e 2025-08-04) (built from a source tarball)
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  RUSTC [M] rust_hello.o
+error: error loading target specification: Field target-pointer-width in target specification is required
+  |
+  = help: run `rustc --print target-list` for a list of built-in targets
+
+######## $ sh ~/code/ch02-lab/wrong-rustc.sh rustc-1.97
+kernel: CONFIG_RUSTC_VERSION_TEXT="rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball)"
+using:  rustc 1.97.1 (8bab26f4f 2026-07-14) (built from a source tarball)
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  RUSTC [M] rust_hello.o
+error[E0514]: found crate `core` compiled by an incompatible version of rustc
+  |
+  = note: the following crate versions were found:
+          crate `core` compiled by rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball): /usr/src/linux-headers-7.0.0-44-generic/rust/libcore.rmeta
+  = help: please recompile that crate using this compiler (rustc 1.97.1 (8bab26f4f 2026-07-14) (built from a source tarball)) (consider running `cargo clean` first)
+
+error: cannot resolve a prelude import
+
+error[E0514]: found crate `kernel` compiled by an incompatible version of rustc
+ --> rust_hello.rs:3:5
+  |
+3 | use kernel::prelude::*;
+  |     ^^^^^^
+  |
+  = note: the following crate versions were found:
+          crate `kernel` compiled by rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball): /usr/src/linux-headers-7.0.0-44-generic/rust/libkernel.rmeta
+  = help: please recompile that crate using this compiler (rustc 1.97.1 (8bab26f4f 2026-07-14) (built from a source tarball)) (consider running `cargo clean` first)
+
+error: cannot find macro `pr_info` in this scope
+  --> rust_hello.rs:24:9
+   |
+24 |         pr_info!("goodbye from Rust\n");
+   |         ^^^^^^^
+
+error: cannot find macro `pr_info` in this scope
+  --> rust_hello.rs:17:9
+   |
+17 |         pr_info!("hello from Rust\n");
+   |         ^^^^^^^
+
+error: cannot find macro `module` in this scope
+ --> rust_hello.rs:5:1
+  |
+5 | module! {
+  | ^^^^^^
+
+error[E0425]: cannot find type `ThisModule` in this scope
+  --> rust_hello.rs:16:31
+   |
+16 |     fn init(_module: &'static ThisModule) -> Result<Self> {
+   |                               ^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find type `Result` in this scope
+  --> rust_hello.rs:16:46
+   |
+16 |     fn init(_module: &'static ThisModule) -> Result<Self> {
+   |                                              ^^^^^^ not found in this scope
+
+error[E0405]: cannot find trait `Drop` in this scope
+  --> rust_hello.rs:22:6
+   |
+22 | impl Drop for Hello {
+   |      ^^^^ not found in this scope
+
+error[E0514]: found crate `compiler_builtins` compiled by an incompatible version of rustc
+ --> rust_hello.rs:2:1
+  |
+2 | //! Probe: the smallest Rust module, to check the lab.
+  | ^
+  |
+  = note: the following crate versions were found:
+          crate `compiler_builtins` compiled by rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball): /usr/src/linux-headers-7.0.0-44-generic/rust/libcompiler_builtins.rmeta
+  = help: please recompile that crate using this compiler (rustc 1.97.1 (8bab26f4f 2026-07-14) (built from a source tarball)) (consider running `cargo clean` first)
+
+error[E0635]: unknown feature `slice_ptr_len`
+ --> <crate attribute>:1:93
+  |
+1 | #![feature(asm_const,asm_goto,arbitrary_self_types,lint_reasons,offset_of_nested,raw_ref_op,slice_ptr_len,strict_provenance,used_with...
+  |                                                                                             ^^^^^^^^^^^^^
+
+error[E0635]: unknown feature `strict_provenance`
+ --> <crate attribute>:1:107
+  |
+1 | #![feature(asm_const,asm_goto,arbitrary_self_types,lint_reasons,offset_of_nested,raw_ref_op,slice_ptr_len,strict_provenance,used_with...
+  |                                                                                                           ^^^^^^^^^^^^^^^^^
+
+error[E0425]: cannot find function, tuple struct or tuple variant `Ok` in this scope
+  --> rust_hello.rs:18:9
+   |
+18 |         Ok(Hello)
+   |         ^^ not found in this scope
+
+error: aborting due to 13 previous errors
+
+Some errors have detailed explanations: E0405, E0425, E0514, E0635.
+For more information about an error, try `rustc --explain E0405`.
+######## $ sh ~/code/ch02-lab/src.sh
+028ef9c96 Linux 7.0
+296M	/home/user/src/linux-7.0
+######## $ sh ~/code/ch02-lab/ra.sh
+sysroot as generated: /usr/src/rustc-1.91.1
+core                 ok
+alloc                ok
+std                  ok
+proc_macro           ok
+compiler_builtins    MISSING
+proc_macro2          MISSING
+quote                MISSING
+syn                  MISSING
+macros               MISSING
+build_error          MISSING
+pin_init_internal    MISSING
+pin_init             MISSING
+ffi                  MISSING
+bindings             MISSING
+uapi                 MISSING
+kernel               MISSING
+generate_rust_target ok
+rustdoc_test_builder ok
+rustdoc_test_gen     ok
+rust_hello           ok
+rewritten: crates under /home/user/src/linux-7.0/rust/ sysroot /usr/lib/rust-1.91
+-rw-rw-r-- 1 user user 2644896 Nov 29 04:13 /home/user/ra-probe/rust-project.json
+######## $ sh ~/code/ch02-lab/ra-check.sh
+rust-analyzer 1.97.1
+  3555 Error        bindings
+  2379 Error        uapi
+  1013 Error        kernel
+   190 Error        syn
+    93 WeakWarning  proc_macro2
+    87 WeakWarning  syn
+    81 Error        proc_macro2
+    56 WeakWarning  kernel
+    50 Error        macros
+    40 Error        pin_init_internal
+    37 Warning      kernel
+    21 Error        rustdoc_test_gen
+    11 Error        generate_rust_target
+    11 Error        pin_init
+     8 Error        quote
+     7 Error        rustdoc_test_builder
+     5 Error        rust_hello
+     4 WeakWarning  pin_init
+     3 WeakWarning  compiler_builtins
+     2 WeakWarning  pin_init_internal
+     2 WeakWarning  quote
+     1 WeakWarning  bindings
+     1 WeakWarning  macros
+== in rust_hello.rs:
+Error Ra("macro-error", Error) from LineCol { line: 16, col: 8 } to LineCol { line: 16, col: 16 }: proc macro server error: Cannot create expander for /usr/src/linux-headers-7.0.0-44-generic/rust/libmacros.so: mismatched ABI expected: `rustc 1.97.1 (8bab26f4f 2026-07-14) (built from a source tarball)`, got `rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball)`
+Error Ra("macro-error", Error) from LineCol { line: 23, col: 8 } to LineCol { line: 23, col: 16 }: proc macro server error: Cannot create expander for /usr/src/linux-headers-7.0.0-44-generic/rust/libmacros.so: mismatched ABI expected: `rustc 1.97.1 (8bab26f4f 2026-07-14) (built from a source tarball)`, got `rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball)`
+Error Ra("macro-error", Error) from LineCol { line: 4, col: 0 } to LineCol { line: 4, col: 6 }: proc macro server error: Cannot create expander for /usr/src/linux-headers-7.0.0-44-generic/rust/libmacros.so: mismatched ABI expected: `rustc 1.97.1 (8bab26f4f 2026-07-14) (built from a source tarball)`, got `rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball)`
+Error SyntaxError from LineCol { line: 16, col: 8 } to LineCol { line: 16, col: 16 }: Syntax Error in Expansion: expected expression
+Error SyntaxError from LineCol { line: 23, col: 8 } to LineCol { line: 23, col: 16 }: Syntax Error in Expansion: expected expression
+######## verifier: same, with rustc-1.91's own proc-macro server
+/usr/lib/rust-1.91/libexec/:
+total 1552
+-rwxr-xr-x 1 root root 1588048 Apr 27  2026 rust-analyzer-proc-macro-srv
+
+/usr/lib/rust-1.97/libexec/:
+total 1424
+-rwxr-xr-x 1 root root 1457032 Sep 22 17:16 rust-analyzer-proc-macro-srv
+exit 1
+1867
+VDONE
+## diag91 summary and rust-project.json size as make writes it
+   891 Error        kernel
+   190 Error        syn
+   145 Error        bindings
+   100 Error        uapi
+    93 WeakWarning  proc_macro2
+    87 WeakWarning  syn
+    81 Error        proc_macro2
+    56 WeakWarning  kernel
+    50 Error        macros
+    40 Error        pin_init_internal
+    21 Error        rustdoc_test_gen
+    11 Error        generate_rust_target
+    11 Error        pin_init
+     8 Error        quote
+     7 Error        rustdoc_test_builder
+     4 WeakWarning  pin_init
+     3 WeakWarning  compiler_builtins
+     2 WeakWarning  pin_init_internal
+     2 WeakWarning  quote
+     1 Warning      kernel
+     1 WeakWarning  bindings
+     1 WeakWarning  macros
+== in rust_hello.rs:
+(none)
+mismatched ABI anywhere: 0
+-rw-rw-r-- 1 user user 3627135 Nov 29 04:15 rust-project.json
+## SRV=/usr/lib/rust-1.91/libexec/rust-analyzer-proc-macro-srv sh ~/code/ch02-lab/ra-check.sh
+rust-analyzer 1.97.1
+   891 Error        kernel
+   190 Error        syn
+   145 Error        bindings
+   100 Error        uapi
+    93 WeakWarning  proc_macro2
+    87 WeakWarning  syn
+    81 Error        proc_macro2
+    56 WeakWarning  kernel
+    50 Error        macros
+    40 Error        pin_init_internal
+    21 Error        rustdoc_test_gen
+    11 Error        generate_rust_target
+    11 Error        pin_init
+     8 Error        quote
+     7 Error        rustdoc_test_builder
+     4 WeakWarning  pin_init
+     3 WeakWarning  compiler_builtins
+     2 WeakWarning  pin_init_internal
+     2 WeakWarning  quote
+     1 Warning      kernel
+     1 WeakWarning  bindings
+     1 WeakWarning  macros
+== in rust_hello.rs:
+(none)

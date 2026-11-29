@@ -1,0 +1,207 @@
+# kmod1 (e2-standard-2), Ubuntu 24.04, kernel 7.0.0-44-generic, 2026-11-29 (first run since boot: the WARN_ON_ONCE splats fire here; the strings and pinning sections were rerun with the final code in ch04-run2.txt)
+$ sh ~/code/ch04-rules/run.sh
+== allocation
+$ sudo insmod ch04_alloc.ko mib=4
+[ 1992.114038] ch04_alloc: got 4 MiB (capacity 4194304 bytes)
+$ sudo insmod ch04_alloc.ko mib=8
+insmod: ERROR: could not insert module alloc/ch04_alloc.ko: Cannot allocate memory
+(insmod exit status 1)
+[ 1992.224206] ------------[ cut here ]------------
+[ 1992.224211] WARNING: mm/page_alloc.c:5290 at __alloc_frozen_pages_noprof+0x35e/0x370, CPU#0: insmod/20072
+[ 1992.224232] Modules linked in: ch04_alloc(OE+) cfg80211 8021q garp mrp stp llc binfmt_misc intel_rapl_msr intel_rapl_common nls_iso8859_1 intel_uncore_frequency_common ghash_clmulni_intel aesni_intel rapl pvpanic_mmio psmouse pvpanic i2c_piix4 i2c_smbus input_leds serio_raw mac_hid sch_fq_codel nvme_fabrics dm_multipath nvme_core nvme_keyring nvme_auth hkdf efi_pstore nfnetlink dmi_sysfs virtio_rng ip_tables x_tables autofs4 [last unloaded: ch04_alloc(OE)]
+[ 1992.224275] CPU: 0 UID: 0 PID: 20072 Comm: insmod Tainted: G           OE       7.0.0-44-generic #44~24.04.1-Ubuntu PREEMPT(lazy) 
+[ 1992.224279] Tainted: [O]=OOT_MODULE, [E]=UNSIGNED_MODULE
+[ 1992.224281] Hardware name: Google Google Compute Engine/Google Compute Engine, BIOS Google 11/06/2026
+[ 1992.224285] RIP: 0010:__alloc_frozen_pages_noprof+0x35e/0x370
+[ 1992.224290] Code: a8 44 89 e6 89 df c6 45 c8 00 4c 89 75 b0 41 89 dd e8 66 f2 ff ff 49 89 c7 e9 3a fe ff ff 80 e3 3f eb c7 c6 05 b1 07 6e 02 01 <0f> 0b eb 9d e8 b9 22 f1 00 66 0f 1f 84 00 00 00 00 00 90 90 90 90
+[ 1992.224292] RSP: 0018:ffffcd8603fb3938 EFLAGS: 00010246
+[ 1992.224295] RAX: 0000000000000000 RBX: 0000000000000000 RCX: 0000000000000000
+[ 1992.224297] RDX: 0000000000000000 RSI: 000000000000000b RDI: 0000000000040cc0
+[ 1992.224298] RBP: ffffcd8603fb3990 R08: 0000000000000000 R09: 00000000ffffffff
+[ 1992.224299] R10: ffff8c3140d5a700 R11: 0000000000000000 R12: 000000000000000b
+[ 1992.224301] R13: 000000000000000b R14: 0000000000000000 R15: 0000000000000000
+[ 1992.224302] FS:  0000787728646080(0000) GS:ffff8c32d4fdb000(0000) knlGS:0000000000000000
+[ 1992.224304] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[ 1992.224312] CR2: 00005fec7bc51fa8 CR3: 00000001280da005 CR4: 00000000003706f0
+[ 1992.224316] Call Trace:
+[ 1992.224321]  <TASK>
+[ 1992.224353]  alloc_pages_mpol+0x7e/0x1a0
+[ 1992.224359]  alloc_frozen_pages_noprof+0x5c/0xd0
+[ 1992.224363]  ___kmalloc_large_node+0xf8/0x120
+[ 1992.224368]  __kmalloc_large_node_noprof+0x24/0xd0
+[ 1992.224371]  __kmalloc_node_track_caller_noprof+0x44b/0x610
+[ 1992.224375]  ? rust_helper_krealloc_node_align+0xe/0x20
+[ 1992.224381]  krealloc_node_align_noprof+0x2a3/0x380
+[ 1992.224383]  rust_helper_krealloc_node_align+0xe/0x20
+[ 1992.224387]  _RNvXCs3CPdKQ9IdvZ_10ch04_allocNtB2_5AllocNtCsgPTuNF2M8XD_6kernel6Module4init+0x183/0x340 [ch04_alloc]
+[ 1992.224392]  ? __pfx_init_module+0x10/0x10 [ch04_alloc]
+[ 1992.224395]  ? __pfx_init_module+0x10/0x10 [ch04_alloc]
+[ 1992.224398]  do_one_initcall+0x5f/0x360
+[ 1992.224402]  do_init_module+0x97/0x2c0
+[ 1992.224406]  load_module+0x9f4/0xb20
+[ 1992.224409]  init_module_from_file+0x153/0x160
+[ 1992.224413]  idempotent_init_module+0x10f/0x300
+[ 1992.224416]  __x64_sys_finit_module+0x73/0xf0
+[ 1992.224418]  ? do_syscall_64+0x116/0x5a0
+[ 1992.224422]  x64_sys_call+0x106d/0x26e0
+[ 1992.224425]  do_syscall_64+0xd9/0x5a0
+[ 1992.224427]  ? clear_bhb_loop+0x70/0xc0
+[ 1992.224431]  entry_SYSCALL_64_after_hwframe+0x76/0x7e
+[ 1992.224433] RIP: 0033:0x787727d274ed
+[ 1992.224436] Code: ff c3 66 2e 0f 1f 84 00 00 00 00 00 90 f3 0f 1e fa 48 89 f8 48 89 f7 48 89 d6 48 89 ca 4d 89 c2 4d 89 c8 4c 8b 4c 24 08 0f 05 <48> 3d 01 f0 ff ff 73 01 c3 48 8b 0d fb c8 0d 00 f7 d8 64 89 01 48
+[ 1992.224438] RSP: 002b:00007ffd0e7606e8 EFLAGS: 00000246 ORIG_RAX: 0000000000000139
+[ 1992.224440] RAX: ffffffffffffffda RBX: 00005fec7bc4e760 RCX: 0000787727d274ed
+[ 1992.224442] RDX: 0000000000000000 RSI: 00005fec7bc4e2a0 RDI: 0000000000000003
+[ 1992.224443] RBP: 00007ffd0e7607a0 R08: 0000000000000040 R09: 00005fec44e780b0
+[ 1992.224445] R10: 0000787727e04b20 R11: 0000000000000246 R12: 00005fec7bc4e2a0
+[ 1992.224446] R13: 0000000000000000 R14: 00005fec7bc4e720 R15: 00005fec7bc4e2a0
+[ 1992.224449]  </TASK>
+[ 1992.224450] ---[ end trace 0000000000000000 ]---
+[ 1992.224464] ch04_alloc: KVec of 8 MiB: AllocError
+[ 1992.236968] ch04_alloc: KVec of 8 MiB: AllocError
+$ sudo insmod ch04_alloc.ko mib=8 kv=1
+[ 1992.339541] ch04_alloc: got 8 MiB (capacity 8388608 bytes)
+$ sudo insmod ch04_alloc.ko mib=1048576 kv=1
+insmod: ERROR: could not insert module alloc/ch04_alloc.ko: Cannot allocate memory
+(insmod exit status 1)
+[ 1992.425569] ------------[ cut here ]------------
+[ 1992.425573] WARNING: mm/slub.c:6785 at __kvmalloc_node_noprof+0x55f/0x7e0, CPU#1: insmod/20096
+[ 1992.425582] Modules linked in: ch04_alloc(OE+) cfg80211 8021q garp mrp stp llc binfmt_misc intel_rapl_msr intel_rapl_common nls_iso8859_1 intel_uncore_frequency_common ghash_clmulni_intel aesni_intel rapl pvpanic_mmio psmouse pvpanic i2c_piix4 i2c_smbus input_leds serio_raw mac_hid sch_fq_codel nvme_fabrics dm_multipath nvme_core nvme_keyring nvme_auth hkdf efi_pstore nfnetlink dmi_sysfs virtio_rng ip_tables x_tables autofs4 [last unloaded: ch04_alloc(OE)]
+[ 1992.425614] CPU: 1 UID: 0 PID: 20096 Comm: insmod Tainted: G        W  OE       7.0.0-44-generic #44~24.04.1-Ubuntu PREEMPT(lazy) 
+[ 1992.425619] Tainted: [W]=WARN, [O]=OOT_MODULE, [E]=UNSIGNED_MODULE
+[ 1992.425620] Hardware name: Google Google Compute Engine/Google Compute Engine, BIOS Google 11/06/2026
+[ 1992.425622] RIP: 0010:__kvmalloc_node_noprof+0x55f/0x7e0
+[ 1992.425626] Code: a7 ff 0f 1f 44 00 00 4d 85 d2 0f 85 4a fd ff ff 48 81 fb ff ff ff 7f 0f 86 df fc ff ff 41 81 e4 00 20 00 00 0f 85 30 fd ff ff <0f> 0b e9 29 fd ff ff 4c 89 5d b8 2e 2e 2e 31 c0 4c 8b 5d b8 e9 94
+[ 1992.425628] RSP: 0018:ffffcd86040ab9a0 EFLAGS: 00010246
+[ 1992.425631] RAX: 000000000000001b RBX: 0000010000000000 RCX: 000000000000001c
+[ 1992.425633] RDX: 000000000fffffff RSI: 0000000000000000 RDI: 0000000000000000
+[ 1992.425635] RBP: ffffcd86040ab9f8 R08: 0000000000000000 R09: 0000000000000000
+[ 1992.425636] R10: 0000000000000000 R11: 0000000000000000 R12: 0000000000000000
+[ 1992.425638] R13: 00000000ffffffff R14: 00000000000028c0 R15: ffffffff9ffa735b
+[ 1992.425640] FS:  000074fef80b5080(0000) GS:ffff8c32d50db000(0000) knlGS:0000000000000000
+[ 1992.425642] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[ 1992.425656] CR2: 0000625281ae0fa8 CR3: 0000000105172005 CR4: 00000000003706f0
+[ 1992.425660] Call Trace:
+[ 1992.425662]  <TASK>
+[ 1992.425666]  kvrealloc_node_align_noprof+0xbb/0x100
+[ 1992.425670]  rust_helper_kvrealloc_node_align+0xe/0x20
+[ 1992.425675]  _RNvXCs3CPdKQ9IdvZ_10ch04_allocNtB2_5AllocNtCsgPTuNF2M8XD_6kernel6Module4init+0x99/0x340 [ch04_alloc]
+[ 1992.425681]  ? __pfx_init_module+0x10/0x10 [ch04_alloc]
+[ 1992.425684]  ? __pfx_init_module+0x10/0x10 [ch04_alloc]
+[ 1992.425686]  do_one_initcall+0x5f/0x360
+[ 1992.425691]  do_init_module+0x97/0x2c0
+[ 1992.425694]  load_module+0x9f4/0xb20
+[ 1992.425698]  init_module_from_file+0x153/0x160
+[ 1992.425702]  idempotent_init_module+0x10f/0x300
+[ 1992.425705]  __x64_sys_finit_module+0x73/0xf0
+[ 1992.425707]  x64_sys_call+0x106d/0x26e0
+[ 1992.425710]  do_syscall_64+0xd9/0x5a0
+[ 1992.425714]  ? ext4_llseek+0xc0/0x120
+[ 1992.425718]  ? ksys_lseek+0x4f/0xd0
+[ 1992.425721]  ? arch_exit_to_user_mode_prepare.isra.0+0xd/0xe0
+[ 1992.425723]  ? do_syscall_64+0x116/0x5a0
+[ 1992.425725]  ? arch_exit_to_user_mode_prepare.isra.0+0xd/0x100
+[ 1992.425728]  ? irqentry_exit+0x9d/0x640
+[ 1992.425732]  ? clear_bhb_loop+0x70/0xc0
+[ 1992.425736]  entry_SYSCALL_64_after_hwframe+0x76/0x7e
+[ 1992.425739] RIP: 0033:0x74fef77274ed
+[ 1992.425741] Code: ff c3 66 2e 0f 1f 84 00 00 00 00 00 90 f3 0f 1e fa 48 89 f8 48 89 f7 48 89 d6 48 89 ca 4d 89 c2 4d 89 c8 4c 8b 4c 24 08 0f 05 <48> 3d 01 f0 ff ff 73 01 c3 48 8b 0d fb c8 0d 00 f7 d8 64 89 01 48
+[ 1992.425743] RSP: 002b:00007fff62f23bb8 EFLAGS: 00000246 ORIG_RAX: 0000000000000139
+[ 1992.425746] RAX: ffffffffffffffda RBX: 0000625281add760 RCX: 000074fef77274ed
+[ 1992.425748] RDX: 0000000000000000 RSI: 0000625281add2a0 RDI: 0000000000000003
+[ 1992.425749] RBP: 00007fff62f23c70 R08: 0000000000000040 R09: 000062527551d0b0
+[ 1992.425751] R10: 000074fef7804b20 R11: 0000000000000246 R12: 0000625281add2a0
+[ 1992.425752] R13: 0000000000000000 R14: 0000625281add720 R15: 0000625281add2a0
+[ 1992.425755]  </TASK>
+[ 1992.425756] ---[ end trace 0000000000000000 ]---
+[ 1992.425759] ch04_alloc: KVVec of 1048576 MiB: AllocError
+[ 1992.438681] ch04_alloc: KVVec of 1048576 MiB: AllocError
+== error codes
+$ sudo insmod ch04_errno.ko err=0
+[ 1992.511660] ch04_errno: loaded
+$ sudo insmod ch04_errno.ko err=22
+insmod: ERROR: could not insert module errno/ch04_errno.ko: Invalid parameters
+(insmod exit status 1)
+[ 1992.596485] ch04_errno: failing init with EINVAL (-22)
+$ sudo insmod ch04_errno.ko err=19
+insmod: ERROR: could not insert module errno/ch04_errno.ko: No such device
+(insmod exit status 1)
+[ 1992.667061] ch04_errno: failing init with ENODEV (-19)
+$ sudo insmod ch04_errno.ko err=16
+insmod: ERROR: could not insert module errno/ch04_errno.ko: Device or resource busy
+(insmod exit status 1)
+[ 1992.738958] ch04_errno: failing init with EBUSY (-16)
+$ sudo insmod ch04_errno.ko err=12
+insmod: ERROR: could not insert module errno/ch04_errno.ko: Cannot allocate memory
+(insmod exit status 1)
+[ 1992.819521] ch04_errno: failing init with ENOMEM (-12)
+[ 1992.829606] ch04_errno: failing init with ENOMEM (-12)
+$ sudo insmod ch04_errno.ko err=524
+insmod: ERROR: could not insert module errno/ch04_errno.ko: Unknown error 524
+(insmod exit status 1)
+[ 1992.903196] ch04_errno: failing init with ENOTSUPP (-524)
+$ sudo insmod ch04_errno.ko err=5000
+insmod: ERROR: could not insert module errno/ch04_errno.ko: Invalid parameters
+(insmod exit status 1)
+[ 1992.974680] rust_kernel: attempted to create `Error` with out of range `errno`: -5000
+[ 1992.974686] ch04_errno: failing init with EINVAL (-22)
+$ sudo insmod ch04_errno_c.ko ret=-22
+insmod: ERROR: could not insert module errno_c/ch04_errno_c.ko: Invalid parameters
+(insmod exit status 1)
+[ 1993.045281] ch04_errno_c: init returns -22
+$ sudo insmod ch04_errno_c.ko ret=1
+[ 1993.119515] ch04_errno_c: init returns 1
+[ 1993.119519] do_init_module: 'ch04_errno_c'->init suspiciously returned 1, it should follow 0/-E convention
+               do_init_module: loading module anyway...
+[ 1993.119524] CPU: 1 UID: 0 PID: 20197 Comm: insmod Tainted: G        W  OE       7.0.0-44-generic #44~24.04.1-Ubuntu PREEMPT(lazy) 
+[ 1993.119528] Tainted: [W]=WARN, [O]=OOT_MODULE, [E]=UNSIGNED_MODULE
+[ 1993.119529] Hardware name: Google Google Compute Engine/Google Compute Engine, BIOS Google 11/06/2026
+[ 1993.119531] Call Trace:
+[ 1993.119532]  <TASK>
+[ 1993.119536]  dump_stack_lvl+0x76/0xa0
+[ 1993.119544]  dump_stack+0x10/0x20
+[ 1993.119547]  do_init_module+0xc5/0x2c0
+[ 1993.119550]  load_module+0x9f4/0xb20
+[ 1993.119553]  init_module_from_file+0x153/0x160
+[ 1993.119557]  idempotent_init_module+0x10f/0x300
+[ 1993.119560]  __x64_sys_finit_module+0x73/0xf0
+[ 1993.119562]  x64_sys_call+0x106d/0x26e0
+[ 1993.119565]  do_syscall_64+0xd9/0x5a0
+[ 1993.119570]  ? generic_file_read_iter+0xbb/0x110
+[ 1993.119576]  ? vfs_read+0x173/0x390
+[ 1993.119580]  ? vfs_read+0x173/0x390
+[ 1993.119597]  ? ext4_llseek+0xc0/0x120
+[ 1993.119601]  ? ksys_lseek+0x4f/0xd0
+[ 1993.119603]  ? arch_exit_to_user_mode_prepare.isra.0+0xd/0xe0
+[ 1993.119605]  ? do_syscall_64+0x116/0x5a0
+[ 1993.119607]  ? irqentry_exit+0x9d/0x640
+[ 1993.119611]  ? clear_bhb_loop+0x70/0xc0
+[ 1993.119615]  entry_SYSCALL_64_after_hwframe+0x76/0x7e
+[ 1993.119617] RIP: 0033:0x70be32b274ed
+[ 1993.119620] Code: ff c3 66 2e 0f 1f 84 00 00 00 00 00 90 f3 0f 1e fa 48 89 f8 48 89 f7 48 89 d6 48 89 ca 4d 89 c2 4d 89 c8 4c 8b 4c 24 08 0f 05 <48> 3d 01 f0 ff ff 73 01 c3 48 8b 0d fb c8 0d 00 f7 d8 64 89 01 48
+[ 1993.119622] RSP: 002b:00007ffd855bb578 EFLAGS: 00000246 ORIG_RAX: 0000000000000139
+[ 1993.119625] RAX: ffffffffffffffda RBX: 00005b7739878760 RCX: 000070be32b274ed
+[ 1993.119627] RDX: 0000000000000000 RSI: 00005b77398782a0 RDI: 0000000000000003
+[ 1993.119628] RBP: 00007ffd855bb630 R08: 0000000000000040 R09: 00005b7732fa50b0
+[ 1993.119629] R10: 000070be32c04b20 R11: 0000000000000246 R12: 00005b77398782a0
+[ 1993.119630] R13: 0000000000000000 R14: 00005b7739878720 R15: 00005b77398782a0
+[ 1993.119634]  </TASK>
+== strings
+$ sudo insmod ch04_cstr.ko 
+[ 1993.208693] ch04_cstr: rlog is 4 bytes + NUL, same: true
+[ 1993.208708] ch04_cstr: built "rlog7", 6 bytes with NUL
+[ 1993.208719] ch04_cstr: from_bytes_with_nul(a NUL b NUL): false
+[ 1993.208720] ch04_cstr: penguin: \xf0\x9f\x90\xa7
+[ 1993.208721] ch04_cstr: hex 0xbeef, padded [   42], debug Point { x: 1, y: -2 }
+[ 1993.208726] ch04_cstr: Point { x: 1, y: -2 } has x = 1 and y = -2
+== pinning
+$ sudo insmod ch04_pin.ko 
+[ 1993.293214] ch04_pin: Mutex<u64> is 40 bytes
+[ 1993.312534] ch04_pin: in the module: count 1
+[ 1993.312550] ch04_pin: on the heap: count 1
+[ 1993.312551] ch04_pin: still where it was built: true
+== taint now
+tainted = 12800
+  bit 9 (512): W = warning
+  bit 12 (4096): O = out-of-tree module
+  bit 13 (8192): E = unsigned module

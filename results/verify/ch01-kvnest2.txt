@@ -1,0 +1,16 @@
+# kvnest2 (n2-standard-4): sudo ./rustcheck.sh run inside vng -r /boot/vmlinuz-7.0.0-44-generic (2 vCPUs, 2 GB), not on a booted e2 VM; 2026-11-29
+# Identical to results/raw/ch01-rustcheck.txt. The chapter's other quoted outputs come from ch14 (results/verify/ch14-kvnest2.txt): uafc KASAN, uafc_unsafe KASAN, uafc_borrow E0597, uafc_arc, lockdep all match.
+== kernel
+Ubuntu 7.0.0-44.44~24.04.1-generic 7.0.14
+== config
+CONFIG_RUST=y
+CONFIG_RUSTC_VERSION_TEXT="rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball)"
+# CONFIG_BLK_DEV_RUST_NULL is not set
+# CONFIG_NOVA_CORE is not set
+# CONFIG_ANDROID_BINDER_IPC_RUST is not set
+# CONFIG_DRM_PANIC_SCREEN_QR_CODE is not set
+== Rust functions in the running kernel
+built in: 799, in loaded modules: 0
+kernel crate: 291, core only: 507, other: 1
+== modules shipped for 7.0.0-44-generic that contain Rust code
+0 of 6903 modules

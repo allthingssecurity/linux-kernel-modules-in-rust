@@ -1,0 +1,22 @@
+# knest2 (n2-standard-4), test kernel 7.0 in vng 1.22, 2 vCPUs, 2 GB; 2026-11-29
+$ guest/bpftrace.sh
+== uafc_arc functions in kallsyms
+_RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCs1xttO2MBSbE_8uafc_arc7UafFileE4openB14_
+_RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCs1xttO2MBSbE_8uafc_arc7UafFileE7releaseB14_
+_RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCs1xttO2MBSbE_8uafc_arc7UafFileE9read_iterB14_
+_RNvXs2_Cs1xttO2MBSbE_8uafc_arcNtB5_7UafFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice7release
+_RNvXs2_Cs1xttO2MBSbE_8uafc_arcNtB5_7UafFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter
+_RNvXs2_Cs1xttO2MBSbE_8uafc_arcNtB5_7UafFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice4open
+== uafc_arc functions ftrace can see
+0
+== bpftrace
+stdin:1-2: WARNING: _RNvXs2_Cs1xttO2MBSbE_8uafc_arcNtB5_7UafFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter is not traceable (either non-existing, inlined, or marked as "notrace"); attaching to it will likely fail
+stdin:2-3: WARNING: _RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCs1xttO2MBSbE_8uafc_arc7UafFileE9read_iterB14_ is not traceable (either non-existing, inlined, or marked as "notrace"); attaching to it will likely fail
+Attaching 2 probes...
+
+
+@bytes: 
+[0, 16)                3 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[16, 32)               3 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+
+@rust_calls: 6

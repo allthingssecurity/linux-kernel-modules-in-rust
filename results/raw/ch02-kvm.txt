@@ -1,0 +1,5 @@
+# kmod1, 7.0.0-44-generic, 2026-11-29
+$ sh ~/code/ch02-lab/kvm.sh
+machine: e2-standard-2
+vmx flags: 0
+ls: cannot access '/dev/kvm': No such file or directory

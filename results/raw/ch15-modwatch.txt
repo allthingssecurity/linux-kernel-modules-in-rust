@@ -1,0 +1,14 @@
+# knest2 (n2-standard-4), test kernel 7.0 in vng 1.22, 2 vCPUs, 2 GB; 2026-11-29
+== insmod ringtest.ko
+== rmmod ringtest
+== insmod rsoops.ko
+insmod: ERROR: could not insert module /home/user/code/ch14-debug/oops/rsoops.ko: Operation not permitted
+insmod exit status 1
+== dmesg
+[   28.700199] modwatch: loading out-of-tree module taints kernel.
+[   28.707877] modwatch: event 1: live modwatch
+[   28.773806] modwatch: event 2: coming ringtest
+[   28.779746] modwatch: event 3: live ringtest
+[   28.847498] modwatch: event 4: going ringtest
+[   28.942042] modwatch: event 5: coming rsoops
+[   28.942058] modwatch: refusing to load rsoops

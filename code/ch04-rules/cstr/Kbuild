@@ -1,0 +1,3 @@
+obj-m := ch04_cstr.o
+# make EQ=y: the comparison that fmt! cannot parse.
+rustflags-$(EQ) += --cfg eq_bug

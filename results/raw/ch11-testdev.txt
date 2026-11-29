@@ -1,0 +1,19 @@
+# knest1 (n2-standard-2), host kernel 7.0.0-1018-gcp, QEMU 8.2.2; guest: vng 1.22 -r /boot/vmlinuz-7.0.0-44-generic -device edu -device pci-testdev; 2026-11-29. Command: EXTRA="-device pci-testdev" ./vng-edu.sh ./testdev.sh (code/ch11-pci).
+$ lspci -nn -d ::00ff
+00:0a.0 Unclassified device [00ff]: Device [1234:11e8] (rev 10)
+00:0b.0 Unclassified device [00ff]: Red Hat, Inc. QEMU PCI Test Device [1b36:0005]
+$ sudo insmod edu1/ch11_edu1.ko
+$ sudo dmesg -c -t
+ch11_edu1: loading out-of-tree module taints kernel.
+ch11_edu1: module verification failed: signature and/or required key missing - tainting kernel
+ch11_edu1 0000:00:0a.0: probe: 0x1234:0x11e8 rev 0x10 class 0x00ff00
+ch11_edu1 0000:00:0a.0: BAR0 at 0xfea00000, 1024 KiB
+ch11_edu1 0000:00:0b.0: probe: not edu, ENODEV
+$ lspci -k -d 1b36:0005
+00:0b.0 Unclassified device [00ff]: Red Hat, Inc. QEMU PCI Test Device
+	Subsystem: Red Hat, Inc. QEMU Virtual Machine
+$ lspci -k -d 1234:11e8
+00:0a.0 Unclassified device [00ff]: Device 1234:11e8 (rev 10)
+	Subsystem: Red Hat, Inc. Device 1100
+	Kernel driver in use: ch11_edu1
+$ sudo rmmod ch11_edu1

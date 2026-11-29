@@ -1,0 +1,7 @@
+[package]
+name = "binderctl"
+version = "0.1.0"
+edition = "2021"
+
+# No dependencies: two ioctls need only libc's ioctl(), declared below.
+[dependencies]

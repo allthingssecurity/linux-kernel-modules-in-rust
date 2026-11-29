@@ -1,0 +1,1336 @@
+# kvnest2 (n2-standard-4, us-central1-a, Ubuntu 24.04, host kernel 7.0.0-1018-gcp), verifier run, 2026-11-29
+$ ./nest-vm.sh kvnest2 n2-standard-4  (tail)
+vmx flags: 8
+crw-rw---- 1 root kvm 10, 232 Nov 29 04:03 /dev/kvm
+virtme-ng 1.22
+EXIT 0
+
+$ ./build-kernel.sh deps fetch config  (selected lines)
+gpg: Signature made Mon Apr 13 04:17:32 2026 UTC
+gpg:                using RSA key 647F28654894E3BD457199BE38DBBDC86092693E
+gpg: Good signature from "Greg Kroah-Hartman <gregkh@kernel.org>" [unknown]
+gpg: WARNING: This key is not certified with a trusted signature!
+gpg:          There is no indication that the signature belongs to the owner.
+gpg: Signature made Mon Nov 23 08:05:17 2026 UTC
+gpg:                using RSA key B8868C80BA62A1FFFAF5FDA9632D3A06589DA6B1
+gpg: Good signature from "Kernel.org checksum autosigner <autosigner@kernel.org>" [unknown]
+gpg: WARNING: This key is not certified with a trusted signature!
+gpg:          There is no indication that the signature belongs to the owner.
+linux-7.0.tar.xz: OK
+Rust is available!
+lines 4942, =y 1529, =m 9
+CONFIG_CC_VERSION_TEXT="Ubuntu clang version 18.1.3 (1ubuntu1)"
+CONFIG_WERROR=y
+CONFIG_RUSTC_VERSION_TEXT="rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball)"
+CONFIG_BINDGEN_VERSION_TEXT="bindgen 0.65.1"
+CONFIG_KPROBE_EVENTS_ON_NOTRACE=y
+
+$ nohup ./build-kernel.sh build > ~/kernel-build.log 2>&1 &  (tail, counts)
+  BUILD   arch/x86/boot/bzImage
+Kernel: arch/x86/boot/bzImage is ready  (#1)
+  CALL    scripts/checksyscalls.sh
+build took 1380 s on 4 CPUs
+CC lines: 2784; RUSTC lines: 20; rustfmt failures: 0; warning lines: 0
+-rw-rw-r-- 1 user user  28853248 Nov 29 04:30 arch/x86/boot/bzImage
+-rwxrwxr-x 1 user user 404835528 Nov 29 04:30 vmlinux
+118570 rust/bindings/bindings_generated.rs
+./drivers/block/brd.ko
+./drivers/block/null_blk/null_blk.ko
+./drivers/block/rnull/rnull_mod.ko
+./drivers/net/phy/ax88796b_rust.ko
+./drivers/thermal/intel/x86_pkg_temp_thermal.ko
+./fs/efivarfs/efivarfs.ko
+./samples/rust/rust_minimal.ko
+./samples/rust/rust_misc_device.ko
+./samples/rust/rust_print.ko
+
+$ incremental check (verifier script ~/exp/notrace-rebuild.sh: scripts/config -d KPROBE_EVENTS_ON_NOTRACE + olddefconfig + build, then ./build-kernel.sh reconfig build)
+== full build state: 1529 =y, CONFIG_KPROBE_EVENTS_ON_NOTRACE=y
+== without it: 1528 =y, # CONFIG_KPROBE_EVENTS_ON_NOTRACE is not set
+  CALL    scripts/checksyscalls.sh
+build took 123 s on 4 CPUs
+== now reconfig build (fragment has the line)
+build took 122 s on 4 CPUs
+== after: 1529 =y, CONFIG_KPROBE_EVENTS_ON_NOTRACE=y
+
+(an earlier attempt of this check ran olddefconfig without RUSTC=, so Kconfig saw Ubuntu's rustc 1.75 and dropped CONFIG_RUST; verifier's mistake, not the book's)
+
+$ ./check-toolchain.sh
+== make LLVM=-17 RUSTC=rustc-1.91 BINDGEN=bindgen-0.65 rustavailable
+***
+*** libclang (used by the Rust bindings generator 'bindgen-0.65')
+*** version does not match Clang's. This may be a problem.
+***   libclang version: 18.1.3
+***   Clang version:    17.0.6
+***
+***
+*** Please see Documentation/rust/quick-start.rst for details
+*** on how to set up the Rust support.
+***
+Rust is available!
+== make LLVM=1 RUSTC=rustc-1.91 BINDGEN=bindgen-0.65 rustavailable
+Rust is available!
+== make CC=gcc RUSTC=rustc-1.91 BINDGEN=bindgen-0.65 rustavailable
+Rust is available!
+== versions
+rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball)
+bindgen 0.65.1
+Ubuntu clang version 18.1.3 (1ubuntu1)
+Ubuntu clang version 17.0.6 (9ubuntu1)
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+
+######## ./run.sh outputs (normalized diff vs results/raw: doctests, kunit-ring, uaf-arc, bpftrace identical; KASAN/lockdep/oops differ only in addresses, PIDs, CPU numbers, build #5, freed-memory bytes; oops-lines identical)
+
+#### ch14-bpftrace.txt
+# knest2 (n2-standard-4), test kernel 7.0 in vng 1.22, 2 vCPUs, 2 GB; 2026-11-29
+$ guest/bpftrace.sh
+== uafc_arc functions in kallsyms
+_RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCs1xttO2MBSbE_8uafc_arc7UafFileE4openB14_
+_RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCs1xttO2MBSbE_8uafc_arc7UafFileE7releaseB14_
+_RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCs1xttO2MBSbE_8uafc_arc7UafFileE9read_iterB14_
+_RNvXs2_Cs1xttO2MBSbE_8uafc_arcNtB5_7UafFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice7release
+_RNvXs2_Cs1xttO2MBSbE_8uafc_arcNtB5_7UafFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter
+_RNvXs2_Cs1xttO2MBSbE_8uafc_arcNtB5_7UafFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice4open
+== uafc_arc functions ftrace can see
+0
+== bpftrace
+stdin:1-2: WARNING: _RNvXs2_Cs1xttO2MBSbE_8uafc_arcNtB5_7UafFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter is not traceable (either non-existing, inlined, or marked as "notrace"); attaching to it will likely fail
+stdin:2-3: WARNING: _RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCs1xttO2MBSbE_8uafc_arc7UafFileE9read_iterB14_ is not traceable (either non-existing, inlined, or marked as "notrace"); attaching to it will likely fail
+Attaching 2 probes...
+
+
+@bytes: 
+[0, 16)                3 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[16, 32)               3 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+
+@rust_calls: 6
+
+#### ch14-doctests.txt
+# knest2 (n2-standard-4), test kernel 7.0 in vng 1.22, 2 vCPUs, 2 GB; 2026-11-29
+$ guest/doctests.sh
+[   18.592966]     # Subtest: rust_kernel_str
+[   18.597518] ok 1 rust_kernel_str
+[   18.597580]     # Subtest: rust_kernel_kunit
+[   18.598081]     ok 1 rust_test_kunit_example_test
+[   18.598403]     ok 2 rust_test_kunit_in_kunit_test
+[   18.598767]     ok 3 rust_test_kunit_always_disabled_test # SKIP 
+[   18.598804] ok 2 rust_kernel_kunit
+[   18.598880]     # Subtest: rust_kernel_bitmap
+[   18.601380] ok 3 rust_kernel_bitmap
+[   18.601448]     # Subtest: rust_kvec
+[   18.616282] ok 4 rust_kvec
+[   18.616336]     # Subtest: rust_allocator
+[   18.616835] ok 5 rust_allocator
+[   18.616965]     # Subtest: rust_atomics
+[   18.619607] ok 6 rust_atomics
+[   18.621278]     # Subtest: rust_doctests_kernel
+[   18.621476]     # rust_doctest_kernel_alloc_allocator_rs_0.location: rust/kernel/alloc/allocator.rs:165
+[   18.621738]     ok 1 rust_doctest_kernel_alloc_allocator_rs_0
+[   18.622010]     # rust_doctest_kernel_alloc_kbox_rs_0.location: rust/kernel/alloc/kbox.rs:112
+[   18.622203]     ok 2 rust_doctest_kernel_alloc_kbox_rs_0
+[   18.622345]     # rust_doctest_kernel_alloc_kbox_rs_1.location: rust/kernel/alloc/kbox.rs:124
+[   18.622548]     ok 3 rust_doctest_kernel_alloc_kbox_rs_1
+[   18.622704]     # rust_doctest_kernel_alloc_kbox_rs_2.location: rust/kernel/alloc/kbox.rs:136
+[   18.622973]     ok 4 rust_doctest_kernel_alloc_kbox_rs_2
+[   18.623063]     # rust_doctest_kernel_alloc_kbox_rs_3.location: rust/kernel/alloc/kbox.rs:193
+[   18.623294]     ok 5 rust_doctest_kernel_alloc_kbox_rs_3
+[   18.623437]     # rust_doctest_kernel_alloc_kbox_rs_4.location: rust/kernel/alloc/kbox.rs:268
+[   18.623618]     ok 6 rust_doctest_kernel_alloc_kbox_rs_4
+[   18.623782]     # rust_doctest_kernel_alloc_kbox_rs_5.location: rust/kernel/alloc/kbox.rs:301
+[   18.624066]     ok 7 rust_doctest_kernel_alloc_kbox_rs_5
+[   18.624229]     # rust_doctest_kernel_alloc_kbox_rs_6.location: rust/kernel/alloc/kbox.rs:389
+[   18.624411]     ok 8 rust_doctest_kernel_alloc_kbox_rs_6
+[   18.624549]     # rust_doctest_kernel_alloc_kbox_rs_7.location: rust/kernel/alloc/kbox.rs:40
+[   18.624764]     ok 9 rust_doctest_kernel_alloc_kbox_rs_7
+[   18.625023]     # rust_doctest_kernel_alloc_kbox_rs_8.location: rust/kernel/alloc/kbox.rs:47
+[   18.625211]     ok 10 rust_doctest_kernel_alloc_kbox_rs_8
+[   18.625349]     # rust_doctest_kernel_alloc_kbox_rs_9.location: rust/kernel/alloc/kbox.rs:55
+[   18.626531]     ok 11 rust_doctest_kernel_alloc_kbox_rs_9
+[   18.626675]     # rust_doctest_kernel_alloc_kbox_rs_10.location: rust/kernel/alloc/kbox.rs:593
+[   18.626993]     ok 12 rust_doctest_kernel_alloc_kbox_rs_10
+[   18.627139]     # rust_doctest_kernel_alloc_kbox_rs_11.location: rust/kernel/alloc/kbox.rs:621
+[   18.627324]     ok 13 rust_doctest_kernel_alloc_kbox_rs_11
+[   18.627473]     # rust_doctest_kernel_alloc_kbox_rs_12.location: rust/kernel/alloc/kbox.rs:65
+[   18.627643]     ok 14 rust_doctest_kernel_alloc_kbox_rs_12
+[   18.627812]     # rust_doctest_kernel_alloc_kbox_rs_13.location: rust/kernel/alloc/kbox.rs:687
+[   18.628095]     ok 15 rust_doctest_kernel_alloc_kbox_rs_13
+[   18.628191]     # rust_doctest_kernel_alloc_kvec_rs_0.location: rust/kernel/alloc/kvec.rs:1036
+[   18.628420]     ok 16 rust_doctest_kernel_alloc_kvec_rs_0
+[   18.628559]     # rust_doctest_kernel_alloc_kvec_rs_1.location: rust/kernel/alloc/kvec.rs:1078
+[   18.628772]     ok 17 rust_doctest_kernel_alloc_kvec_rs_1
+[   18.628981]     # rust_doctest_kernel_alloc_kvec_rs_2.location: rust/kernel/alloc/kvec.rs:1109
+[   18.629169]     ok 18 rust_doctest_kernel_alloc_kvec_rs_2
+[   18.629308]     # rust_doctest_kernel_alloc_kvec_rs_3.location: rust/kernel/alloc/kvec.rs:119
+[   18.629490]     ok 19 rust_doctest_kernel_alloc_kvec_rs_3
+[   18.629632]     # rust_doctest_kernel_alloc_kvec_rs_4.location: rust/kernel/alloc/kvec.rs:1202
+[   18.629841]     ok 20 rust_doctest_kernel_alloc_kvec_rs_4
+[   18.630791]     # rust_doctest_kernel_alloc_kvec_rs_5.location: rust/kernel/alloc/kvec.rs:1232
+[   18.631153]     ok 21 rust_doctest_kernel_alloc_kvec_rs_5
+[   18.631304]     # rust_doctest_kernel_alloc_kvec_rs_6.location: rust/kernel/alloc/kvec.rs:1280
+[   18.631487]     ok 22 rust_doctest_kernel_alloc_kvec_rs_6
+[   18.631622]     # rust_doctest_kernel_alloc_kvec_rs_7.location: rust/kernel/alloc/kvec.rs:1293
+[   18.631819]     ok 23 rust_doctest_kernel_alloc_kvec_rs_7
+[   18.631984]     # rust_doctest_kernel_alloc_kvec_rs_8.location: rust/kernel/alloc/kvec.rs:132
+[   18.632205]     ok 24 rust_doctest_kernel_alloc_kvec_rs_8
+[   18.632341]     # rust_doctest_kernel_alloc_kvec_rs_9.location: rust/kernel/alloc/kvec.rs:145
+[   18.632521]     ok 25 rust_doctest_kernel_alloc_kvec_rs_9
+[   18.632666]     # rust_doctest_kernel_alloc_kvec_rs_10.location: rust/kernel/alloc/kvec.rs:233
+[   18.632889]     ok 26 rust_doctest_kernel_alloc_kvec_rs_10
+[   18.633024]     # rust_doctest_kernel_alloc_kvec_rs_11.location: rust/kernel/alloc/kvec.rs:269
+[   18.633230]     ok 27 rust_doctest_kernel_alloc_kvec_rs_11
+[   18.633373]     # rust_doctest_kernel_alloc_kvec_rs_12.location: rust/kernel/alloc/kvec.rs:316
+[   18.633559]     ok 28 rust_doctest_kernel_alloc_kvec_rs_12
+[   18.633715]     # rust_doctest_kernel_alloc_kvec_rs_13.location: rust/kernel/alloc/kvec.rs:339
+[   18.633967]     ok 29 rust_doctest_kernel_alloc_kvec_rs_13
+[   18.634107]     # rust_doctest_kernel_alloc_kvec_rs_14.location: rust/kernel/alloc/kvec.rs:37
+[   18.634315]     ok 30 rust_doctest_kernel_alloc_kvec_rs_14
+[   18.634449]     # rust_doctest_kernel_alloc_kvec_rs_15.location: rust/kernel/alloc/kvec.rs:382
+[   18.634626]     ok 31 rust_doctest_kernel_alloc_kvec_rs_15
+[   18.634795]     # rust_doctest_kernel_alloc_kvec_rs_16.location: rust/kernel/alloc/kvec.rs:428
+[   18.635200]     ok 32 rust_doctest_kernel_alloc_kvec_rs_16
+[   18.635334]     # rust_doctest_kernel_alloc_kvec_rs_17.location: rust/kernel/alloc/kvec.rs:459
+[   18.635509]     ok 33 rust_doctest_kernel_alloc_kvec_rs_17
+[   18.635646]     # rust_doctest_kernel_alloc_kvec_rs_18.location: rust/kernel/alloc/kvec.rs:495
+[   18.635860]     ok 34 rust_doctest_kernel_alloc_kvec_rs_18
+[   18.636056]     # rust_doctest_kernel_alloc_kvec_rs_19.location: rust/kernel/alloc/kvec.rs:513
+[   18.636239]     ok 35 rust_doctest_kernel_alloc_kvec_rs_19
+[   18.636373]     # rust_doctest_kernel_alloc_kvec_rs_20.location: rust/kernel/alloc/kvec.rs:591
+[   18.636570]     ok 36 rust_doctest_kernel_alloc_kvec_rs_20
+[   18.636741]     # rust_doctest_kernel_alloc_kvec_rs_21.location: rust/kernel/alloc/kvec.rs:608
+[   18.637218]     ok 37 rust_doctest_kernel_alloc_kvec_rs_21
+[   18.637378]     # rust_doctest_kernel_alloc_kvec_rs_22.location: rust/kernel/alloc/kvec.rs:670
+[   18.637558]     ok 38 rust_doctest_kernel_alloc_kvec_rs_22
+[   18.637714]     # rust_doctest_kernel_alloc_kvec_rs_23.location: rust/kernel/alloc/kvec.rs:694
+[   18.637943]     ok 39 rust_doctest_kernel_alloc_kvec_rs_23
+[   18.638085]     # rust_doctest_kernel_alloc_kvec_rs_24.location: rust/kernel/alloc/kvec.rs:718
+[   18.638262]     ok 40 rust_doctest_kernel_alloc_kvec_rs_24
+[   18.638394]     # rust_doctest_kernel_alloc_kvec_rs_25.location: rust/kernel/alloc/kvec.rs:768
+[   18.638590]     ok 41 rust_doctest_kernel_alloc_kvec_rs_25
+[   18.638766]     # rust_doctest_kernel_alloc_kvec_rs_26.location: rust/kernel/alloc/kvec.rs:810
+[   18.639312]     ok 42 rust_doctest_kernel_alloc_kvec_rs_26
+[   18.639456]     # rust_doctest_kernel_alloc_kvec_rs_27.location: rust/kernel/alloc/kvec.rs:910
+[   18.639644]     ok 43 rust_doctest_kernel_alloc_kvec_rs_27
+[   18.639816]     # rust_doctest_kernel_alloc_kvec_rs_28.location: rust/kernel/alloc/kvec.rs:936
+[   18.640050]     ok 44 rust_doctest_kernel_alloc_kvec_rs_28
+[   18.640184]     # rust_doctest_kernel_alloc_layout_rs_0.location: rust/kernel/alloc/layout.rs:49
+[   18.640351]     ok 45 rust_doctest_kernel_alloc_layout_rs_0
+[   18.640653]     ok 46 rust_doctest_kernel_bitmap_rs_0
+[   18.641438]     ok 47 rust_doctest_kernel_bitmap_rs_1
+[   18.641878]     ok 48 rust_doctest_kernel_bitmap_rs_2
+[   18.642258]     ok 49 rust_doctest_kernel_bits_rs_0
+[   18.642576]     ok 50 rust_doctest_kernel_bits_rs_1
+[   18.642961]     ok 51 rust_doctest_kernel_bits_rs_2
+[   18.643199]     ok 52 rust_doctest_kernel_bits_rs_3
+[   18.644185]     ok 53 rust_doctest_kernel_bits_rs_4
+[   18.644498]     ok 54 rust_doctest_kernel_bits_rs_5
+[   18.644843]     ok 55 rust_doctest_kernel_bits_rs_6
+[   18.645601]     ok 56 rust_doctest_kernel_bits_rs_7
+[   18.662304]     ok 57 rust_doctest_kernel_block_mq_rs_0
+[   18.662653]     ok 58 rust_doctest_kernel_build_assert_rs_0
+[   18.663073]     ok 59 rust_doctest_kernel_build_assert_rs_1
+[   18.663397]     ok 60 rust_doctest_kernel_build_assert_rs_2
+[   18.663738]     ok 61 rust_doctest_kernel_clk_rs_0
+[   18.664218]     ok 62 rust_doctest_kernel_cpu_rs_0
+[   18.664476]     ok 63 rust_doctest_kernel_cpumask_rs_0
+[   18.665055]     ok 64 rust_doctest_kernel_cpumask_rs_1
+[   18.665418]     ok 65 rust_doctest_kernel_debugfs_rs_0
+[   18.666078]     ok 66 rust_doctest_kernel_debugfs_rs_1
+[   18.666488]     ok 67 rust_doctest_kernel_debugfs_rs_2
+[   18.667058]     ok 68 rust_doctest_kernel_debugfs_rs_3
+[   18.667456]     ok 69 rust_doctest_kernel_debugfs_rs_4
+[   18.667797]     ok 70 rust_doctest_kernel_device_property_rs_0
+[   18.668273]     ok 71 rust_doctest_kernel_device_rs_0
+[   18.668574]     ok 72 rust_doctest_kernel_device_rs_1
+[   18.669001]     ok 73 rust_doctest_kernel_device_rs_2
+[   18.669323]     ok 74 rust_doctest_kernel_device_rs_3
+[   18.669629]     ok 75 rust_doctest_kernel_device_rs_4
+[   18.670731]     ok 76 rust_doctest_kernel_device_rs_5
+[   18.672056]     ok 77 rust_doctest_kernel_device_rs_6
+[   18.672377]     ok 78 rust_doctest_kernel_device_rs_7
+[   18.672697]     ok 79 rust_doctest_kernel_devres_rs_0
+[   18.673502]     ok 80 rust_doctest_kernel_devres_rs_1
+[   18.673841]     ok 81 rust_doctest_kernel_devres_rs_2
+[   18.674380]     ok 82 rust_doctest_kernel_dma_rs_0
+[   18.674701]     ok 83 rust_doctest_kernel_dma_rs_1
+[   18.675124]     ok 84 rust_doctest_kernel_dma_rs_2
+[   18.675427]     ok 85 rust_doctest_kernel_dma_rs_3
+[   18.675763]     ok 86 rust_doctest_kernel_dma_rs_4
+[   18.676181]     ok 87 rust_doctest_kernel_dma_rs_5
+[   18.676482]     ok 88 rust_doctest_kernel_dma_rs_6
+[   18.676806]     ok 89 rust_doctest_kernel_error_rs_0
+[   18.677827]     ok 90 rust_doctest_kernel_error_rs_1
+[   18.678218]     ok 91 rust_doctest_kernel_error_rs_2
+[   18.678563]     ok 92 rust_doctest_kernel_error_rs_3
+[   18.678977]     ok 93 rust_doctest_kernel_error_rs_4
+[   18.679291]     ok 94 rust_doctest_kernel_error_rs_5
+[   18.679589]     ok 95 rust_doctest_kernel_fs_file_rs_0
+[   18.680014]     ok 96 rust_doctest_kernel_i2c_rs_0
+[   18.680331]     ok 97 rust_doctest_kernel_id_pool_rs_0
+[   18.680657]     ok 98 rust_doctest_kernel_id_pool_rs_1
+[   18.681120]     ok 99 rust_doctest_kernel_id_pool_rs_2
+[   18.681424]     ok 100 rust_doctest_kernel_impl_flags_rs_0
+[   18.681748]     ok 101 rust_doctest_kernel_init_rs_0
+[   18.682119]     ok 102 rust_doctest_kernel_init_rs_1
+[   18.682420]     ok 103 rust_doctest_kernel_init_rs_2
+[   18.683240]     ok 104 rust_doctest_kernel_init_rs_3
+[   18.683558]     ok 105 rust_doctest_kernel_io_mem_rs_0
+[   18.683954]     ok 106 rust_doctest_kernel_io_mem_rs_1
+[   18.684255]     ok 107 rust_doctest_kernel_io_poll_rs_0
+[   18.684559]     ok 108 rust_doctest_kernel_io_poll_rs_1
+[   18.684888]     ok 109 rust_doctest_kernel_io_rs_0
+[   18.685250]     ok 110 rust_doctest_kernel_irq_request_rs_0
+[   18.685548]     ok 111 rust_doctest_kernel_irq_request_rs_1
+[   18.685878]     ok 112 rust_doctest_kernel_kunit_rs_0
+[   18.686206]     ok 113 rust_doctest_kernel_lib_rs_0
+[   18.686458]     ok 114 rust_doctest_kernel_lib_rs_1
+[   18.686804]     ok 115 rust_doctest_kernel_list_impl_list_item_mod_rs_0
+[   18.687194]     ok 116 rust_doctest_kernel_list_impl_list_item_mod_rs_1
+[   18.687558]     ok 117 rust_doctest_kernel_list_rs_0
+[   18.688094]     ok 118 rust_doctest_kernel_list_rs_1
+[   18.688457]     ok 119 rust_doctest_kernel_list_rs_2
+[   18.688880]     ok 120 rust_doctest_kernel_maple_tree_rs_0
+[   18.689301]     ok 121 rust_doctest_kernel_maple_tree_rs_1
+[   18.689668]     ok 122 rust_doctest_kernel_maple_tree_rs_2
+[   18.690166]     ok 123 rust_doctest_kernel_maple_tree_rs_3
+[   18.690430]     ok 124 rust_doctest_kernel_maple_tree_rs_4
+[   18.692044]     ok 125 rust_doctest_kernel_maple_tree_rs_5
+[   18.692385]     ok 126 rust_doctest_kernel_maple_tree_rs_6
+[   18.692744]     ok 127 rust_doctest_kernel_net_phy_rs_0
+[   18.693125]     ok 128 rust_doctest_kernel_num_bounded_rs_0
+[   18.693468]     ok 129 rust_doctest_kernel_num_bounded_rs_1
+[   18.693811]     ok 130 rust_doctest_kernel_num_bounded_rs_2
+[   18.696129]     ok 131 rust_doctest_kernel_num_bounded_rs_3
+[   18.696450]     ok 132 rust_doctest_kernel_num_bounded_rs_4
+[   18.696786]     ok 133 rust_doctest_kernel_num_bounded_rs_5
+[   18.697162]     ok 134 rust_doctest_kernel_num_bounded_rs_6
+[   18.697462]     ok 135 rust_doctest_kernel_num_bounded_rs_7
+[   18.697790]     ok 136 rust_doctest_kernel_num_bounded_rs_8
+[   18.698305]     ok 137 rust_doctest_kernel_num_bounded_rs_9
+[   18.698615]     ok 138 rust_doctest_kernel_num_bounded_rs_10
+[   18.699010]     ok 139 rust_doctest_kernel_num_bounded_rs_11
+[   18.699334]     ok 140 rust_doctest_kernel_num_bounded_rs_12
+[   18.699642]     ok 141 rust_doctest_kernel_num_bounded_rs_13
+[   18.700240]     ok 142 rust_doctest_kernel_num_bounded_rs_14
+[   18.700545]     ok 143 rust_doctest_kernel_num_bounded_rs_15
+[   18.700932]     ok 144 rust_doctest_kernel_num_bounded_rs_16
+[   18.701264]     ok 145 rust_doctest_kernel_num_bounded_rs_17
+[   18.701577]     ok 146 rust_doctest_kernel_num_bounded_rs_18
+[   18.702443]     ok 147 rust_doctest_kernel_num_bounded_rs_19
+[   18.702827]     ok 148 rust_doctest_kernel_num_bounded_rs_20
+[   18.705156]     ok 149 rust_doctest_kernel_num_bounded_rs_21
+[   18.705493]     ok 150 rust_doctest_kernel_num_bounded_rs_22
+[   18.705829]     ok 151 rust_doctest_kernel_num_bounded_rs_23
+[   18.706205]     ok 152 rust_doctest_kernel_num_bounded_rs_24
+[   18.706507]     ok 153 rust_doctest_kernel_num_bounded_rs_25
+[   18.706842]     ok 154 rust_doctest_kernel_page_rs_0
+[   18.707255]     ok 155 rust_doctest_kernel_page_rs_1
+[   18.707561]     ok 156 rust_doctest_kernel_page_rs_2
+[   18.708024]     ok 157 rust_doctest_kernel_page_rs_3
+[   18.708360]     ok 158 rust_doctest_kernel_pci_id_rs_0
+[   18.708662]     ok 159 rust_doctest_kernel_pci_irq_rs_0
+[   18.709062]     ok 160 rust_doctest_kernel_pci_rs_0
+[   18.709368]     ok 161 rust_doctest_kernel_pci_rs_1
+[   18.709692]     ok 162 rust_doctest_kernel_platform_rs_0
+[   18.710156]     ok 163 rust_doctest_kernel_prelude_rs_0
+[   18.710478]     ok 164 rust_doctest_kernel_print_rs_0
+[   18.710818]     ok 165 rust_doctest_kernel_print_rs_1
+[   18.711168]     ok 166 rust_doctest_kernel_print_rs_2
+[   18.711480]     ok 167 rust_doctest_kernel_print_rs_3
+[   18.711818]     ok 168 rust_doctest_kernel_print_rs_4
+[   18.712482]     ok 169 rust_doctest_kernel_print_rs_5
+[   18.712836]     ok 170 rust_doctest_kernel_print_rs_6
+[   18.713206]     ok 171 rust_doctest_kernel_print_rs_7
+[   18.713525]     ok 172 rust_doctest_kernel_print_rs_8
+[   18.713876]     ok 173 rust_doctest_kernel_print_rs_9
+[   18.714181]     ok 174 rust_doctest_kernel_ptr_projection_rs_0
+[   18.714463]     ok 175 rust_doctest_kernel_ptr_projection_rs_1
+[   18.714809]     ok 176 rust_doctest_kernel_ptr_projection_rs_2
+[   18.715179]     ok 177 rust_doctest_kernel_ptr_projection_rs_3
+[   18.715493]     ok 178 rust_doctest_kernel_ptr_rs_0
+[   18.715832]     ok 179 rust_doctest_kernel_ptr_rs_1
+[   18.717186]     ok 180 rust_doctest_kernel_ptr_rs_2
+[   18.718250]     ok 181 rust_doctest_kernel_ptr_rs_3
+[   18.718579]     ok 182 rust_doctest_kernel_ptr_rs_4
+[   18.719134]     ok 183 rust_doctest_kernel_ptr_rs_5
+[   18.719452]     ok 184 rust_doctest_kernel_ptr_rs_6
+[   18.719784]     ok 185 rust_doctest_kernel_ptr_rs_7
+[   18.720176]     ok 186 rust_doctest_kernel_rbtree_rs_0
+[   18.720520]     ok 187 rust_doctest_kernel_rbtree_rs_1
+[   18.721148]     ok 188 rust_doctest_kernel_rbtree_rs_2
+[   18.721476]     ok 189 rust_doctest_kernel_rbtree_rs_3
+[   18.721859]     ok 190 rust_doctest_kernel_rbtree_rs_4
+[   18.722212]     ok 191 rust_doctest_kernel_rbtree_rs_5
+[   18.722564]     ok 192 rust_doctest_kernel_rbtree_rs_6
+[   18.723039]     ok 193 rust_doctest_kernel_rbtree_rs_7
+[   18.723375]     ok 194 rust_doctest_kernel_rbtree_rs_8
+[   18.723737]     ok 195 rust_doctest_kernel_rbtree_rs_9
+[   18.724132]     ok 196 rust_doctest_kernel_rbtree_rs_10
+[   18.724440]     ok 197 rust_doctest_kernel_regulator_rs_0
+[   18.724787]     ok 198 rust_doctest_kernel_regulator_rs_1
+[   18.725445]     ok 199 rust_doctest_kernel_regulator_rs_2
+[   18.725805]     ok 200 rust_doctest_kernel_regulator_rs_3
+[   18.726247]     ok 201 rust_doctest_kernel_revocable_rs_0
+[   18.726613]     ok 202 rust_doctest_kernel_revocable_rs_1
+[   18.727027]     ok 203 rust_doctest_kernel_safety_rs_0
+[   18.727336]     ok 204 rust_doctest_kernel_scatterlist_rs_0
+[   18.727641]     ok 205 rust_doctest_kernel_static_assert_rs_0
+[   18.728045]     ok 206 rust_doctest_kernel_std_vendor_rs_0
+[   18.728374]     ok 207 rust_doctest_kernel_std_vendor_rs_1
+[   18.728701]     ok 208 rust_doctest_kernel_std_vendor_rs_2
+[   18.729961]     ok 209 rust_doctest_kernel_std_vendor_rs_3
+[   18.730303]     ok 210 rust_doctest_kernel_std_vendor_rs_4
+[   18.730617]     ok 211 rust_doctest_kernel_str_parse_int_rs_0
+[   18.731244]     ok 212 rust_doctest_kernel_str_rs_0
+[   18.731571]     ok 213 rust_doctest_kernel_str_rs_1
+[   18.731955]     ok 214 rust_doctest_kernel_str_rs_2
+[   18.732257]     ok 215 rust_doctest_kernel_str_rs_3
+[   18.732577]     ok 216 rust_doctest_kernel_str_rs_4
+[   18.733041]     ok 217 rust_doctest_kernel_str_rs_5
+[   18.733379]     ok 218 rust_doctest_kernel_str_rs_6
+[   18.733694]     ok 219 rust_doctest_kernel_str_rs_7
+[   18.733845]     # rust_doctest_kernel_sync_arc_rs_0.location: rust/kernel/sync/arc.rs:109
+[   18.735034]     ok 220 rust_doctest_kernel_sync_arc_rs_0
+[   18.735844]     # rust_doctest_kernel_sync_arc_rs_1.location: rust/kernel/sync/arc.rs:322
+[   18.736034]     ok 221 rust_doctest_kernel_sync_arc_rs_1
+[   18.736124]     # rust_doctest_kernel_sync_arc_rs_2.location: rust/kernel/sync/arc.rs:336
+[   18.736354]     ok 222 rust_doctest_kernel_sync_arc_rs_2
+[   18.736495]     # rust_doctest_kernel_sync_arc_rs_3.location: rust/kernel/sync/arc.rs:431
+[   18.736699]     ok 223 rust_doctest_kernel_sync_arc_rs_3
+[   18.736861]     # rust_doctest_kernel_sync_arc_rs_4.location: rust/kernel/sync/arc.rs:512
+[   18.737116]     ok 224 rust_doctest_kernel_sync_arc_rs_4
+[   18.737251]     # rust_doctest_kernel_sync_arc_rs_5.location: rust/kernel/sync/arc.rs:531
+[   18.737430]     ok 225 rust_doctest_kernel_sync_arc_rs_5
+[   18.737567]     # rust_doctest_kernel_sync_arc_rs_6.location: rust/kernel/sync/arc.rs:53
+[   18.737767]     ok 226 rust_doctest_kernel_sync_arc_rs_6
+[   18.737959]     # rust_doctest_kernel_sync_arc_rs_7.location: rust/kernel/sync/arc.rs:645
+[   18.738273]     ok 227 rust_doctest_kernel_sync_arc_rs_7
+[   18.738409]     # rust_doctest_kernel_sync_arc_rs_8.location: rust/kernel/sync/arc.rs:668
+[   18.738587]     ok 228 rust_doctest_kernel_sync_arc_rs_8
+[   18.738745]     # rust_doctest_kernel_sync_arc_rs_9.location: rust/kernel/sync/arc.rs:688
+[   18.739014]     ok 229 rust_doctest_kernel_sync_arc_rs_9
+[   18.739164]     # rust_doctest_kernel_sync_arc_rs_10.location: rust/kernel/sync/arc.rs:83
+[   18.739344]     ok 230 rust_doctest_kernel_sync_arc_rs_10
+[   18.739478]     # rust_doctest_kernel_sync_arc_rs_11.location: rust/kernel/sync/arc.rs:853
+[   18.739653]     ok 231 rust_doctest_kernel_sync_arc_rs_11
+[   18.739818]     # rust_doctest_kernel_sync_arc_rs_12.location: rust/kernel/sync/arc.rs:878
+[   18.740792]     ok 232 rust_doctest_kernel_sync_arc_rs_12
+[   18.741302]     ok 233 rust_doctest_kernel_sync_aref_rs_0
+[   18.741619]     ok 234 rust_doctest_kernel_sync_atomic_rs_0
+[   18.742009]     ok 235 rust_doctest_kernel_sync_atomic_rs_1
+[   18.742333]     ok 236 rust_doctest_kernel_sync_atomic_rs_2
+[   18.742635]     ok 237 rust_doctest_kernel_sync_atomic_rs_3
+[   18.743015]     ok 238 rust_doctest_kernel_sync_atomic_rs_4
+[   18.743315]     ok 239 rust_doctest_kernel_sync_atomic_rs_5
+[   18.743617]     ok 240 rust_doctest_kernel_sync_atomic_rs_6
+[   18.744131]     ok 241 rust_doctest_kernel_sync_atomic_rs_7
+[   18.744596]     ok 242 rust_doctest_kernel_sync_completion_rs_0
+[   18.745020]     ok 243 rust_doctest_kernel_sync_condvar_rs_0
+[   18.745324]     ok 244 rust_doctest_kernel_sync_lock_global_rs_0
+[   18.745626]     ok 245 rust_doctest_kernel_sync_lock_global_rs_1
+[   18.746350]     ok 246 rust_doctest_kernel_sync_lock_mutex_rs_0
+[   18.746653]     ok 247 rust_doctest_kernel_sync_lock_mutex_rs_1
+[   18.747071]     ok 248 rust_doctest_kernel_sync_lock_rs_0
+[   18.747375]     ok 249 rust_doctest_kernel_sync_lock_rs_1
+[   18.747751]     ok 250 rust_doctest_kernel_sync_lock_spinlock_rs_0
+[   18.748183]     ok 251 rust_doctest_kernel_sync_lock_spinlock_rs_1
+[   18.748473]     ok 252 rust_doctest_kernel_sync_locked_by_rs_0
+[   18.748809]     ok 253 rust_doctest_kernel_sync_rs_0
+[   18.749822]     ok 254 rust_doctest_kernel_sync_rs_1
+[   18.750200]     ok 255 rust_doctest_kernel_sync_set_once_rs_0
+[   18.750509]     ok 256 rust_doctest_kernel_task_rs_0
+[   18.750869]     ok 257 rust_doctest_kernel_task_rs_1
+[   18.751441]     ok 258 rust_doctest_kernel_task_rs_2
+[   18.751775]     ok 259 rust_doctest_kernel_transmute_rs_0
+[   18.752160]     ok 260 rust_doctest_kernel_types_rs_0
+[   18.752479]     ok 261 rust_doctest_kernel_types_rs_1
+[   18.752864]     ok 262 rust_doctest_kernel_types_rs_2
+[   18.753967]     ok 263 rust_doctest_kernel_types_rs_3
+[   18.754294]     ok 264 rust_doctest_kernel_uaccess_rs_0
+[   18.754602]     ok 265 rust_doctest_kernel_uaccess_rs_1
+[   18.755397]     ok 266 rust_doctest_kernel_workqueue_rs_0
+[   18.755727]     ok 267 rust_doctest_kernel_workqueue_rs_1
+[   18.756084]     ok 268 rust_doctest_kernel_workqueue_rs_2
+[   18.756308]     ok 269 rust_doctest_kernel_workqueue_rs_3
+[   18.756580]     ok 270 rust_doctest_kernel_workqueue_rs_4
+[   18.756996]     ok 271 rust_doctest_kernel_workqueue_rs_5
+[   18.757377]     ok 272 rust_doctest_kernel_xarray_rs_0
+[   18.757420] ok 7 rust_doctests_kernel
+[04:43:35] [PASSED] rust_doctest_kernel_uaccess_rs_0
+[04:43:35] [PASSED] rust_doctest_kernel_uaccess_rs_1
+[04:43:35] [PASSED] rust_doctest_kernel_workqueue_rs_0
+[04:43:35] [PASSED] rust_doctest_kernel_workqueue_rs_1
+[04:43:35] [PASSED] rust_doctest_kernel_workqueue_rs_2
+[04:43:35] [PASSED] rust_doctest_kernel_workqueue_rs_3
+[04:43:35] [PASSED] rust_doctest_kernel_workqueue_rs_4
+[04:43:35] [PASSED] rust_doctest_kernel_workqueue_rs_5
+[04:43:35] [PASSED] rust_doctest_kernel_xarray_rs_0
+[04:43:35] ============== [PASSED] rust_doctests_kernel ===============
+[04:43:35] ============================================================
+[04:43:35] Testing complete. Ran 296 tests: passed: 295, skipped: 1
+
+#### ch14-gdb.txt
+# knest2 (n2-standard-4), test kernel 7.0 in vng 1.22, 2 vCPUs, 2 GB; 2026-11-29
+
+pv_native_safe_halt () at arch/x86/kernel/paravirt.c:63
+63	}
+loading vmlinux
+scanning for modules in /home/user/code/ch14-debug
+loading @0xffffffffc0011000: /home/user/code/ch14-debug/uaf-c/uafc_arc.ko
+Breakpoint 1 at 0xffffffffc0011c00: file /home/user/code/ch14-debug/uaf-c/uafc_arc.rs, line 62.
+
+Thread 1 hit Breakpoint 1, uafc_arc::{impl#4}::read_iter (kiocb=..., iov=0xffff88800ef0fe10) at /home/user/code/ch14-debug/uaf-c/uafc_arc.rs:62
+62	        iov.simple_read_from_buffer(kiocb.ki_pos_mut(), &buf.data[..buf.len])
+#0  uafc_arc::{impl#4}::read_iter (kiocb=..., iov=0xffff88800ef0fe10) at /home/user/code/ch14-debug/uaf-c/uafc_arc.rs:62
+#1  0xffffffffc001129a in kernel::miscdevice::MiscdeviceVTable<uafc_arc::UafFile>::read_iter<uafc_arc::UafFile> (kiocb=0xffff88800ef0fe38, iter=0xffff88800ef0fe10) at /home/user/kernel/linux-7.0/rust/kernel/miscdevice.rs:272
+#2  0xffffffff81dc4995 in new_sync_read (filp=0xffff88800af2a700, len=131072, ppos=0xffff88800ef0fea8, buf=<optimized out>) at fs/read_write.c:493
+buf = kernel::sync::arc::Arc<uafc_arc::Buf> {ptr: core::ptr::non_null::NonNull<kernel::sync::arc::ArcInner<uafc_arc::Buf>> {pointer: 0xffff88800b230900}, _p: core::marker::PhantomData<kernel::sync::arc::ArcInner<uafc_arc::Buf>>}
+$1 = kernel::sync::arc::Arc<uafc_arc::Buf> {ptr: core::ptr::non_null::NonNull<kernel::sync::arc::ArcInner<uafc_arc::Buf>> {pointer: 0xffff88800b230900}, _p: core::marker::PhantomData<kernel::sync::arc::ArcInner<uafc_arc::Buf>>}
+$2 = kernel::sync::arc::ArcInner<uafc_arc::Buf> {refcount: kernel::sync::refcount::Refcount (kernel::types::Opaque<bindings::bindings_raw::refcount_struct> {value: core::cell::UnsafeCell<core::mem::maybe_uninit::MaybeUninit<bindings::bindings_raw::refcount_struct>> {value: core::mem::maybe_uninit::MaybeUninit<bindings::bindings_raw::refcount_struct> {uninit: (), value: core::mem::manually_drop::ManuallyDrop<bindings::bindings_raw::refcount_struct> {value: bindings::bindings_raw::refcount_struct {refs: bindings::bindings_raw::atomic_t {counter: 3}}}}}, _pin: core::marker::PhantomPinned}), data: uafc_arc::Buf {len: 20, data: [104, 101, 108, 108, 111, 32, 102, 114, 111, 109, 32, 117, 97, 102, 99, 95, 97, 114, 99, 10, 0 <repeats 44 times>]}}
+$3 = 20
+$4 = [104 'h', 101 'e', 108 'l', 108 'l', 111 'o', 32 ' ', 102 'f', 114 'r', 111 'o', 109 'm', 32 ' ', 117 'u', 97 'a', 102 'f', 99 'c', 95 '_', 97 'a', 114 'r', 99 'c']
+
+Thread 1 hit Breakpoint 1, uafc_arc::{impl#4}::read_iter (kiocb=..., iov=0xffff88800ef0fe10) at /home/user/code/ch14-debug/uaf-c/uafc_arc.rs:62
+62	        iov.simple_read_from_buffer(kiocb.ki_pos_mut(), &buf.data[..buf.len])
+[Inferior 1 (process 1) detached]
+== guest output
+hello from uafc_arc
+
+#### ch14-kunit-ring.txt
+# knest2 (n2-standard-4), test kernel 7.0 in vng 1.22, 2 vCPUs, 2 GB; 2026-11-29
+$ guest/kunit-ring.sh
+== insmod ring/ringtest.ko
+[   27.969498] ringtest: loading out-of-tree module taints kernel.
+[   27.976179] KTAP version 1
+[   27.976192] 1..1
+[   27.976518]     KTAP version 1
+[   27.976525]     # Subtest: ringtest
+[   27.976529]     # speed: normal
+[   27.976546]     1..4
+[   27.977186]     # empty_ring_pops_nothing.speed: normal
+[   27.977205]     ok 1 empty_ring_pops_nothing
+[   27.977605]     # pops_oldest_first.speed: normal
+[   27.977623]     ok 2 pops_oldest_first
+[   27.978020]     # full_ring_keeps_newest.speed: normal
+[   27.978046]     ok 3 full_ring_keeps_newest
+[   27.978370]     # wraps_many_times.speed: normal
+[   27.978386]     ok 4 wraps_many_times
+[   27.978401] # ringtest: pass:4 fail:0 skip:0 total:4
+[   27.978417] # Totals: pass:4 fail:0 skip:0 total:4
+[   27.978431] ok 1 ringtest
+== insmod ring/ringtest-bug.ko
+[   28.165202] KTAP version 1
+[   28.165211] 1..1
+[   28.165425]     KTAP version 1
+[   28.165429]     # Subtest: ringtest
+[   28.165433]     # speed: normal
+[   28.165449]     1..4
+[   28.165993]     # empty_ring_pops_nothing.speed: normal
+[   28.166013]     ok 1 empty_ring_pops_nothing
+[   28.166328]     # pops_oldest_first.speed: normal
+[   28.166345]     ok 2 pops_oldest_first
+[   28.166513]     # full_ring_keeps_newest: ASSERTION FAILED at ringtest.rs:94
+                   Expected r.pop() == Some(3) to be true, but is false
+[   28.166783]     # full_ring_keeps_newest.speed: normal
+[   28.166799]     not ok 3 full_ring_keeps_newest
+[   28.167169]     # wraps_many_times.speed: normal
+[   28.167186]     ok 4 wraps_many_times
+[   28.167200] # ringtest: pass:3 fail:1 skip:0 total:4
+[   28.167215] # Totals: pass:3 fail:1 skip:0 total:4
+[   28.167228] not ok 1 ringtest
+
+#### ch14-lockdep.txt
+# knest2 (n2-standard-4), test kernel 7.0 in vng 1.22, 2 vCPUs, 2 GB; 2026-11-29
+$ guest/lockdep.sh
+[   28.186327] lockorder: loading out-of-tree module taints kernel.
+
+[   28.192923] ======================================================
+[   28.192925] WARNING: possible circular locking dependency detected
+[   28.192933] 7.0.0 #5 Tainted: G           O     N 
+[   28.192936] ------------------------------------------------------
+[   28.192938] insmod/781 is trying to acquire lock:
+[   28.192946] ffff888008bba468 (lockorder_config){+.+.}-{4:4}, at: _RNvXCs3NJsKDRbwy0_9lockorderNtB2_9LockOrderNtCsgPTuNF2M8XD_6kernel6Module4init+0x23b/0x5d0 [lockorder]
+[   28.192967] 
+               but task is already holding lock:
+[   28.192970] ffff888008bba500 (lockorder.rs:44){+.+.}-{4:4}, at: _RNvXCs3NJsKDRbwy0_9lockorderNtB2_9LockOrderNtCsgPTuNF2M8XD_6kernel6Module4init+0x22b/0x5d0 [lockorder]
+[   28.192980] 
+               which lock already depends on the new lock.
+
+[   28.192982] 
+               the existing dependency chain (in reverse order) is:
+[   28.192984] 
+               -> #1 (lockorder.rs:44){+.+.}-{4:4}:
+[   28.192996]        __mutex_lock+0x112/0x1120
+[   28.193002]        _RNvXCs3NJsKDRbwy0_9lockorderNtB2_9LockOrderNtCsgPTuNF2M8XD_6kernel6Module4init+0x182/0x5d0 [lockorder]
+[   28.193007]        init_module+0x12/0xff0 [lockorder]
+[   28.193011]        do_one_initcall+0x13b/0x480
+[   28.193016]        do_init_module+0x23e/0x700
+[   28.193020]        __se_sys_finit_module+0x378/0x570
+[   28.193024]        do_syscall_64+0x143/0xf80
+[   28.193030]        entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[   28.193033] 
+               -> #0 (lockorder_config){+.+.}-{4:4}:
+[   28.193040]        __lock_acquire+0x1535/0x2c60
+[   28.193047]        lock_acquire+0xd8/0x290
+[   28.193051]        __mutex_lock+0x112/0x1120
+[   28.193054]        _RNvXCs3NJsKDRbwy0_9lockorderNtB2_9LockOrderNtCsgPTuNF2M8XD_6kernel6Module4init+0x23b/0x5d0 [lockorder]
+[   28.193059]        init_module+0x12/0xff0 [lockorder]
+[   28.193063]        do_one_initcall+0x13b/0x480
+[   28.193067]        do_init_module+0x23e/0x700
+[   28.193069]        __se_sys_finit_module+0x378/0x570
+[   28.193073]        do_syscall_64+0x143/0xf80
+[   28.193077]        entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[   28.193080] 
+               other info that might help us debug this:
+
+[   28.193082]  Possible unsafe locking scenario:
+
+[   28.193084]        CPU0                    CPU1
+[   28.193086]        ----                    ----
+[   28.193088]   lock(lockorder.rs:44);
+[   28.193092]                                lock(lockorder_config);
+[   28.193096]                                lock(lockorder.rs:44);
+[   28.193100]   lock(lockorder_config);
+[   28.193104] 
+                *** DEADLOCK ***
+
+[   28.193106] 1 lock held by insmod/781:
+[   28.193109]  #0: ffff888008bba500 (lockorder.rs:44){+.+.}-{4:4}, at: _RNvXCs3NJsKDRbwy0_9lockorderNtB2_9LockOrderNtCsgPTuNF2M8XD_6kernel6Module4init+0x22b/0x5d0 [lockorder]
+[   28.193120] 
+               stack backtrace:
+[   28.193125] CPU: 1 UID: 0 PID: 781 Comm: insmod Tainted: G           O     N  7.0.0 #5 PREEMPT(lazy) 
+[   28.193130] Tainted: [O]=OOT_MODULE, [N]=TEST
+[   28.193131] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[   28.193134] Call Trace:
+[   28.193136]  <TASK>
+[   28.193138]  dump_stack_lvl+0x67/0x90
+[   28.193143]  print_circular_bug+0x2dc/0x2f0
+[   28.193147]  check_noncircular+0x12e/0x150
+[   28.193152]  __lock_acquire+0x1535/0x2c60
+[   28.193160]  lock_acquire+0xd8/0x290
+[   28.193164]  ? _RNvXCs3NJsKDRbwy0_9lockorderNtB2_9LockOrderNtCsgPTuNF2M8XD_6kernel6Module4init+0x23b/0x5d0 [lockorder]
+[   28.193169]  ? _RNvXCs3NJsKDRbwy0_9lockorderNtB2_9LockOrderNtCsgPTuNF2M8XD_6kernel6Module4init+0x23b/0x5d0 [lockorder]
+[   28.193173]  __mutex_lock+0x112/0x1120
+[   28.193177]  ? _RNvXCs3NJsKDRbwy0_9lockorderNtB2_9LockOrderNtCsgPTuNF2M8XD_6kernel6Module4init+0x23b/0x5d0 [lockorder]
+[   28.193180]  ? is_module_address+0x1c/0x100
+[   28.193184]  ? lock_release+0xe4/0x330
+[   28.193188]  ? _RNvXCs3NJsKDRbwy0_9lockorderNtB2_9LockOrderNtCsgPTuNF2M8XD_6kernel6Module4init+0x223/0x5d0 [lockorder]
+[   28.193192]  ? __mutex_unlock_slowpath+0x134/0x660
+[   28.193198]  _RNvXCs3NJsKDRbwy0_9lockorderNtB2_9LockOrderNtCsgPTuNF2M8XD_6kernel6Module4init+0x23b/0x5d0 [lockorder]
+[   28.193201]  ? is_bpf_text_address+0x26/0x1f0
+[   28.193206]  ? is_bpf_text_address+0x26/0x1f0
+[   28.193209]  init_module+0x12/0xff0 [lockorder]
+[   28.193213]  do_one_initcall+0x13b/0x480
+[   28.193216]  ? __pfx_init_module+0x10/0x10 [lockorder]
+[   28.193221]  ? _raw_spin_unlock_irqrestore+0x35/0x50
+[   28.193225]  ? stack_depot_save_flags+0x731/0x800
+[   28.193229]  ? kasan_save_track+0x4f/0x80
+[   28.193234]  ? kasan_save_track+0x3e/0x80
+[   28.193237]  ? __kasan_kmalloc+0x72/0x90
+[   28.193239]  ? do_init_module+0x61/0x700
+[   28.193242]  ? __se_sys_finit_module+0x378/0x570
+[   28.193244]  ? do_syscall_64+0x143/0xf80
+[   28.193248]  ? entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[   28.193258]  ? kasan_unpoison+0x48/0x70
+[   28.193262]  ? __asan_register_globals+0x59/0x80
+[   28.193266]  do_init_module+0x23e/0x700
+[   28.193271]  __se_sys_finit_module+0x378/0x570
+[   28.193281]  do_syscall_64+0x143/0xf80
+[   28.193284]  ? entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[   28.193286]  ? clear_bhb_loop+0x40/0x90
+[   28.193290]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[   28.193293] RIP: 0033:0x7f591346d4ed
+[   28.193296] Code: ff c3 66 2e 0f 1f 84 00 00 00 00 00 90 f3 0f 1e fa 48 89 f8 48 89 f7 48 89 d6 48 89 ca 4d 89 c2 4d 89 c8 4c 8b 4c 24 08 0f 05 <48> 3d 01 f0 ff ff 73 01 c3 48 8b 0d fb c8 0d 00 f7 d8 64 89 01 48
+[   28.193299] RSP: 002b:00007fff345a0718 EFLAGS: 00000246 ORIG_RAX: 0000000000000139
+[   28.193303] RAX: ffffffffffffffda RBX: 0000556672ec17c0 RCX: 00007f591346d4ed
+[   28.193305] RDX: 0000000000000000 RSI: 000055666eda9e52 RDI: 0000000000000003
+[   28.193307] RBP: 00007fff345a07d0 R08: 0000000000000040 R09: 0000000000000008
+[   28.193309] R10: 00007f591354ab20 R11: 0000000000000246 R12: 000055666eda9e52
+[   28.193310] R13: 0000000000000000 R14: 0000556672ec1780 R15: 0000000000000000
+[   28.193315]  </TASK>
+[   28.193318] lockorder: stats 2
+== lock classes in /proc/lockdep
+0000000000c8380e FD:    2 BD:    1 +.+.: lockorder_config
+ -> [00000000a2cfa3d2] lockorder.rs:44
+00000000a2cfa3d2 FD:    1 BD:    2 +.+.: lockorder.rs:44
+
+#### ch14-oops-decoded.txt
+rsoops: loading out-of-tree module taints kernel.
+Oops: general protection fault, probably for non-canonical address 0xdffffc0000000000: 0000 [#1] SMP KASAN NOPTI
+KASAN: null-ptr-deref in range [0x0000000000000000-0x0000000000000007]
+CPU: 0 UID: 0 PID: 779 Comm: insmod Tainted: G           O     N  7.0.0 #5 PREEMPT(lazy)
+Tainted: [O]=OOT_MODULE, [N]=TEST
+Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+RIP: 0010:rsoops::rec_len (/usr/lib/rust-1.91/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:2114) rsoops
+Code: 90 90 90 90 90 90 90 90 90 90 90 90 90 90 53 48 83 ec 40 48 b8 00 00 00 00 00 fc ff df 40 f6 c7 03 75 1b 48 89 f9 48 c1 e9 03 <0f> b6 04 01 84 c0 75 7a 8b 07 48 83 c4 40 5b c3 cc cc cc cc 48 c7
+All code
+========
+   0:	90                   	nop
+   1:	90                   	nop
+   2:	90                   	nop
+   3:	90                   	nop
+   4:	90                   	nop
+   5:	90                   	nop
+   6:	90                   	nop
+   7:	90                   	nop
+   8:	90                   	nop
+   9:	90                   	nop
+   a:	90                   	nop
+   b:	90                   	nop
+   c:	90                   	nop
+   d:	90                   	nop
+   e:	53                   	push   %rbx
+   f:	48 83 ec 40          	sub    $0x40,%rsp
+  13:	48 b8 00 00 00 00 00 	movabs $0xdffffc0000000000,%rax
+  1a:	fc ff df 
+  1d:	40 f6 c7 03          	test   $0x3,%dil
+  21:	75 1b                	jne    0x3e
+  23:	48 89 f9             	mov    %rdi,%rcx
+  26:	48 c1 e9 03          	shr    $0x3,%rcx
+  2a:*	0f b6 04 01          	movzbl (%rcx,%rax,1),%eax		<-- trapping instruction
+  2e:	84 c0                	test   %al,%al
+  30:	75 7a                	jne    0xac
+  32:	8b 07                	mov    (%rdi),%eax
+  34:	48 83 c4 40          	add    $0x40,%rsp
+  38:	5b                   	pop    %rbx
+  39:	c3                   	ret
+  3a:	cc                   	int3
+  3b:	cc                   	int3
+  3c:	cc                   	int3
+  3d:	cc                   	int3
+  3e:	48                   	rex.W
+  3f:	c7                   	.byte 0xc7
+
+Code starting with the faulting instruction
+===========================================
+   0:	0f b6 04 01          	movzbl (%rcx,%rax,1),%eax
+   4:	84 c0                	test   %al,%al
+   6:	75 7a                	jne    0x82
+   8:	8b 07                	mov    (%rdi),%eax
+   a:	48 83 c4 40          	add    $0x40,%rsp
+   e:	5b                   	pop    %rbx
+   f:	c3                   	ret
+  10:	cc                   	int3
+  11:	cc                   	int3
+  12:	cc                   	int3
+  13:	cc                   	int3
+  14:	48                   	rex.W
+  15:	c7                   	.byte 0xc7
+RSP: 0018:ffff888006b978d0 EFLAGS: 00010246
+RAX: dffffc0000000000 RBX: 0000000000000000 RCX: 0000000000000000
+RDX: 0000000000000000 RSI: 0000000000000004 RDI: 0000000000000000
+RBP: ffff888006b97ce0 R08: ffffffffc0198043 R09: 1ffffffff8033008
+R10: dffffc0000000000 R11: fffffbfff8033009 R12: ffff8880041685c0
+R13: 0000000080000000 R14: dffffc0000000000 R15: ffff888006b97928
+FS:  00007f7f7e9aa080(0000) GS:ffff8880e2171000(0000) knlGS:0000000000000000
+CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+CR2: 0000564317fe2d40 CR3: 0000000002b17006 CR4: 0000000000372ef0
+Call Trace:
+<TASK>
+? rust_helper_atomic_read_acquire (./include/linux/atomic/atomic-arch-fallback.h:479)
+ init_module (/usr/lib/rust-1.91/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:2114) rsoops
+do_one_initcall (init/main.c:1382)
+? __pfx_init_module (/home/user/code/ch14-debug/oops/rsoops.rs/@/rsoops.d002e7a289cc2637-cgu.0:33) rsoops
+? _raw_spin_unlock_irqrestore (./arch/x86/include/asm/irqflags.h:42 ./arch/x86/include/asm/irqflags.h:119 ./arch/x86/include/asm/irqflags.h:159 ./include/linux/spinlock_api_smp.h:178 kernel/locking/spinlock.c:194)
+? stack_depot_save_flags (lib/stackdepot.c:730)
+? kasan_save_track (./arch/x86/include/asm/current.h:25 mm/kasan/common.c:70 mm/kasan/common.c:79)
+? kasan_save_track (mm/kasan/common.c:58 mm/kasan/common.c:78)
+? __kasan_kmalloc (mm/kasan/common.c:419)
+? do_init_module (kernel/module/main.c:3035)
+? __se_sys_finit_module (kernel/module/main.c:? kernel/module/main.c:3725 kernel/module/main.c:3751 kernel/module/main.c:3735)
+? do_syscall_64 (arch/x86/entry/syscall_64.c:?)
+? entry_SYSCALL_64_after_hwframe (arch/x86/entry/entry_64.S:130)
+? kasan_unpoison (mm/kasan/shadow.c:156 mm/kasan/shadow.c:182)
+? __asan_register_globals (mm/kasan/generic.c:242)
+do_init_module (kernel/module/main.c:3046)
+__se_sys_finit_module (kernel/module/main.c:? kernel/module/main.c:3725 kernel/module/main.c:3751 kernel/module/main.c:3735)
+do_syscall_64 (arch/x86/entry/syscall_64.c:?)
+? entry_SYSCALL_64_after_hwframe (arch/x86/entry/entry_64.S:130)
+? clear_bhb_loop (arch/x86/entry/entry_64.S:1548)
+entry_SYSCALL_64_after_hwframe (arch/x86/entry/entry_64.S:130)
+RIP: 0033:0x7f7f7ead24ed
+Code: ff c3 66 2e 0f 1f 84 00 00 00 00 00 90 f3 0f 1e fa 48 89 f8 48 89 f7 48 89 d6 48 89 ca 4d 89 c2 4d 89 c8 4c 8b 4c 24 08 0f 05 <48> 3d 01 f0 ff ff 73 01 c3 48 8b 0d fb c8 0d 00 f7 d8 64 89 01 48
+All code
+========
+   0:	ff c3                	inc    %ebx
+   2:	66 2e 0f 1f 84 00 00 	cs nopw 0x0(%rax,%rax,1)
+   9:	00 00 00 
+   c:	90                   	nop
+   d:	f3 0f 1e fa          	endbr64
+  11:	48 89 f8             	mov    %rdi,%rax
+  14:	48 89 f7             	mov    %rsi,%rdi
+  17:	48 89 d6             	mov    %rdx,%rsi
+  1a:	48 89 ca             	mov    %rcx,%rdx
+  1d:	4d 89 c2             	mov    %r8,%r10
+  20:	4d 89 c8             	mov    %r9,%r8
+  23:	4c 8b 4c 24 08       	mov    0x8(%rsp),%r9
+  28:	0f 05                	syscall
+  2a:*	48 3d 01 f0 ff ff    	cmp    $0xfffffffffffff001,%rax		<-- trapping instruction
+  30:	73 01                	jae    0x33
+  32:	c3                   	ret
+  33:	48 8b 0d fb c8 0d 00 	mov    0xdc8fb(%rip),%rcx        # 0xdc935
+  3a:	f7 d8                	neg    %eax
+  3c:	64 89 01             	mov    %eax,%fs:(%rcx)
+  3f:	48                   	rex.W
+
+Code starting with the faulting instruction
+===========================================
+   0:	48 3d 01 f0 ff ff    	cmp    $0xfffffffffffff001,%rax
+   6:	73 01                	jae    0x9
+   8:	c3                   	ret
+   9:	48 8b 0d fb c8 0d 00 	mov    0xdc8fb(%rip),%rcx        # 0xdc90b
+  10:	f7 d8                	neg    %eax
+  12:	64 89 01             	mov    %eax,%fs:(%rcx)
+  15:	48                   	rex.W
+RSP: 002b:00007ffec19e3788 EFLAGS: 00000246 ORIG_RAX: 0000000000000139
+RAX: ffffffffffffffda RBX: 000056432a2797e0 RCX: 00007f7f7ead24ed
+RDX: 0000000000000000 RSI: 000056432a2782a0 RDI: 0000000000000003
+RBP: 00007ffec19e3840 R08: 0000000000000040 R09: 0000000000000008
+R10: 00007f7f7ebafb20 R11: 0000000000000246 R12: 000056432a2782a0
+R13: 0000000000000000 R14: 000056432a2797a0 R15: 000056432a2782a0
+</TASK>
+Modules linked in: rsoops(O+)
+---[ end trace 0000000000000000 ]---
+RIP: 0010:rsoops::rec_len (/usr/lib/rust-1.91/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:2114) rsoops
+Code: 90 90 90 90 90 90 90 90 90 90 90 90 90 90 53 48 83 ec 40 48 b8 00 00 00 00 00 fc ff df 40 f6 c7 03 75 1b 48 89 f9 48 c1 e9 03 <0f> b6 04 01 84 c0 75 7a 8b 07 48 83 c4 40 5b c3 cc cc cc cc 48 c7
+All code
+========
+   0:	90                   	nop
+   1:	90                   	nop
+   2:	90                   	nop
+   3:	90                   	nop
+   4:	90                   	nop
+   5:	90                   	nop
+   6:	90                   	nop
+   7:	90                   	nop
+   8:	90                   	nop
+   9:	90                   	nop
+   a:	90                   	nop
+   b:	90                   	nop
+   c:	90                   	nop
+   d:	90                   	nop
+   e:	53                   	push   %rbx
+   f:	48 83 ec 40          	sub    $0x40,%rsp
+  13:	48 b8 00 00 00 00 00 	movabs $0xdffffc0000000000,%rax
+  1a:	fc ff df 
+  1d:	40 f6 c7 03          	test   $0x3,%dil
+  21:	75 1b                	jne    0x3e
+  23:	48 89 f9             	mov    %rdi,%rcx
+  26:	48 c1 e9 03          	shr    $0x3,%rcx
+  2a:*	0f b6 04 01          	movzbl (%rcx,%rax,1),%eax		<-- trapping instruction
+  2e:	84 c0                	test   %al,%al
+  30:	75 7a                	jne    0xac
+  32:	8b 07                	mov    (%rdi),%eax
+  34:	48 83 c4 40          	add    $0x40,%rsp
+  38:	5b                   	pop    %rbx
+  39:	c3                   	ret
+  3a:	cc                   	int3
+  3b:	cc                   	int3
+  3c:	cc                   	int3
+  3d:	cc                   	int3
+  3e:	48                   	rex.W
+  3f:	c7                   	.byte 0xc7
+
+Code starting with the faulting instruction
+===========================================
+   0:	0f b6 04 01          	movzbl (%rcx,%rax,1),%eax
+   4:	84 c0                	test   %al,%al
+   6:	75 7a                	jne    0x82
+   8:	8b 07                	mov    (%rdi),%eax
+   a:	48 83 c4 40          	add    $0x40,%rsp
+   e:	5b                   	pop    %rbx
+   f:	c3                   	ret
+  10:	cc                   	int3
+  11:	cc                   	int3
+  12:	cc                   	int3
+  13:	cc                   	int3
+  14:	48                   	rex.W
+  15:	c7                   	.byte 0xc7
+RSP: 0018:ffff888006b978d0 EFLAGS: 00010246
+RAX: dffffc0000000000 RBX: 0000000000000000 RCX: 0000000000000000
+RDX: 0000000000000000 RSI: 0000000000000004 RDI: 0000000000000000
+RBP: ffff888006b97ce0 R08: ffffffffc0198043 R09: 1ffffffff8033008
+R10: dffffc0000000000 R11: fffffbfff8033009 R12: ffff8880041685c0
+R13: 0000000080000000 R14: dffffc0000000000 R15: ffff888006b97928
+FS:  00007f7f7e9aa080(0000) GS:ffff8880e2171000(0000) knlGS:0000000000000000
+CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+CR2: 0000564317fe2d40 CR3: 0000000002b17006 CR4: 0000000000372ef0
+
+#### ch14-oops-lines.txt
+# knest2 (n2-standard-4), test kernel 7.0 in vng 1.22, 2 vCPUs, 2 GB; 2026-11-29
+$ nm rsoops.ko | grep rec_len
+0000000000000010 t _RNvCshReQI46FUIl_6rsoops7rec_len
+0000000000000000 t __pfx__RNvCshReQI46FUIl_6rsoops7rec_len
+
+$ scripts/faddr2line rsoops.ko _RNvCshReQI46FUIl_6rsoops7rec_len+0x1c/0xc0
+_RNvCshReQI46FUIl_6rsoops7rec_len+0x1c/0xc0:
+_RNvCshReQI46FUIl_6rsoops7rec_len at /usr/lib/rust-1.91/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:2114
+
+$ addr2line -f -i -C -e rsoops.ko -j .text 0x2c
+rsoops::rec_len
+/usr/lib/rust-1.91/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:2114
+
+$ gdb -batch -ex 'list *(_RNvCshReQI46FUIl_6rsoops7rec_len+0x1c)' -ex 'list *(init_module+0xa0)'
+
+0x5c is in rsoops::rec_len (/usr/lib/rust-1.91/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:2114).
+2109	            (
+2110	                addr: *const () = src as *const (),
+2111	                align: usize = align_of::<T>(),
+2112	            ) => ub_checks::maybe_is_aligned(addr, align)
+2113	        );
+2114	        intrinsics::volatile_load(src)
+2115	    }
+2116	}
+2117	
+2118	/// Performs a volatile write of a memory location with the given value without reading or dropping
+0xac0 is in rsoops::__module_init::__module_init::init_module (/home/user/code/ch14-debug/oops/rsoops.rs:45).
+40	
+41	impl kernel::Module for RsOops {
+42	    fn init(_module: &'static ThisModule) -> Result<Self> {
+43	        let i = *module_parameters::index.value();
+44	        let rec = find(i);
+45	        pr_info!("record {} has length {}\n", i, rec_len(rec));
+46	        Ok(RsOops)
+47	    }
+48	}
+
+$ nm rsoops.ko | grep _RN | llvm-cxxfilt (and c++filt)
+_RNvCshReQI46FUIl_6rsoops4RECS
+  llvm-cxxfilt: rsoops::RECS
+  c++filt:      rsoops[d002e7a289cc2637]::RECS
+_RNvCshReQI46FUIl_6rsoops7rec_len
+  llvm-cxxfilt: rsoops::rec_len
+  c++filt:      rsoops[d002e7a289cc2637]::rec_len
+
+  llvm-cxxfilt: 
+  c++filt:      
+
+  llvm-cxxfilt: 
+  c++filt:      
+_RNvNtCshReQI46FUIl_6rsoops17module_parameters10___RSOOPS_8
+  llvm-cxxfilt: rsoops::module_parameters::__RSOOPS_8
+  c++filt:      rsoops[d002e7a289cc2637]::module_parameters::__RSOOPS_8
+_RNvNtCshReQI46FUIl_6rsoops17module_parameters11___RSOOPS_10
+  llvm-cxxfilt: rsoops::module_parameters::__RSOOPS_10
+  c++filt:      rsoops[d002e7a289cc2637]::module_parameters::__RSOOPS_10
+_RNvNtCshReQI46FUIl_6rsoops17module_parameters5index
+  llvm-cxxfilt: rsoops::module_parameters::index
+  c++filt:      rsoops[d002e7a289cc2637]::module_parameters::index
+
+  llvm-cxxfilt: 
+  c++filt:      
+
+  llvm-cxxfilt: 
+  c++filt:      
+_RNvNtNtCshReQI46FUIl_6rsoops13___module_init13___module_init10___RSOOPS_1
+  llvm-cxxfilt: rsoops::__module_init::__module_init::__RSOOPS_1
+  c++filt:      rsoops[d002e7a289cc2637]::__module_init::__module_init::__RSOOPS_1
+_RNvNtNtCshReQI46FUIl_6rsoops13___module_init13___module_init10___RSOOPS_3
+  llvm-cxxfilt: rsoops::__module_init::__module_init::__RSOOPS_3
+  c++filt:      rsoops[d002e7a289cc2637]::__module_init::__module_init::__RSOOPS_3
+_RNvNtNtCshReQI46FUIl_6rsoops13___module_init13___module_init10___RSOOPS_5
+  llvm-cxxfilt: rsoops::__module_init::__module_init::__RSOOPS_5
+  c++filt:      rsoops[d002e7a289cc2637]::__module_init::__module_init::__RSOOPS_5
+_RNvNtNtCshReQI46FUIl_6rsoops13___module_init13___module_init16___IS_RUST_MODULE
+  llvm-cxxfilt: rsoops::__module_init::__module_init::__IS_RUST_MODULE
+  c++filt:      rsoops[d002e7a289cc2637]::__module_init::__module_init::__IS_RUST_MODULE
+_RNvNtNtCshReQI46FUIl_6rsoops13___module_init13___module_init37___UNIQUE_ID___addressable_init_module
+  llvm-cxxfilt: rsoops::__module_init::__module_init::__UNIQUE_ID___addressable_init_module
+  c++filt:      rsoops[d002e7a289cc2637]::__module_init::__module_init::__UNIQUE_ID___addressable_init_module
+_RNvNtNtCshReQI46FUIl_6rsoops13___module_init13___module_init40___UNIQUE_ID___addressable_cleanup_module
+  llvm-cxxfilt: rsoops::__module_init::__module_init::__UNIQUE_ID___addressable_cleanup_module
+  c++filt:      rsoops[d002e7a289cc2637]::__module_init::__module_init::__UNIQUE_ID___addressable_cleanup_module
+_RNvNvNtCshReQI46FUIl_6rsoops17module_parameters1__21___rsoops_index_struct
+  llvm-cxxfilt: rsoops::module_parameters::_::__rsoops_index_struct
+  c++filt:      rsoops[d002e7a289cc2637]::module_parameters::_::__rsoops_index_struct
+_RNvXCshReQI46FUIl_6rsoopsNtB2_6RsOopsNtCsgPTuNF2M8XD_6kernel6Module4init
+  llvm-cxxfilt: <rsoops::RsOops as kernel::Module>::init
+  c++filt:      <rsoops[d002e7a289cc2637]::RsOops as kernel[c41c75101adaf253]::Module>::init
+_RNvXs_NtCsgPTuNF2M8XD_6kernel3fmtINtB4_7AdapterRmENtNtCshUrQWOlbLwf_4core3fmt7Display3fmtCshReQI46FUIl_6rsoops
+  llvm-cxxfilt: <kernel::fmt::Adapter<&u32> as core::fmt::Display>::fmt
+  c++filt:      <kernel[c41c75101adaf253]::fmt::Adapter<&u32> as core[d09d45a6be8b48c5]::fmt::Display>::fmt
+
+  llvm-cxxfilt: 
+  c++filt:      
+
+$ the KASAN report's function in uafc_unsafe, demangled
+_RNvXs4_Csfka0qLsCe2j_11uafc_unsafeNtB5_6RawBufNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter
+  llvm-cxxfilt: <uafc_unsafe::RawBuf as kernel::miscdevice::MiscDevice>::read_iter
+
+#### ch14-oops.txt
+# knest2 (n2-standard-4), test kernel 7.0 in vng 1.22, 2 vCPUs, 2 GB; 2026-11-29
+$ guest/oops.sh
+Segmentation fault
+insmod exit status 139
+[   28.061048] rsoops: loading out-of-tree module taints kernel.
+[   28.068125] Oops: general protection fault, probably for non-canonical address 0xdffffc0000000000: 0000 [#1] SMP KASAN NOPTI
+[   28.068141] KASAN: null-ptr-deref in range [0x0000000000000000-0x0000000000000007]
+[   28.068148] CPU: 0 UID: 0 PID: 779 Comm: insmod Tainted: G           O     N  7.0.0 #5 PREEMPT(lazy) 
+[   28.068154] Tainted: [O]=OOT_MODULE, [N]=TEST
+[   28.068157] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[   28.068160] RIP: 0010:_RNvCshReQI46FUIl_6rsoops7rec_len+0x1c/0xc0 [rsoops]
+[   28.068168] Code: 90 90 90 90 90 90 90 90 90 90 90 90 90 90 53 48 83 ec 40 48 b8 00 00 00 00 00 fc ff df 40 f6 c7 03 75 1b 48 89 f9 48 c1 e9 03 <0f> b6 04 01 84 c0 75 7a 8b 07 48 83 c4 40 5b c3 cc cc cc cc 48 c7
+[   28.068173] RSP: 0018:ffff888006b978d0 EFLAGS: 00010246
+[   28.068182] RAX: dffffc0000000000 RBX: 0000000000000000 RCX: 0000000000000000
+[   28.068185] RDX: 0000000000000000 RSI: 0000000000000004 RDI: 0000000000000000
+[   28.068188] RBP: ffff888006b97ce0 R08: ffffffffc0198043 R09: 1ffffffff8033008
+[   28.068191] R10: dffffc0000000000 R11: fffffbfff8033009 R12: ffff8880041685c0
+[   28.068193] R13: 0000000080000000 R14: dffffc0000000000 R15: ffff888006b97928
+[   28.068196] FS:  00007f7f7e9aa080(0000) GS:ffff8880e2171000(0000) knlGS:0000000000000000
+[   28.068199] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[   28.068202] CR2: 0000564317fe2d40 CR3: 0000000002b17006 CR4: 0000000000372ef0
+[   28.068224] Call Trace:
+[   28.068228]  <TASK>
+[   28.068232]  ? rust_helper_atomic_read_acquire+0x17/0x50
+[   28.068247]  init_module+0xa0/0xff0 [rsoops]
+[   28.068255]  do_one_initcall+0x13b/0x480
+[   28.068261]  ? __pfx_init_module+0x10/0x10 [rsoops]
+[   28.068267]  ? _raw_spin_unlock_irqrestore+0x35/0x50
+[   28.068272]  ? stack_depot_save_flags+0x731/0x800
+[   28.068278]  ? kasan_save_track+0x4f/0x80
+[   28.068283]  ? kasan_save_track+0x3e/0x80
+[   28.068287]  ? __kasan_kmalloc+0x72/0x90
+[   28.068291]  ? do_init_module+0x61/0x700
+[   28.068294]  ? __se_sys_finit_module+0x378/0x570
+[   28.068299]  ? do_syscall_64+0x143/0xf80
+[   28.068304]  ? entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[   28.068316]  ? kasan_unpoison+0x48/0x70
+[   28.068321]  ? __asan_register_globals+0x59/0x80
+[   28.068328]  do_init_module+0x23e/0x700
+[   28.068334]  __se_sys_finit_module+0x378/0x570
+[   28.068345]  do_syscall_64+0x143/0xf80
+[   28.068349]  ? entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[   28.068353]  ? clear_bhb_loop+0x40/0x90
+[   28.068357]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[   28.068361] RIP: 0033:0x7f7f7ead24ed
+[   28.068365] Code: ff c3 66 2e 0f 1f 84 00 00 00 00 00 90 f3 0f 1e fa 48 89 f8 48 89 f7 48 89 d6 48 89 ca 4d 89 c2 4d 89 c8 4c 8b 4c 24 08 0f 05 <48> 3d 01 f0 ff ff 73 01 c3 48 8b 0d fb c8 0d 00 f7 d8 64 89 01 48
+[   28.068368] RSP: 002b:00007ffec19e3788 EFLAGS: 00000246 ORIG_RAX: 0000000000000139
+[   28.068373] RAX: ffffffffffffffda RBX: 000056432a2797e0 RCX: 00007f7f7ead24ed
+[   28.068376] RDX: 0000000000000000 RSI: 000056432a2782a0 RDI: 0000000000000003
+[   28.068378] RBP: 00007ffec19e3840 R08: 0000000000000040 R09: 0000000000000008
+[   28.068381] R10: 00007f7f7ebafb20 R11: 0000000000000246 R12: 000056432a2782a0
+[   28.068384] R13: 0000000000000000 R14: 000056432a2797a0 R15: 000056432a2782a0
+[   28.068390]  </TASK>
+[   28.068392] Modules linked in: rsoops(O+)
+[   28.068398] ---[ end trace 0000000000000000 ]---
+[   28.068401] RIP: 0010:_RNvCshReQI46FUIl_6rsoops7rec_len+0x1c/0xc0 [rsoops]
+[   28.068406] Code: 90 90 90 90 90 90 90 90 90 90 90 90 90 90 53 48 83 ec 40 48 b8 00 00 00 00 00 fc ff df 40 f6 c7 03 75 1b 48 89 f9 48 c1 e9 03 <0f> b6 04 01 84 c0 75 7a 8b 07 48 83 c4 40 5b c3 cc cc cc cc 48 c7
+[   28.068409] RSP: 0018:ffff888006b978d0 EFLAGS: 00010246
+[   28.068413] RAX: dffffc0000000000 RBX: 0000000000000000 RCX: 0000000000000000
+[   28.068416] RDX: 0000000000000000 RSI: 0000000000000004 RDI: 0000000000000000
+[   28.068418] RBP: ffff888006b97ce0 R08: ffffffffc0198043 R09: 1ffffffff8033008
+[   28.068421] R10: dffffc0000000000 R11: fffffbfff8033009 R12: ffff8880041685c0
+[   28.068424] R13: 0000000080000000 R14: dffffc0000000000 R15: ffff888006b97928
+[   28.068426] FS:  00007f7f7e9aa080(0000) GS:ffff8880e2171000(0000) knlGS:0000000000000000
+[   28.068429] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[   28.068432] CR2: 0000564317fe2d40 CR3: 0000000002b17006 CR4: 0000000000372ef0
+rsoops 32768 1 - Loading 0xffffffffc0211000 (O+)
+
+#### ch14-uaf-arc.txt
+# knest2 (n2-standard-4), test kernel 7.0 in vng 1.22, 2 vCPUs, 2 GB; 2026-11-29
+$ guest/kasan.sh uaf-c/uafc_arc.ko /dev/uafc_arc
+== trigger: read after the other file was closed
+0000000   h   e   l   l   o       f   r   o   m       u   a   f   c   _
+0000016   a   r   c  \n
+0000020
+
+== dmesg
+
+#### ch14-uaf-c-kasan.txt
+# knest2 (n2-standard-4), test kernel 7.0 in vng 1.22, 2 vCPUs, 2 GB; 2026-11-29
+$ guest/kasan.sh uaf-c/uafc.ko /dev/uafc
+== trigger: read after the other file was closed
+0000000  \r 003  \0  \0 250  \0 264 001   o   m       u   a   f   c  \n
+0000016  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0
+*
+0000064
+
+== dmesg
+[   27.902638] ==================================================================
+[   27.902649] BUG: KASAN: slab-use-after-free in uafc_read+0x5f/0x80 [uafc]
+[   27.902684] Read of size 8 at addr ffff8880034dc400 by task head/782
+
+[   27.902715] CPU: 1 UID: 0 PID: 782 Comm: head Tainted: G           O     N  7.0.0 #5 PREEMPT(lazy) 
+[   27.902725] Tainted: [O]=OOT_MODULE, [N]=TEST
+[   27.902727] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[   27.902731] Call Trace:
+[   27.902735]  <TASK>
+[   27.902739]  dump_stack_lvl+0x67/0x90
+[   27.902758]  print_report+0x171/0x7f0
+[   27.902766]  ? __virt_addr_valid+0x178/0x360
+[   27.902773]  ? __virt_addr_valid+0x30e/0x360
+[   27.902781]  ? uafc_read+0x5f/0x80 [uafc]
+[   27.902787]  kasan_report+0x15e/0x1a0
+[   27.902794]  ? uafc_read+0x5f/0x80 [uafc]
+[   27.902804]  uafc_read+0x5f/0x80 [uafc]
+[   27.902812]  vfs_read+0x160/0x990
+[   27.902827]  ksys_read+0xbb/0x170
+[   27.902836]  do_syscall_64+0x143/0xf80
+[   27.902844]  ? entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[   27.902849]  ? clear_bhb_loop+0x40/0x90
+[   27.902857]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[   27.902862] RIP: 0033:0x7f0962583cf1
+[   27.902867] Code: 00 48 8b 15 29 81 0e 00 f7 d8 64 89 02 b8 ff ff ff ff eb bd e8 00 c4 01 00 f3 0f 1e fa 80 3d 55 03 0f 00 00 74 13 31 c0 0f 05 <48> 3d 00 f0 ff ff 77 4f c3 66 0f 1f 44 00 00 55 48 89 e5 48 83 ec
+[   27.902872] RSP: 002b:00007ffcba879698 EFLAGS: 00000246 ORIG_RAX: 0000000000000000
+[   27.902886] RAX: ffffffffffffffda RBX: 0000000000000040 RCX: 00007f0962583cf1
+[   27.902890] RDX: 0000000000000040 RSI: 00007ffcba879720 RDI: 0000000000000000
+[   27.902893] RBP: 00007ffcba8796c0 R08: 0000556432e3d277 R09: 0000000000000000
+[   27.902897] R10: 0000556432e3d265 R11: 0000000000000246 R12: 0000000000000040
+[   27.902900] R13: 00007ffcba879720 R14: 0000000000000000 R15: 0000556432e3df8c
+[   27.902912]  </TASK>
+
+[   27.902938] Allocated by task 781:
+[   27.902949]  kasan_save_track+0x3e/0x80
+[   27.902956]  __kasan_kmalloc+0x72/0x90
+[   27.902963]  uafc_open+0x5b/0xe0 [uafc]
+[   27.902970]  misc_open+0x289/0x2e0
+[   27.902977]  chrdev_open+0x3ad/0x490
+[   27.902983]  do_dentry_open+0x3e7/0x1100
+[   27.902990]  vfs_open+0x3b/0x2c0
+[   27.902996]  path_openat+0x2084/0x2710
+[   27.903002]  do_file_open+0x19d/0x370
+[   27.903009]  do_sys_openat2+0x98/0x100
+[   27.903016]  __x64_sys_openat+0xf8/0x130
+[   27.903022]  do_syscall_64+0x143/0xf80
+[   27.903029]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
+
+[   27.903038] Freed by task 781:
+[   27.903043]  kasan_save_track+0x3e/0x80
+[   27.903049]  kasan_save_free_info+0x40/0x50
+[   27.903061]  __kasan_slab_free+0x3a/0x60
+[   27.903068]  kfree+0x136/0x4e0
+[   27.903074]  uafc_release+0x38/0x50 [uafc]
+[   27.903081]  __fput+0x31c/0x7a0
+[   27.903088]  fput_close_sync+0x96/0x110
+[   27.903094]  __x64_sys_close+0x80/0xc0
+[   27.903101]  do_syscall_64+0x143/0xf80
+[   27.903108]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
+
+[   27.903117] The buggy address belongs to the object at ffff8880034dc400
+                which belongs to the cache kmalloc-96 of size 96
+[   27.903123] The buggy address is located 0 bytes inside of
+                freed 96-byte region [ffff8880034dc400, ffff8880034dc460)
+
+[   27.903133] The buggy address belongs to the physical page:
+[   27.903139] page: refcount:0 mapcount:0 mapping:0000000000000000 index:0x0 pfn:0x34dc
+[   27.903145] flags: 0x80000000000000(node=0|zone=1)
+[   27.903152] page_type: f5(slab)
+[   27.903159] raw: 0080000000000000 ffff888001041280 dead000000000100 dead000000000122
+[   27.903165] raw: 0000000000000000 0000000000200020 00000000f5000000 0000000000000000
+[   27.903170] page dumped because: kasan: bad access detected
+
+[   27.903177] Memory state around the buggy address:
+[   27.903182]  ffff8880034dc300: fa fb fb fb fb fb fb fb fb fb fb fb fc fc fc fc
+[   27.903188]  ffff8880034dc380: 00 00 00 00 00 00 00 00 00 00 00 fc fc fc fc fc
+[   27.903193] >ffff8880034dc400: fa fb fb fb fb fb fb fb fb fb fb fb fc fc fc fc
+[   27.903197]                    ^
+[   27.903202]  ffff8880034dc480: 00 00 00 00 00 00 00 00 00 00 00 fc fc fc fc fc
+[   27.903206]  ffff8880034dc500: 00 00 00 00 00 00 00 00 00 00 00 fc fc fc fc fc
+[   27.903209] ==================================================================
+[   27.903341] Disabling lock debugging due to kernel taint
+
+#### ch14-uaf-unsafe-kasan.txt
+# knest2 (n2-standard-4), test kernel 7.0 in vng 1.22, 2 vCPUs, 2 GB; 2026-11-29
+$ guest/kasan.sh uaf-unsafe/uafc_unsafe.ko /dev/uafc_unsafe
+== trigger: read after the other file was closed
+0000000 200   " 032 002 200 210 377 377 016 003  \0  \0 250  \0 326 001
+0000016   u   n   s   a   f   e  \n
+0000023
+
+== dmesg
+[   28.095566] ==================================================================
+[   28.095576] BUG: KASAN: slab-use-after-free in _RNvXs4_Csfka0qLsCe2j_11uafc_unsafeNtB5_6RawBufNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter+0xcd/0x300 [uafc_unsafe]
+[   28.095595] Read of size 8 at addr ffff8880034b5dc0 by task head/783
+
+[   28.095639] CPU: 0 UID: 0 PID: 783 Comm: head Tainted: G           O     N  7.0.0 #5 PREEMPT(lazy) 
+[   28.095654] Tainted: [O]=OOT_MODULE, [N]=TEST
+[   28.095656] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[   28.095660] Call Trace:
+[   28.095664]  <TASK>
+[   28.095667]  dump_stack_lvl+0x67/0x90
+[   28.095683]  print_report+0x171/0x7f0
+[   28.095692]  ? __virt_addr_valid+0x178/0x360
+[   28.095698]  ? __virt_addr_valid+0x30e/0x360
+[   28.095706]  ? _RNvXs4_Csfka0qLsCe2j_11uafc_unsafeNtB5_6RawBufNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter+0xcd/0x300 [uafc_unsafe]
+[   28.095714]  kasan_report+0x15e/0x1a0
+[   28.095722]  ? _RNvXs4_Csfka0qLsCe2j_11uafc_unsafeNtB5_6RawBufNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter+0xcd/0x300 [uafc_unsafe]
+[   28.095733]  _RNvXs4_Csfka0qLsCe2j_11uafc_unsafeNtB5_6RawBufNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter+0xcd/0x300 [uafc_unsafe]
+[   28.095743]  _RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCsfka0qLsCe2j_11uafc_unsafe6RawBufE9read_iterB14_+0x6a/0x180 [uafc_unsafe]
+[   28.095750]  ? finish_task_switch+0x6a0/0x740
+[   28.095756]  ? __asan_memset+0x22/0x50
+[   28.095762]  vfs_read+0x695/0x990
+[   28.095778]  ksys_read+0xbb/0x170
+[   28.095786]  do_syscall_64+0x143/0xf80
+[   28.095795]  ? entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[   28.095800]  ? clear_bhb_loop+0x40/0x90
+[   28.095807]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[   28.095812] RIP: 0033:0x7f66bcc41cf1
+[   28.095817] Code: 00 48 8b 15 29 81 0e 00 f7 d8 64 89 02 b8 ff ff ff ff eb bd e8 00 c4 01 00 f3 0f 1e fa 80 3d 55 03 0f 00 00 74 13 31 c0 0f 05 <48> 3d 00 f0 ff ff 77 4f c3 66 0f 1f 44 00 00 55 48 89 e5 48 83 ec
+[   28.095821] RSP: 002b:00007fff6f0142d8 EFLAGS: 00000246 ORIG_RAX: 0000000000000000
+[   28.095831] RAX: ffffffffffffffda RBX: 0000000000000040 RCX: 00007f66bcc41cf1
+[   28.095833] RDX: 0000000000000040 RSI: 00007fff6f014360 RDI: 0000000000000000
+[   28.095836] RBP: 00007fff6f014300 R08: 000055c8837fe277 R09: 0000000000000000
+[   28.095837] R10: 000055c8837fe265 R11: 0000000000000246 R12: 0000000000000040
+[   28.095839] R13: 00007fff6f014360 R14: 0000000000000000 R15: 000055c8837fef8c
+[   28.095845]  </TASK>
+
+[   28.095861] Allocated by task 782:
+[   28.095868]  kasan_save_track+0x3e/0x80
+[   28.095872]  __kasan_kmalloc+0x72/0x90
+[   28.095876]  __kmalloc_node_track_caller_noprof+0x268/0x5d0
+[   28.095881]  krealloc_node_align_noprof+0x14f/0x340
+[   28.095885]  _RNvYNtNtNtCsgPTuNF2M8XD_6kernel5alloc9allocator7KmallocNtB6_9Allocator5allocCsfka0qLsCe2j_11uafc_unsafe+0x45/0xe2 [uafc_unsafe]
+[   28.095889]  _RNvXs4_Csfka0qLsCe2j_11uafc_unsafeNtB5_6RawBufNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice4open+0xc3/0x350 [uafc_unsafe]
+[   28.095898]  _RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCsfka0qLsCe2j_11uafc_unsafe6RawBufE4openB14_+0x69/0x100 [uafc_unsafe]
+[   28.095903]  misc_open+0x289/0x2e0
+[   28.095907]  chrdev_open+0x3ad/0x490
+[   28.095911]  do_dentry_open+0x3e7/0x1100
+[   28.095914]  vfs_open+0x3b/0x2c0
+[   28.095918]  path_openat+0x2084/0x2710
+[   28.095921]  do_file_open+0x19d/0x370
+[   28.095926]  do_sys_openat2+0x98/0x100
+[   28.095929]  __x64_sys_openat+0xf8/0x130
+[   28.095933]  do_syscall_64+0x143/0xf80
+[   28.095937]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
+
+[   28.095942] Freed by task 782:
+[   28.095944]  kasan_save_track+0x3e/0x80
+[   28.095948]  kasan_save_free_info+0x40/0x50
+[   28.095951]  __kasan_slab_free+0x3a/0x60
+[   28.095955]  kfree+0x136/0x4e0
+[   28.095958]  krealloc_node_align_noprof+0x1f8/0x340
+[   28.095961]  _RNvYNtNtNtCsgPTuNF2M8XD_6kernel5alloc9allocator7KmallocNtB6_9Allocator4freeCsfka0qLsCe2j_11uafc_unsafe+0x44/0xf0 [uafc_unsafe]
+[   28.095966]  _RNvXs4_Csfka0qLsCe2j_11uafc_unsafeNtB5_6RawBufNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice7release+0x86/0x1c0 [uafc_unsafe]
+[   28.095970]  _RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCsfka0qLsCe2j_11uafc_unsafe6RawBufE7releaseB14_+0x51/0x100 [uafc_unsafe]
+[   28.095974]  __fput+0x31c/0x7a0
+[   28.095978]  fput_close_sync+0x96/0x110
+[   28.095982]  __x64_sys_close+0x80/0xc0
+[   28.095985]  do_syscall_64+0x143/0xf80
+[   28.095989]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
+
+[   28.095994] The buggy address belongs to the object at ffff8880034b5d80
+                which belongs to the cache kmalloc-96 of size 96
+[   28.095998] The buggy address is located 64 bytes inside of
+                freed 96-byte region [ffff8880034b5d80, ffff8880034b5de0)
+
+[   28.096003] The buggy address belongs to the physical page:
+[   28.096007] page: refcount:0 mapcount:0 mapping:0000000000000000 index:0xffff8880034b5e00 pfn:0x34b5
+[   28.096011] flags: 0x80000000000200(workingset|node=0|zone=1)
+[   28.096015] page_type: f5(slab)
+[   28.096019] raw: 0080000000000200 ffff888001041280 ffffea0000085e10 ffff8880010401c8
+[   28.096022] raw: ffff8880034b5e00 000000000020001c 00000000f5000000 0000000000000000
+[   28.096024] page dumped because: kasan: bad access detected
+
+[   28.096029] Memory state around the buggy address:
+[   28.096031]  ffff8880034b5c80: fa fb fb fb fb fb fb fb fb fb fb fb fc fc fc fc
+[   28.096034]  ffff8880034b5d00: fa fb fb fb fb fb fb fb fb fb fb fb fc fc fc fc
+[   28.096037] >ffff8880034b5d80: fa fb fb fb fb fb fb fb fb fb fb fb fc fc fc fc
+[   28.096039]                                            ^
+[   28.096041]  ffff8880034b5e00: fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc
+[   28.096044]  ffff8880034b5e80: fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc
+[   28.096046] ==================================================================
+[   28.096301] Disabling lock debugging due to kernel taint
+
+######## /usr/bin/time ./vm.sh guest/bootcheck.sh (book: wall 31.33 s)
+Linux virtme-ng 7.0.0 #5 SMP PREEMPT_DYNAMIC Sun Nov 29 04:41:05 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+virtme_hostname=virtme-ng nr_open=1048576 virtme_link_mods=/home/user/kernel/linux-7.0/.virtme_mods/lib/modules/0.0.0 virtme_rw_overlay0=/etc virtme_rw_overlay1=/lib virtme_rw_overlay2=/home virtme_rw_overlay3=/opt virtme_rw_overlay4=/srv virtme_rw_overlay5=/usr virtme_rw_overlay6=/var console=ttyS0 earlyprintk=serial,ttyS0,115200 quiet loglevel=0 panic=-1 virtme.exec=`S0RJUj0vaG9tZS9JMDc0NTYwL2tlcm5lbC9saW51eC03LjAgZ3Vlc3QvYm9vdGNoZWNrLnNo` virtme_chdir=home/user/code/ch14-debug rootfstype=9p rootflags=version=9p2000.L,trans=virtio,access=any raid=noautodetect ro quiet loglevel=0 init=/usr/lib/python3/dist-packages/virtme/guest/virtme-init
+2
+modprobe rnull_mod: ok
+modprobe null_blk: ok
+modprobe brd: ok
+modprobe ax88796b_rust: ok
+modprobe rust_minimal: ok
+Module                  Size  Used by
+rust_minimal           24576  0
+ax88796b_rust          20480  0
+brd                    28672  0
+null_blk              122880  0
+rnull_mod              94208  0
+nodev	binder
+[    0.187713] rcu: 	RCU lockdep checking is enabled.
+[    0.222027] ... MAX_LOCKDEP_SUBCLASSES:  8
+[    0.222033] ... MAX_LOCKDEP_KEYS:        8192
+[    0.222039] ... MAX_LOCKDEP_ENTRIES:     32768
+[    0.222041] ... MAX_LOCKDEP_CHAINS:      65536
+[    0.979513] Initialise system trusted keyrings
+[   18.459900] rust_binder: Loaded Rust Binder.
+[   18.668699]     # Subtest: rust_kernel_str
+[   18.674320] # rust_kernel_str: pass:7 fail:0 skip:0 total:7
+[   18.674347] ok 1 rust_kernel_str
+[   18.674417]     # Subtest: rust_kernel_kunit
+[   18.674795]     # rust_test_kunit_example_test.speed: normal
+[   18.674810]     ok 1 rust_test_kunit_example_test
+[   18.675218]     # rust_test_kunit_in_kunit_test.speed: normal
+[   18.675233]     ok 2 rust_test_kunit_in_kunit_test
+[   18.675595]     # rust_test_kunit_always_disabled_test.speed: normal
+[   18.675610]     ok 3 rust_test_kunit_always_disabled_test # SKIP 
+[   18.675623] # rust_kernel_kunit: pass:2 fail:0 skip:1 total:3
+[   18.675647] ok 2 rust_kernel_kunit
+[   18.675727]     # Subtest: rust_kernel_bitmap
+wall 30.79 s
+######## scripts/faddr2line rsoops.ko init_module+0xa0/0xff0
+skipping init_module address at 0xb0 due to size mismatch (0xff0 != 0x1a6)
+no match for init_module+0xa0/0xff0
+
+######## stock kernel: ubuntu-kprobes.sh inside vng -r /boot/vmlinuz-7.0.0-44-generic (instead of an e2 kmod VM), tracefs mounted first
+# virtme-ng, 7.0.0-44-generic, 2026-11-29
+$ ./ubuntu-bpftrace.sh
+Skipping BTF generation for uafc_arc.ko due to unavailability of vmlinux
+7.0.0-44-generic
+ftrace sees 0 uafc_arc functions
+stdin:1-2: WARNING: _RNvXs2_Cs1xttO2MBSbE_8uafc_arcNtB5_7UafFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter is not traceable (either non-existing, inlined, or marked as "notrace"); attaching to it will likely fail
+stdin:2-3: WARNING: _RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCs1xttO2MBSbE_8uafc_arc7UafFileE9read_iterB14_ is not traceable (either non-existing, inlined, or marked as "notrace"); attaching to it will likely fail
+Attaching 2 probes...
+cannot attach kprobe, Invalid argument
+ERROR: Error attaching probe: 'kretprobe:_RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCs1xttO2MBSbE_8uafc_arc7UafFileE9read_iterB14_'
+
+$ sudo tail -3 /sys/kernel/tracing/error_log
+[   29.990393] trace_kprobe: error: Event name is too long
+  Command: r:kprobes/r__RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCs1xttO2MBSbE_8uafc_arc7UafFileE9read_iterB14__0_2_bcc_493 _RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCs1xttO2MBSbE_8uafc_arc7UafFileE9read_iterB14_
+                     ^
+
+$ ./ubuntu-kprobe-debug.sh
+== p:rk _RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCs1xttO2MBSbE_8uafc_arc7UafFileE9read_iterB14_
+sh: 1: echo: echo: I/O error
+== r:rk _RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCs1xttO2MBSbE_8uafc_arc7UafFileE9read_iterB14_
+sh: 1: echo: echo: I/O error
+== p:rk _RNvXs2_Cs1xttO2MBSbE_8uafc_arcNtB5_7UafFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter
+sh: 1: echo: echo: I/O error
+== r:rk _RNvXs2_Cs1xttO2MBSbE_8uafc_arcNtB5_7UafFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter
+sh: 1: echo: echo: I/O error
+== p:rk uafc_arc:_RNvXs2_Cs1xttO2MBSbE_8uafc_arcNtB5_7UafFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter
+sh: 1: echo: echo: I/O error
+== p:rk 0xffffffffc05a6410
+sh: 1: echo: echo: I/O error
+== p:ck misc_open (a C function, for comparison)
+ok
+== error_log
+[   43.291175] trace_kprobe: error: Failed to register probe event
+  Command: p:rk _RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCs1xttO2MBSbE_8uafc_arc7UafFileE9read_iterB14_
+                ^
+[   43.473165] trace_kprobe: error: Failed to register probe event
+  Command: r:rk _RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCs1xttO2MBSbE_8uafc_arc7UafFileE9read_iterB14_
+                ^
+[   43.654648] trace_kprobe: error: Failed to register probe event
+  Command: p:rk _RNvXs2_Cs1xttO2MBSbE_8uafc_arcNtB5_7UafFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter
+                ^
+[   43.843338] trace_kprobe: error: Failed to register probe event
+  Command: r:rk _RNvXs2_Cs1xttO2MBSbE_8uafc_arcNtB5_7UafFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter
+                ^
+[   44.420668] trace_kprobe: error: Failed to register probe event
+  Command: p:rk uafc_arc:_RNvXs2_Cs1xttO2MBSbE_8uafc_arcNtB5_7UafFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter
+                ^
+[   44.605203] trace_kprobe: error: Failed to register probe event
+  Command: p:rk 0xffffffffc05a6410
+                ^
+
+$ sudo dmesg | grep trace_kprobe | tail -6
+[   43.291111] trace_kprobe: Could not probe notrace function _RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCs1xttO2MBSbE_8uafc_arc7UafFileE9read_iterB14_ [uafc_arc]
+[   43.473102] trace_kprobe: Could not probe notrace function _RNvMs2_NtCsgPTuNF2M8XD_6kernel10miscdeviceINtB5_16MiscdeviceVTableNtCs1xttO2MBSbE_8uafc_arc7UafFileE9read_iterB14_ [uafc_arc]
+[   43.654582] trace_kprobe: Could not probe notrace function _RNvXs2_Cs1xttO2MBSbE_8uafc_arcNtB5_7UafFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter [uafc_arc]
+[   43.843275] trace_kprobe: Could not probe notrace function _RNvXs2_Cs1xttO2MBSbE_8uafc_arcNtB5_7UafFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter [uafc_arc]
+[   44.420607] trace_kprobe: Could not probe notrace function _RNvXs2_Cs1xttO2MBSbE_8uafc_arcNtB5_7UafFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter [uafc_arc]
+[   44.605142] trace_kprobe: Could not probe notrace function _RNvXs2_Cs1xttO2MBSbE_8uafc_arcNtB5_7UafFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice9read_iter [uafc_arc]
+
+$ grep KPROBE_EVENTS_ON_NOTRACE /boot/config-$(uname -r)
+# CONFIG_KPROBE_EVENTS_ON_NOTRACE is not set
+(uafc_arc unloaded)

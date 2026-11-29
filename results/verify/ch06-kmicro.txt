@@ -1,0 +1,263 @@
+# kmicro (e2-micro, 2 shared vCPUs, 1 GB + 2 GB swap, us-central1-a, free tier), Ubuntu 24.04, created with free-vm.sh kmicro, setup-vm.sh kmicro, rust-kernel.sh kmicro; kernel 7.0.0-44-generic; 2026-11-29; ~/chrun.sh ch06-locks (clean build.sh timed, run.sh), then bench.sh, perf.sh, a CPU-throttle probe (~/throttle.sh: the same python loop 24 times), and perf.sh again after ~2 min idle. e2-micro throttles to ~1/8 of a core after ~9 s of sustained CPU (see log throttle): bench and perf numbers below are mostly throttled
+######## log: ch06
+## build.sh (clean, timed)
+nolock plain: does not build, errors in nolock/plain.log
+nolock refcell: does not build, errors in nolock/refcell.log
+nolock static: does not build, errors in nolock/static.log
+-rw-rw-r-- 1 user user 986176 Nov 29 07:57 rlog/rlog6-mutex.ko
+-rw-rw-r-- 1 user user 988752 Nov 29 07:57 rlog/rlog6-spin.ko
+-rwxrwxr-x 2 user user 601488 Nov 29 07:57 tools/target/release/rlogbench
+-rwxrwxr-x 2 user user 577576 Nov 29 07:57 tools/target/release/rlogstress
+build.sh: 16.41 s wall, 219804 KB max RSS
+## run.sh
+== nolock attempt: plain
+error[E0596]: cannot borrow data in dereference of `Arc<Shared>` as mutable
+  --> rlog6_nolock.rs:69:9
+   |
+69 |         me.shared.ring.push(rec);
+   |         ^^^^^^^^^^^^^^ cannot borrow as mutable
+   |
+   = help: trait `DerefMut` is required to modify through a dereference, but it is not implemented for `Arc<Shared>`
+
+error: aborting due to 1 previous error
+== nolock attempt: refcell
+error[E0277]: `RefCell<Ring>` cannot be shared between threads safely
+  --> rlog6_nolock.rs:53:16
+   |
+53 |     type Ptr = KBox<Self>;
+   |                ^^^^^^^^^^ `RefCell<Ring>` cannot be shared between threads safely
+   |
+   = help: within `Shared`, the trait `Sync` is not implemented for `RefCell<Ring>`
+   = note: if you want to do aliasing and mutation between multiple threads, use `std::sync::RwLock` instead
+note: required because it appears within the type `Shared`
+  --> rlog6_nolock.rs:39:8
+   |
+39 | struct Shared {
+   |        ^^^^^^
+   = note: required for `Arc<Shared>` to implement `Sync`
+note: required because it appears within the type `RlogFile`
+  --> rlog6_nolock.rs:46:8
+   |
+46 | struct RlogFile {
+   |        ^^^^^^^^
+   = note: required for `Box<RlogFile, Kmalloc>` to implement `Sync`
+note: required by a bound in `kernel::miscdevice::MiscDevice::Ptr`
+  --> /build/linux-hwe-7.0-mbPsIk/linux-hwe-7.0-7.0.0/rust/kernel/miscdevice.rs:116:5
+
+error: aborting due to 1 previous error
+== nolock attempt: static
+error[E0133]: use of mutable static is unsafe and requires unsafe block
+  --> rlog6_nolock.rs:73:9
+   |
+73 |         RING.push(rec);
+   |         ^^^^ use of mutable static
+   |
+   = note: mutable statics can be mutated by multiple threads: aliasing violations or data races will cause undefined behavior
+
+error: aborting due to 1 previous error
+== lock debugging in this kernel
+CONFIG_LOCKDEP_SUPPORT=y
+# CONFIG_PROVE_LOCKING is not set
+# CONFIG_DEBUG_ATOMIC_SLEEP is not set
+== rlog6-mutex
+[  189.597049] rlog6: loaded, ring lock: mutex
+0 1795939053.571931966 5498 one
+pos:	0
+flags:	0100002
+mnt_id:	28
+ino:	463
+rlog_writes:	2
+rlog_reads:	1
+rlog_lost:	0
+writers 4 x 50000 = 200000 written; read 58475; lost (gaps in seq) 141525; bad or out of order 0
+-- bad buffers: the record is gone after a faulting read
+buffer at 0x10: read = -1, Bad address (os error 14)
+16 mapped bytes, then a hole: read = 0
+  the first 16 bytes now hold "\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
+good buffer: read = 0
+good buffer again: read = 0
+[  190.026190] rlog6: unloading: 200003 written, 141525 overwritten
+== rlog6-spin
+[  190.105696] rlog6: loaded, ring lock: spinlock
+0 1795939054.073460468 5534 one
+pos:	0
+flags:	0100002
+mnt_id:	28
+ino:	465
+rlog_writes:	2
+rlog_reads:	1
+rlog_lost:	0
+writers 4 x 50000 = 200000 written; read 83102; lost (gaps in seq) 116898; bad or out of order 0
+-- bad buffers: the record is gone after a faulting read
+buffer at 0x10: read = -1, Bad address (os error 14)
+16 mapped bytes, then a hole: read = 0
+  the first 16 bytes now hold "\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
+good buffer: read = 0
+good buffer again: read = 0
+[  190.584133] rlog6: unloading: 200003 written, 116898 overwritten
+run.sh: 11.08 s wall
+## memory after
+               total        used        free      shared  buff/cache   available
+Mem:             953         326         123           0         613         627
+Swap:           2047           4        2043
+VRUN rc=0 secs=28
+######## log: ch06-bench
+# 7.0.0-44-generic 2 CPUs model name	: Intel(R) Xeon(R) CPU @ 2.20GHz
+null run 1 cyclictest_max_us 175 writers 1 size 64 secs 5.00 writes 5250045 per_sec 1049931 user_ms 2671 sys_ms 2328 vcsw 2 ivcsw 34
+null run 2 cyclictest_max_us 147 writers 1 size 64 secs 5.00 writes 5242106 per_sec 1048342 user_ms 2658 sys_ms 2340 vcsw 2 ivcsw 48
+null run 3 cyclictest_max_us 177 writers 1 size 64 secs 5.09 writes 1537058 per_sec 301797 user_ms 2749 sys_ms 2342 vcsw 2 ivcsw 25
+null run 4 cyclictest_max_us 219155 writers 1 size 64 secs 5.00 writes 526549 per_sec 105303 user_ms 2691 sys_ms 2302 vcsw 2 ivcsw 83
+null run 5 cyclictest_max_us 129 writers 1 size 64 secs 5.16 writes 855971 per_sec 165835 user_ms 2832 sys_ms 2327 vcsw 2 ivcsw 27
+null run 1 cyclictest_max_us 157 writers 2 size 64 secs 5.16 writes 1002411 per_sec 194082 user_ms 4568 sys_ms 4724 vcsw 2 ivcsw 242
+null run 2 cyclictest_max_us 188 writers 2 size 64 secs 5.16 writes 1061672 per_sec 205593 user_ms 4937 sys_ms 5386 vcsw 3 ivcsw 80
+null run 3 cyclictest_max_us 129 writers 2 size 64 secs 5.16 writes 1036491 per_sec 200721 user_ms 4466 sys_ms 4851 vcsw 4 ivcsw 303
+null run 4 cyclictest_max_us 218759 writers 2 size 64 secs 5.16 writes 1078252 per_sec 208939 user_ms 4892 sys_ms 5425 vcsw 2 ivcsw 84
+null run 5 cyclictest_max_us 10873 writers 2 size 64 secs 5.17 writes 1052427 per_sec 203536 user_ms 4845 sys_ms 4781 vcsw 3 ivcsw 138
+null run 1 cyclictest_max_us 218695 writers 4 size 64 secs 5.44 writes 1261903 per_sec 231996 user_ms 5292 sys_ms 5582 vcsw 7 ivcsw 276
+null run 2 cyclictest_max_us 118 writers 4 size 64 secs 5.17 writes 1114495 per_sec 215603 user_ms 4396 sys_ms 4502 vcsw 6 ivcsw 495
+null run 3 cyclictest_max_us 219514 writers 4 size 64 secs 5.02 writes 830145 per_sec 165529 user_ms 4520 sys_ms 4723 vcsw 4 ivcsw 216
+null run 4 cyclictest_max_us 311 writers 4 size 64 secs 5.43 writes 1133272 per_sec 208520 user_ms 5260 sys_ms 5570 vcsw 10 ivcsw 290
+null run 5 cyclictest_max_us 219235 writers 4 size 64 secs 5.18 writes 928132 per_sec 179070 user_ms 4868 sys_ms 5236 vcsw 9 ivcsw 313
+mutex run 1 cyclictest_max_us 148 writers 1 size 64 secs 5.18 writes 653226 per_sec 126009 user_ms 2279 sys_ms 2903 vcsw 2 ivcsw 37
+mutex run 2 cyclictest_max_us 218894 writers 1 size 64 secs 5.17 writes 616621 per_sec 119218 user_ms 2087 sys_ms 3083 vcsw 2 ivcsw 28
+mutex run 3 cyclictest_max_us 187703 writers 1 size 64 secs 5.16 writes 640203 per_sec 124042 user_ms 2180 sys_ms 2979 vcsw 2 ivcsw 37
+mutex run 4 cyclictest_max_us 147174 writers 1 size 64 secs 5.17 writes 649073 per_sec 125440 user_ms 2135 sys_ms 3038 vcsw 2 ivcsw 25
+mutex run 5 cyclictest_max_us 54931 writers 1 size 64 secs 5.17 writes 666706 per_sec 129010 user_ms 2196 sys_ms 2970 vcsw 2 ivcsw 34
+mutex run 1 cyclictest_max_us 220466 writers 2 size 64 secs 5.00 writes 571353 per_sec 114221 user_ms 3164 sys_ms 4798 vcsw 2 ivcsw 157
+mutex run 2 cyclictest_max_us 102893 writers 2 size 64 secs 5.16 writes 902477 per_sec 174862 user_ms 4005 sys_ms 6296 vcsw 2 ivcsw 102
+mutex run 3 cyclictest_max_us 43698 writers 2 size 64 secs 5.17 writes 827783 per_sec 160089 user_ms 3396 sys_ms 5483 vcsw 3 ivcsw 230
+mutex run 4 cyclictest_max_us 16968 writers 2 size 64 secs 5.16 writes 930734 per_sec 180327 user_ms 3995 sys_ms 6316 vcsw 2 ivcsw 85
+mutex run 5 cyclictest_max_us 141 writers 2 size 64 secs 5.17 writes 959129 per_sec 185566 user_ms 3778 sys_ms 6556 vcsw 2 ivcsw 76
+mutex run 1 cyclictest_max_us 202 writers 4 size 64 secs 5.18 writes 1043008 per_sec 201268 user_ms 3969 sys_ms 6391 vcsw 7 ivcsw 324
+mutex run 2 cyclictest_max_us 181881 writers 4 size 64 secs 5.17 writes 917209 per_sec 177349 user_ms 4039 sys_ms 6298 vcsw 5 ivcsw 214
+mutex run 3 cyclictest_max_us 151 writers 4 size 64 secs 5.20 writes 1046985 per_sec 201425 user_ms 3892 sys_ms 6499 vcsw 6 ivcsw 392
+mutex run 4 cyclictest_max_us 210246 writers 4 size 64 secs 5.65 writes 1034973 per_sec 183217 user_ms 4247 sys_ms 7043 vcsw 7 ivcsw 283
+mutex run 5 cyclictest_max_us 145 writers 4 size 64 secs 5.67 writes 936552 per_sec 165314 user_ms 4171 sys_ms 7154 vcsw 6 ivcsw 249
+spin run 1 cyclictest_max_us 164 writers 1 size 64 secs 5.18 writes 688607 per_sec 132890 user_ms 2268 sys_ms 2911 vcsw 2 ivcsw 27
+spin run 2 cyclictest_max_us 13235 writers 1 size 64 secs 5.17 writes 661268 per_sec 127885 user_ms 2168 sys_ms 3000 vcsw 2 ivcsw 29
+spin run 3 cyclictest_max_us 159 writers 1 size 64 secs 5.17 writes 696326 per_sec 134731 user_ms 2248 sys_ms 2918 vcsw 2 ivcsw 31
+spin run 4 cyclictest_max_us 11274 writers 1 size 64 secs 5.16 writes 671759 per_sec 130198 user_ms 2188 sys_ms 2969 vcsw 2 ivcsw 30
+spin run 5 cyclictest_max_us 38381 writers 1 size 64 secs 5.17 writes 652730 per_sec 126258 user_ms 2221 sys_ms 2947 vcsw 2 ivcsw 29
+spin run 1 cyclictest_max_us 50028 writers 2 size 64 secs 5.16 writes 859340 per_sec 166502 user_ms 4034 sys_ms 6280 vcsw 2 ivcsw 82
+spin run 2 cyclictest_max_us 22006 writers 2 size 64 secs 5.17 writes 870610 per_sec 168406 user_ms 3742 sys_ms 6593 vcsw 5 ivcsw 118
+spin run 3 cyclictest_max_us 220 writers 2 size 64 secs 5.17 writes 965063 per_sec 186838 user_ms 3869 sys_ms 6457 vcsw 3 ivcsw 78
+spin run 4 cyclictest_max_us 153 writers 2 size 64 secs 5.16 writes 876630 per_sec 169759 user_ms 3832 sys_ms 6483 vcsw 3 ivcsw 81
+spin run 5 cyclictest_max_us 216 writers 2 size 64 secs 5.17 writes 868929 per_sec 168213 user_ms 3870 sys_ms 6456 vcsw 4 ivcsw 77
+spin run 1 cyclictest_max_us 24920 writers 4 size 64 secs 5.19 writes 933377 per_sec 179900 user_ms 3730 sys_ms 6642 vcsw 3 ivcsw 236
+spin run 2 cyclictest_max_us 206264 writers 4 size 64 secs 5.17 writes 902184 per_sec 174668 user_ms 4071 sys_ms 6254 vcsw 4 ivcsw 200
+spin run 3 cyclictest_max_us 163208 writers 4 size 64 secs 5.66 writes 1010242 per_sec 178557 user_ms 4376 sys_ms 6934 vcsw 5 ivcsw 259
+spin run 4 cyclictest_max_us 53878 writers 4 size 64 secs 5.19 writes 890178 per_sec 171557 user_ms 3756 sys_ms 6616 vcsw 3 ivcsw 221
+spin run 5 cyclictest_max_us 195 writers 4 size 64 secs 5.21 writes 907749 per_sec 174244 user_ms 3889 sys_ms 6526 vcsw 2 ivcsw 188
+VRUN rc=0 secs=375
+######## log: ch06-perf
+== rlog6-mutex, 2 writers: writers 2 size 64 secs 5.18 writes 1761515 per_sec 339800 user_ms 3564 sys_ms 5799 vcsw 2 ivcsw 245
+    99.63%  [k] pv_native_safe_halt              -      -            
+     0.04%  [k] folio_remove_rmap_ptes           -      -            
+     0.04%  [k] iowrite16                        -      -            
+     0.04%  [k] update_sd_lb_stats.constprop.0   -      -            
+     0.02%  [k] __anon_vma_interval_tree_remove  -      -            
+     0.02%  [k] __rcu_read_unlock                -      -            
+     0.02%  [.] __tunable_get_val                -      -            
+     0.02%  [k] _raw_spin_unlock_irq             -      -            
+     0.02%  [k] _raw_spin_unlock_irqrestore      -      -            
+     0.02%  [k] default_idle                     -      -            
+     0.02%  [k] fput                             -      -            
+     0.02%  [k] kcompactd                        -      -            
+     0.02%  [k] memset_orig                      -      -            
+     0.02%  [k] run_timer_softirq                -      -            
+     0.02%  [.] 0x00000000000201c0               -      -            
+     0.02%  [.] 0x00000000000408eb               -      -            
+
+
+== rlog6-spin, 2 writers: writers 2 size 64 secs 5.01 writes 615729 per_sec 122782 user_ms 2952 sys_ms 4832 vcsw 2 ivcsw 170
+    99.74%  [k] pv_native_safe_halt                    -      -            
+     0.03%  [k] _raw_spin_unlock_irqrestore            -      -            
+     0.03%  [k] handle_softirqs                        -      -            
+     0.03%  [k] sched_balance_update_blocked_averages  -      -            
+     0.01%  [.] __mmap                                 -      -            
+     0.01%  [k] __raw_spin_lock_irqsave                -      -            
+     0.01%  [k] _raw_spin_unlock_irq                   -      -            
+     0.01%  [k] iowrite16                              -      -            
+     0.01%  [k] leftmatch_fb                           -      -            
+     0.01%  [k] rcu_core                               -      -            
+     0.01%  [k] tear_down_vmas                         -      -            
+     0.01%  [k] unlink_anon_vmas                       -      -            
+     0.01%  [k] unmap_vmas                             -      -            
+     0.01%  [k] update_group_capacity                  -      -            
+     0.01%  [.] 0x000000000001423c                     -      -            
+     0.01%  [.] 0x0000000000018e20                     -      -            
+     0.01%  [.] 0x0000000000040ae1                     -      -            
+
+
+VRUN rc=0 secs=31
+######## log: throttle
+chunk 1: 0.44 s wall, steal 0 ticks
+chunk 2: 0.44 s wall, steal 0 ticks
+chunk 3: 0.45 s wall, steal 0 ticks
+chunk 4: 0.46 s wall, steal 0 ticks
+chunk 5: 0.46 s wall, steal 0 ticks
+chunk 6: 0.45 s wall, steal 0 ticks
+chunk 7: 0.45 s wall, steal 0 ticks
+chunk 8: 0.48 s wall, steal 0 ticks
+chunk 9: 0.52 s wall, steal 0 ticks
+chunk 10: 0.46 s wall, steal 0 ticks
+chunk 11: 0.46 s wall, steal 1 ticks
+chunk 12: 0.50 s wall, steal 0 ticks
+chunk 13: 0.44 s wall, steal 0 ticks
+chunk 14: 0.46 s wall, steal 0 ticks
+chunk 15: 0.48 s wall, steal 0 ticks
+chunk 16: 0.47 s wall, steal 0 ticks
+chunk 17: 0.46 s wall, steal 0 ticks
+chunk 18: 0.44 s wall, steal 0 ticks
+chunk 19: 0.46 s wall, steal 0 ticks
+chunk 20: 2.20 s wall, steal 0 ticks
+chunk 21: 3.75 s wall, steal 0 ticks
+chunk 22: 3.99 s wall, steal 0 ticks
+chunk 23: 3.76 s wall, steal 0 ticks
+chunk 24: 3.77 s wall, steal 0 ticks
+VRUN rc=0 secs=27
+######## log: ch06-perf2
+== rlog6-mutex, 2 writers: writers 2 size 64 secs 5.00 writes 5080483 per_sec 1015826 user_ms 3307 sys_ms 5389 vcsw 3 ivcsw 2105
+    31.10%  [k] pv_native_safe_halt                                                                                                          -      -            
+    24.26%  [.] write                                                                                                                        -      -            
+    17.74%  [k] do_syscall_64                                                                                                                -      -            
+     3.31%  [k] memcpy_orig                                                                                                                  -      -            
+     2.73%  [k] vfs_write                                                                                                                    -      -            
+     2.09%  [k] fdget_pos                                                                                                                    -      -            
+     1.98%  [k] _RNvXs5_Csiflz80UgQEZ_5rlog6NtB5_8RlogFileNtNtCsgPTuNF2M8XD_6kernel10miscdevice10MiscDevice10write_iter                      -      -            
+     1.85%  [k] memset_orig                                                                                                                  -      -            
+     1.63%  [k] _copy_from_iter                                                                                                              -      -            
+     1.08%  [k] __fsnotify_parent                                                                                                            -      -            
+     1.07%  [k] apparmor_file_permission                                                                                                     -      -            
+     1.02%  [k] read_tsc                                                                                                                     -      -            
+     1.00%  [k] __task_pid_nr_ns                                                                                                             -      -            
+     0.67%  [k] mutex_unlock                                                                                                                 -      -            
+     0.66%  [k] mutex_lock                                                                                                                   -      -            
+     0.59%  [k] rep_movs_alternative                                                                                                         -      -            
+     0.53%  [k] ktime_get_with_offset                                                                                                        -      -            
+     0.53%  [k] ksys_write                                                                                                                   -      -            
+     0.51%  [k] fput                                                                                                                         -      -            
+     0.43%  [.] std::io::Write::write_all                                                                                                    -      -            
+     0.40%  [k] security_file_permission                                                                                                     -      -            
+     0.39%  [k] rw_verify_area                                                                                                               -      -            
+     0.31%  [.] std::sys::backtrace::__rust_begin_short_backtrace                                                                            -      -            
+     0.31%  [k] x64_sys_call                                                                                                                 -      -            
+     0.30%  [k] __rcu_read_lock                                                                                                              -      -            
+== rlog6-spin, 2 writers: writers 2 size 64 secs 5.14 writes 1875679 per_sec 364945 user_ms 2823 sys_ms 4754 vcsw 2 ivcsw 255
+    99.72%  [k] pv_native_safe_halt          -      -            
+     0.04%  [k] finish_task_switch.isra.0    -      -            
+     0.04%  [k] tick_nohz_idle_exit          -      -            
+     0.02%  [.] __close_nocancel             -      -            
+     0.02%  [k] __pte_offset_map             -      -            
+     0.02%  [k] __vma_start_exclude_readers  -      -            
+     0.02%  [k] _raw_spin_unlock_irq         -      -            
+     0.02%  [k] _raw_spin_unlock_irqrestore  -      -            
+     0.02%  [k] copy_from_kernel_nofault     -      -            
+     0.02%  [k] fdget_pos                    -      -            
+     0.02%  [k] leftmatch_fb                 -      -            
+     0.02%  [k] link_path_walk               -      -            
+     0.02%  [k] zap_pte_range                -      -            
+     0.02%  [.] 0x000000000000f6b6           -      -            
+
+
+VRUN rc=0 secs=20

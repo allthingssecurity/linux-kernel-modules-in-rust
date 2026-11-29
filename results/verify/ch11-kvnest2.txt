@@ -1,0 +1,248 @@
+# kvnest2 (n2-standard-4), host 7.0.0-1018-gcp, QEMU 8.2.2, vng 1.22, guest 7.0.0-44-generic; 2026-11-29
+# Normalized diffs vs results/raw: ch11-run differs only in DMA bus address (0x405b000 vs 0x3d49000) and 99 ms vs 100 ms; ch11-setup only vmx count 8 vs 4 (4 vCPUs) and /dev/kvm date; ch11-testdev identical.
+
+######## ch11-run
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Skipping BTF generation for ch11_edu1.ko due to unavailability of vmlinux
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Skipping BTF generation for ch11_edu2.ko due to unavailability of vmlinux
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Skipping BTF generation for ch11_edu3.ko due to unavailability of vmlinux
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Skipping BTF generation for ch11_edu4.ko due to unavailability of vmlinux
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Skipping BTF generation for ch11_edu5.ko due to unavailability of vmlinux
+-rw-rw-r-- 1 user user  860168 Nov 29 07:29 edu1/ch11_edu1.ko
+-rw-rw-r-- 1 user user  985232 Nov 29 07:29 edu2/ch11_edu2.ko
+-rw-rw-r-- 1 user user 1007160 Nov 29 07:29 edu3/ch11_edu3.ko
+-rw-rw-r-- 1 user user 1184944 Nov 29 07:29 edu4/ch11_edu4.ko
+-rw-rw-r-- 1 user user 1218944 Nov 29 07:29 edu5/ch11_edu5.ko
+== kernel 7.0.0-44-generic, edu at 0000:00:0a.0
+$ lspci -nn -s 0000:00:0a.0
+00:0a.0 Unclassified device [00ff]: Device [1234:11e8] (rev 10)
+$ cat /sys/bus/pci/devices/0000:00:0a.0/class
+0x00ff00
+== step 1
+$ sudo setpci -s 0000:00:0a.0 COMMAND
+0103
+$ sudo insmod edu1/ch11_edu1.ko
+ch11_edu1: loading out-of-tree module taints kernel.
+ch11_edu1: module verification failed: signature and/or required key missing - tainting kernel
+ch11_edu1 0000:00:0a.0: probe: 0x1234:0x11e8 rev 0x10 class 0x00ff00
+ch11_edu1 0000:00:0a.0: BAR0 at 0xfea00000, 1024 KiB
+$ readlink /sys/bus/pci/devices/0000:00:0a.0/driver
+../../../bus/pci/drivers/ch11_edu1
+$ sudo setpci -s 0000:00:0a.0 COMMAND
+0103
+$ echo 0000:00:0a.0 | sudo tee /sys/bus/pci/drivers/ch11_edu1/unbind
+0000:00:0a.0
+ch11_edu1 0000:00:0a.0: remove
+$ sudo setpci -s 0000:00:0a.0 COMMAND
+0103
+$ sudo rmmod ch11_edu1
+== step 2
+$ sudo setpci -s 0000:00:0a.0 COMMAND
+0103
+$ sudo insmod edu2/ch11_edu2.ko
+ch11_edu2 0000:00:0a.0: id 0x010000ed: edu version 1.0
+ch11_edu2 0000:00:0a.0: liveness: wrote 0x00000000, read 0xffffffff
+ch11_edu2 0000:00:0a.0: liveness: wrote 0x12345678, read 0xedcba987
+$ readlink /sys/bus/pci/devices/0000:00:0a.0/driver
+../../../bus/pci/drivers/ch11_edu2
+$ grep -B1 ch11 /proc/iomem
+  fea00000-feafffff : 0000:00:0a.0
+    fea00000-feafffff : ch11_edu2
+$ sudo setpci -s 0000:00:0a.0 COMMAND
+0103
+$ echo 0000:00:0a.0 | sudo tee /sys/bus/pci/drivers/ch11_edu2/unbind
+0000:00:0a.0
+ch11_edu2 0000:00:0a.0: remove
+$ sudo setpci -s 0000:00:0a.0 COMMAND
+0103
+$ sudo rmmod ch11_edu2
+== step 3
+$ sudo setpci -s 0000:00:0a.0 COMMAND
+0103
+$ sudo insmod edu3/ch11_edu3.ko
+ch11_edu3 0000:00:0a.0: id 0x010000ed: edu version 1.0
+ch11_edu3 0000:00:0a.0: liveness: wrote 0x00000000, read 0xffffffff
+ch11_edu3 0000:00:0a.0: liveness: wrote 0x12345678, read 0xedcba987
+ch11_edu3 0000:00:0a.0: 5! = 120
+ch11_edu3 0000:00:0a.0: 10! = 3628800
+ch11_edu3 0000:00:0a.0: 12! = 479001600
+ch11_edu3 0000:00:0a.0: 13! = 1932053504 (wrapped: 13! > u32::MAX)
+$ readlink /sys/bus/pci/devices/0000:00:0a.0/driver
+../../../bus/pci/drivers/ch11_edu3
+$ grep -B1 ch11 /proc/iomem
+  fea00000-feafffff : 0000:00:0a.0
+    fea00000-feafffff : ch11_edu3
+$ sudo setpci -s 0000:00:0a.0 COMMAND
+0103
+$ echo 0000:00:0a.0 | sudo tee /sys/bus/pci/drivers/ch11_edu3/unbind
+0000:00:0a.0
+ch11_edu3 0000:00:0a.0: remove
+$ sudo setpci -s 0000:00:0a.0 COMMAND
+0103
+$ sudo rmmod ch11_edu3
+== step 4
+$ sudo setpci -s 0000:00:0a.0 COMMAND
+0103
+$ sudo insmod edu4/ch11_edu4.ko
+ch11_edu4 0000:00:0a.0: id 0x010000ed: edu version 1.0
+ch11_edu4 0000:00:0a.0: liveness: wrote 0x00000000, read 0xffffffff
+ch11_edu4 0000:00:0a.0: liveness: wrote 0x12345678, read 0xedcba987
+ch11_edu4 0000:00:0a.0: irq: raised 0xc0de, saw 0xc0de, left 0x0
+ch11_edu4 0000:00:0a.0: irq: 10! = 3628800, interrupt 0x1, 2 so far
+$ readlink /sys/bus/pci/devices/0000:00:0a.0/driver
+../../../bus/pci/drivers/ch11_edu4
+$ grep ch11 /proc/interrupts
+ 38:          2          0 PCI-MSI-0000:00:0a.0   0-edge      ch11_edu4
+$ grep -B1 ch11 /proc/iomem
+  fea00000-feafffff : 0000:00:0a.0
+    fea00000-feafffff : ch11_edu4
+$ sudo setpci -s 0000:00:0a.0 COMMAND
+0507
+$ echo 0000:00:0a.0 | sudo tee /sys/bus/pci/drivers/ch11_edu4/unbind
+0000:00:0a.0
+ch11_edu4 0000:00:0a.0: remove
+$ sudo setpci -s 0000:00:0a.0 COMMAND
+0107
+$ sudo rmmod ch11_edu4
+== step 5
+$ sudo setpci -s 0000:00:0a.0 COMMAND
+0107
+$ sudo insmod edu5/ch11_edu5.ko
+ch11_edu5 0000:00:0a.0: id 0x010000ed: edu version 1.0
+ch11_edu5 0000:00:0a.0: liveness: wrote 0x00000000, read 0xffffffff
+ch11_edu5 0000:00:0a.0: liveness: wrote 0x12345678, read 0xedcba987
+ch11_edu5 0000:00:0a.0: irq: raised 0xc0de, saw 0xc0de, left 0x0
+ch11_edu5 0000:00:0a.0: irq: 10! = 3628800, interrupt 0x1, 2 so far
+ch11_edu5 0000:00:0a.0: dma: buffer at bus address 0x405b000
+ch11_edu5 0000:00:0a.0: dma: to edu 99 ms, back 99 ms: "ch11: from RAM to edu and back"
+$ readlink /sys/bus/pci/devices/0000:00:0a.0/driver
+../../../bus/pci/drivers/ch11_edu5
+$ grep ch11 /proc/interrupts
+ 38:          4          0 PCI-MSI-0000:00:0a.0   0-edge      ch11_edu5
+$ grep -B1 ch11 /proc/iomem
+  fea00000-feafffff : 0000:00:0a.0
+    fea00000-feafffff : ch11_edu5
+$ sudo setpci -s 0000:00:0a.0 COMMAND
+0507
+$ echo 0000:00:0a.0 | sudo tee /sys/bus/pci/drivers/ch11_edu5/unbind
+0000:00:0a.0
+ch11_edu5 0000:00:0a.0: remove
+$ sudo setpci -s 0000:00:0a.0 COMMAND
+0107
+$ sudo rmmod ch11_edu5
+
+######## ch11-setup
+$ uname -r
+7.0.0-1018-gcp
+$ vng --version
+virtme-ng 1.22
+$ qemu-system-x86_64 --version | head -1
+QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+$ qemu-system-x86_64 -device help | grep "\"edu\""
+name "edu", bus PCI
+$ ls -l /boot/vmlinuz-7.0.0-44-generic
+-rw-r--r-- 1 root root 17078664 Nov 10 19:11 /boot/vmlinuz-7.0.0-44-generic
+$ grep -c vmx /proc/cpuinfo; ls -l /dev/kvm
+8
+crw-rw---- 1 root kvm 10, 232 Nov 29 07:29 /dev/kvm
+$ uname -r
+7.0.0-44-generic
+$ grep "^CONFIG_RUST=" /lib/modules/$(uname -r)/build/.config
+CONFIG_RUST=y
+$ modprobe -n -v ax88796b
+insmod /lib/modules/7.0.0-44-generic/kernel/drivers/net/phy/ax88796b.ko.zst 
+$ lspci -nn -d 1234:
+00:0a.0 Unclassified device [00ff]: Device [1234:11e8] (rev 10)
+
+######## ch11-testdev
+$ lspci -nn -d ::00ff
+00:0a.0 Unclassified device [00ff]: Device [1234:11e8] (rev 10)
+00:0b.0 Unclassified device [00ff]: Red Hat, Inc. QEMU PCI Test Device [1b36:0005]
+$ sudo insmod edu1/ch11_edu1.ko
+$ sudo dmesg -c -t
+ch11_edu1: loading out-of-tree module taints kernel.
+ch11_edu1: module verification failed: signature and/or required key missing - tainting kernel
+ch11_edu1 0000:00:0a.0: probe: 0x1234:0x11e8 rev 0x10 class 0x00ff00
+ch11_edu1 0000:00:0a.0: BAR0 at 0xfea00000, 1024 KiB
+ch11_edu1 0000:00:0b.0: probe: not edu, ENODEV
+$ lspci -k -d 1b36:0005
+00:0b.0 Unclassified device [00ff]: Red Hat, Inc. QEMU PCI Test Device
+	Subsystem: Red Hat, Inc. QEMU Virtual Machine
+$ lspci -k -d 1234:11e8
+00:0a.0 Unclassified device [00ff]: Device 1234:11e8 (rev 10)
+	Subsystem: Red Hat, Inc. Device 1100
+	Kernel driver in use: ch11_edu1
+$ sudo rmmod ch11_edu1
+
+######## ch11-dma4g
+MemTotal:        4005380 kB
+00001000-0009fbff : System RAM
+00100000-bffdffff : System RAM
+100000000-13fffffff : System RAM
+== step 5
+ch11_edu5: module verification failed: signature and/or required key missing - tainting kernel
+ch11_edu5 0000:00:0a.0: dma: buffer at bus address 0x10bf000
+ch11_edu5 0000:00:0a.0: dma: to edu 100 ms, back 99 ms: "ch11: from RAM to edu and back"
+MemTotal:        4005376 kB
+00001000-0009fbff : System RAM
+00100000-bffdffff : System RAM
+100000000-13fffffff : System RAM
+== step 5
+ch11_edu5: module verification failed: signature and/or required key missing - tainting kernel
+ch11_edu5 0000:00:0a.0: dma: buffer at bus address 0x1082000
+ch11_edu5 0000:00:0a.0: dma: to edu 99 ms, back 99 ms: "ch11: from RAM to edu and back"
+MemTotal:        4005380 kB
+00001000-0009fbff : System RAM
+00100000-bffdffff : System RAM
+100000000-13fffffff : System RAM
+== step 5
+ch11_edu5: module verification failed: signature and/or required key missing - tainting kernel
+ch11_edu5 0000:00:0a.0: dma: buffer at bus address 0x10bf000
+ch11_edu5 0000:00:0a.0: dma: to edu 100 ms, back 99 ms: "ch11: from RAM to edu and back"
+
+######## verifier reproduction of the xoob (bar.read32(regs::END)) and xmask64 (DMA_BITS=64) experiments, scratch copies of edu2/edu5
+75:    let id = bar.read32(regs::END);
+== make xoob (expected to fail)
+
+ch11_xoob.o: warning: objtool: _RNvMs0_NtCsgPTuNF2M8XD_6kernel3pciINtB5_7AdapterNtCsd9JttzvwNPG_9ch11_xoob3EduE14probe_callbackBM_() falls through to next function _RNvMs0_NtCsgPTuNF2M8XD_6kernel3pciINtB5_7AdapterNtCsd9JttzvwNPG_9ch11_xoob3EduE15remove_callbackBM_()
+ch11_xoob.o: warning: objtool: _RNvCsd9JttzvwNPG_9ch11_xoob10check_card(): unexpected end of section .text.unlikely.
+  MODPOST Module.symvers
+ERROR: modpost: "rust_build_error" [ch11_xoob.ko] undefined!
+make[4]: *** [/usr/src/linux-headers-7.0.0-44-generic/scripts/Makefile.modpost:147: Module.symvers] Error 1
+make[3]: *** [/usr/src/linux-headers-7.0.0-44-generic/Makefile:2090: modpost] Error 2
+make[2]: *** [/usr/src/linux-headers-7.0.0-44-generic/Makefile:248: __sub-make] Error 2
+make[2]: Leaving directory '/home/user/exp/xoob'
+make[1]: *** [Makefile:248: __sub-make] Error 2
+make[1]: Leaving directory '/usr/src/linux-headers-7.0.0-44-generic'
+make: *** [Makefile:11: all] Error 2
+61:const DMA_BITS: u32 = 64;
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Skipping BTF generation for ch11_xmask64.ko due to unavailability of vmlinux
+-rw-rw-r-- 1 user user 1221736 Nov 29 07:30 ch11_xmask64.ko
+== MEM=1G
+MemTotal:         979724 kB
+ch11_xmask64: module verification failed: signature and/or required key missing - tainting kernel
+ch11_xmask64 0000:00:0a.0: dma: buffer at bus address 0x523d000
+ch11_xmask64 0000:00:0a.0: dma: to edu 100 ms, back 99 ms: "ch11: from RAM to edu and back"
+== MEM=4G
+MemTotal:        4005380 kB
+EDU: clamping DMA 0x00000001050b5000 to 0x00000000050b5000!
+EDU: clamping DMA 0x00000001050b5800 to 0x00000000050b5800!
+ch11_xmask64: module verification failed: signature and/or required key missing - tainting kernel
+ch11_xmask64 0000:00:0a.0: probe with driver ch11_xmask64 failed with error -5

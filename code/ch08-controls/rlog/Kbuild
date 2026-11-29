@@ -1,0 +1,1 @@
+obj-m := rlog8.o

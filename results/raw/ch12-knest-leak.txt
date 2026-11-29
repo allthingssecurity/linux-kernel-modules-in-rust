@@ -1,0 +1,73 @@
+# knest2 (n2-standard-2), virtme-ng guest (2 vCPUs, 4 GiB) running chapter 14's 7.0 test kernel; code/ch12-block/knest-checks.sh; 2026-11-29
+# 7.0.0 (chapter 14 test kernel: KASAN, lockdep), 2026-11-29
+rblk x30: bdev_cache 12 -> 48, request_queue 12 -> 48
+null_blk x30: bdev_cache 48 -> 55, request_queue 48 -> 54
+brd x30: bdev_cache 54 -> 49, request_queue 54 -> 48
+rblk x30: bdev_cache 48 -> 72, request_queue 48 -> 72
+== lsmod with /dev/rblk0 and /dev/ram0 open
+Module                  Size  Used by
+brd                    28672  1
+rblk                   53248  0
+== rmmod brd
+rmmod: ERROR: Module brd is in use
+== rmmod rblk
+rmmod rblk: succeeded
+ram0
+== close the descriptor
+Killed
+== dmesg after the close
+rblk: rblk0: 16 MiB, 1 queue(s) of 256
+brd: module loaded
+BUG: unable to handle page fault for address: fffffbfff8011003
+#PF: supervisor read access in kernel mode
+#PF: error_code(0x0000) - not-present page
+PGD 127ff5067 P4D 127ff5067 PUD 127ff1067 PMD 1002a8067 PTE 0
+Oops: Oops: 0000 [#1] SMP KASAN NOPTI
+CPU: 0 UID: 0 PID: 3973 Comm: lifetime.sh Tainted: G           O     N  7.0.0 #1 PREEMPT(lazy) 
+Tainted: [O]=OOT_MODULE, [N]=TEST
+Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+RIP: 0010:bdev_release+0x3e6/0x510
+Code: 4d 8d be 88 00 00 00 4c 89 f8 48 c1 e8 03 80 3c 28 00 74 08 4c 89 ff e8 e8 f4 c2 ff 4d 8b 3f 49 83 c7 18 4c 89 f8 48 c1 e8 03 <80> 3c 28 00 74 08 4c 89 ff e8 cc f4 c2 ff 4d 8b 1f 4d 85 db 74 09
+RSP: 0018:ffff8881082efd90 EFLAGS: 00010a06
+RAX: 1ffffffff8011003 RBX: ffff888108221000 RCX: 0000000000000000
+RDX: dffffc0000000000 RSI: 0000000000000004 RDI: ffff88810e71b508
+RBP: dffffc0000000000 R08: ffff88810e71b50b R09: 1ffff11021ce36a1
+R10: dffffc0000000000 R11: ffffed1021ce36a2 R12: ffff88810e71ae00
+R13: 1ffff11020a0c78a R14: ffff888108221000 R15: ffffffffc0088018
+FS:  00007f7ebd9ad740(0000) GS:ffff888160571000(0000) knlGS:0000000000000000
+CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+CR2: fffffbfff8011003 CR3: 0000000105f2c001 CR4: 0000000000372ef0
+Call Trace:
+ <TASK>
+ blkdev_release+0x11/0x20
+ __fput+0x31c/0x7a0
+ fput_close_sync+0x96/0x110
+ __x64_sys_close+0x80/0xc0
+ do_syscall_64+0x143/0xf80
+ ? trace_irq_disable+0x36/0x130
+ ? entry_SYSCALL_64_after_hwframe+0x77/0x7f
+ ? clear_bhb_loop+0x40/0x90
+ entry_SYSCALL_64_after_hwframe+0x77/0x7f
+RIP: 0033:0x7f7ebdac6984
+Code: 00 f7 d8 64 89 01 48 83 c8 ff c3 66 2e 0f 1f 84 00 00 00 00 00 90 f3 0f 1e fa 80 3d c5 56 0f 00 00 74 13 b8 03 00 00 00 0f 05 <48> 3d 00 f0 ff ff 77 3c c3 0f 1f 00 55 48 89 e5 48 83 ec 10 89 7d
+RSP: 002b:00007ffda7894fa8 EFLAGS: 00000202 ORIG_RAX: 0000000000000003
+RAX: ffffffffffffffda RBX: 0000000000000003 RCX: 00007f7ebdac6984
+RDX: ef494b9e551bd395 RSI: 0000000000000000 RDI: 000000000000000b
+RBP: 00007ffda7894fd0 R08: 0000000000000004 R09: 0000000000000008
+R10: 000055c8a74d27d0 R11: 0000000000000202 R12: 000055c8a74d2b20
+R13: 0000000000000001 R14: 0000000000000001 R15: 0000000000000000
+ </TASK>
+Modules linked in: brd [last unloaded: rblk(O)]
+CR2: fffffbfff8011003
+---[ end trace 0000000000000000 ]---
+RIP: 0010:bdev_release+0x3e6/0x510
+Code: 4d 8d be 88 00 00 00 4c 89 f8 48 c1 e8 03 80 3c 28 00 74 08 4c 89 ff e8 e8 f4 c2 ff 4d 8b 3f 49 83 c7 18 4c 89 f8 48 c1 e8 03 <80> 3c 28 00 74 08 4c 89 ff e8 cc f4 c2 ff 4d 8b 1f 4d 85 db 74 09
+RSP: 0018:ffff8881082efd90 EFLAGS: 00010a06
+RAX: 1ffffffff8011003 RBX: ffff888108221000 RCX: 0000000000000000
+RDX: dffffc0000000000 RSI: 0000000000000004 RDI: ffff88810e71b508
+RBP: dffffc0000000000 R08: ffff88810e71b50b R09: 1ffff11021ce36a1
+R10: dffffc0000000000 R11: ffffed1021ce36a2 R12: ffff88810e71ae00
+R13: 1ffff11020a0c78a R14: ffff888108221000 R15: ffffffffc0088018
+FS:  00007f7ebd9ad740(0000) GS:ffff888160571000(0000) knlGS:0000000000000000
+CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+CR2: fffffbfff8011003 CR3: 0000000105f2c001 CR4: 0000000000372ef0

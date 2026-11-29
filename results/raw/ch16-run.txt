@@ -1,0 +1,425 @@
+# kmod2 (e2-standard-2, us-central1-a), Ubuntu 24.04, kernel 7.0.0-44-generic, 2026-11-29
+# command: cd ~/code/ch16-cost && ./run.sh   (under flock ~/.vm.lock)
+== rlog6_c
+0 1795924716.559958177 61517 one
+pos:	0
+flags:	0100002
+mnt_id:	28
+ino:	606
+rlog_writes:	2
+rlog_reads:	1
+rlog_lost:	0
+writers 4 x 50000 = 200000 written; read 39579; lost (gaps in seq) 160421; bad or out of order 0
+buffer at 0x10: read = -1, Bad address (os error 14)
+16 mapped bytes, then a hole: read = 0
+  the first 16 bytes now hold "\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
+good buffer: read = 0
+good buffer again: read = 0
+[ 9273.188850] rlog6_c: loaded, ring lock: mutex
+[ 9273.540138] rlog6_c: unloading: 200003 written, 160421 overwritten
+== Rust code generation flags in the headers' Makefile
+  611:		    -Cpanic=abort -Cembed-bitcode=n -Clto=n \
+  903:KBUILD_RUSTFLAGS += -Copt-level=2
+  906:KBUILD_RUSTFLAGS += -Copt-level=s
+  911:KBUILD_RUSTFLAGS += -Cdebug-assertions=$(if $(CONFIG_RUST_DEBUG_ASSERTIONS),y,n)
+  912:KBUILD_RUSTFLAGS += -Coverflow-checks=$(if $(CONFIG_RUST_OVERFLOW_CHECKS),y,n)
+== config
+CONFIG_CC_IS_GCC=y
+CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE=y
+# CONFIG_CC_OPTIMIZE_FOR_SIZE is not set
+CONFIG_FUNCTION_PADDING_BYTES=16
+CONFIG_CALL_PADDING=y
+CONFIG_STACKPROTECTOR=y
+CONFIG_STACKPROTECTOR_STRONG=y
+CONFIG_LTO_NONE=y
+CONFIG_UNINLINE_SPIN_UNLOCK=y
+# CONFIG_INIT_STACK_NONE is not set
+# CONFIG_INIT_STACK_ALL_PATTERN is not set
+CONFIG_INIT_STACK_ALL_ZERO=y
+CONFIG_ZERO_CALL_USED_REGS=y
+CONFIG_FORTIFY_SOURCE=y
+CONFIG_HARDENED_USERCOPY=y
+CONFIG_UBSAN_BOUNDS=y
+# CONFIG_DEBUG_LOCK_ALLOC is not set
+CONFIG_FUNCTION_TRACER=y
+CONFIG_DYNAMIC_FTRACE=y
+# CONFIG_KPROBE_EVENTS_ON_NOTRACE is not set
+# CONFIG_RUST_DEBUG_ASSERTIONS is not set
+CONFIG_RUST_OVERFLOW_CHECKS=y
+== summary: module, .ko bytes, stripped bytes, text data bss, functions
+ch03_hello           765024   11008   2172  1332    4    5
+ch03_hello_c         328872    7648   1144  1316    4    4
+ch04_errno           759000   10464   1891  1320   12    5
+ch04_errno_c         327512    7128    917  1312    4    4
+rlog5                880088   27424   8550  1488    8   16
+rlog5_c              376560   15712   4545  1648   40    7
+rlog6                986176   31720  10685  1432   49   19
+rlog6_c              409240   19104   5947  1736    8    9
+ch16_rlog6           990408   31928  10700  1432   49   19
+ch16_rlog6_noovf     993528   30568  10136  1432   49   19
+== sections counted as text, rlog6 (size -A, nonzero, alloc)
+__patchable_function_entries     152      0
+.text                           4580      0
+.exit.text                        65      0
+.init.text                        67      0
+.rodata                         1547      0
+.return_sites                     52      0
+.call_sites                      416      0
+__version_ext_names             1646      0
+__version_ext_crcs               164      0
+== sections counted as text, rlog6_c (size -A, nonzero, alloc)
+__jump_table                     32      0
+__patchable_function_entries     56      0
+.text                          1625      0
+.init.text                      326      0
+.exit.text                      216      0
+.rodata                         528      0
+__mcount_loc                     48      0
+.smp_locks                       16      0
+.return_sites                    48      0
+.call_sites                     248      0
+__version_ext_names             503      0
+__version_ext_crcs              124      0
+== sections counted as text, ch16_rlog6 (size -A, nonzero, alloc)
+__patchable_function_entries     152      0
+.text                           4580      0
+.exit.text                        65      0
+.init.text                        67      0
+.rodata                         1557      0
+.return_sites                     52      0
+.call_sites                      416      0
+__version_ext_names             1646      0
+__version_ext_crcs               164      0
+== sections counted as text, ch16_rlog6_noovf (size -A, nonzero, alloc)
+__patchable_function_entries     152      0
+.text                           4404      0
+.exit.text                        65      0
+.init.text                        67      0
+.rodata                         1357      0
+.return_sites                     52      0
+.call_sites                      384      0
+__version_ext_names             1492      0
+__version_ext_crcs               156      0
+== sections counted as text, rlog5 (size -A, nonzero, alloc)
+__patchable_function_entries     128      0
+.text                           3140      0
+.exit.text                       322      0
+.init.text                        67      0
+.rodata                         1208      0
+.return_sites                     48      0
+.call_sites                      272      0
+__version_ext_names             1504      0
+__version_ext_crcs               144      0
+== sections counted as text, rlog5_c (size -A, nonzero, alloc)
+__jump_table                     32      0
+__patchable_function_entries     32      0
+.text                          1088      0
+.init.text                      171      0
+.exit.text                       84      0
+.rodata                         445      0
+__mcount_loc                     24      0
+.return_sites                    20      0
+.call_sites                     120      0
+__version_ext_names             435      0
+__version_ext_crcs              104      0
+== functions in rlog6, largest last (nm --size-sort, demangled)
+   13    <kernel::fmt::Adapter<&u64> as core::fmt::Display>::fmt
+   13    <&bool as core::fmt::Debug>::fmt
+   20    <kernel::miscdevice::MiscdeviceVTable<rlog6::RlogFile>>::show_fdinfo
+   23    <kernel::fmt::Adapter<&&str> as core::fmt::Display>::fmt
+   49    cleanup_module
+   51    core::panicking::assert_failed::<bool, bool>
+   51    init_module
+   62    <kernel::miscdevice::MiscdeviceVTable<rlog6::RlogFile>>::open
+   81    <kernel::str::Formatter as core::fmt::Write>::write_fmt
+   97    <kernel::miscdevice::MiscdeviceVTable<rlog6::RlogFile>>::write_iter
+   97    <kernel::miscdevice::MiscdeviceVTable<rlog6::RlogFile>>::read_iter
+  116    <kernel::miscdevice::MiscdeviceVTable<rlog6::RlogFile>>::release
+  157    <kernel::str::Formatter as core::fmt::Write>::write_char
+  270    <rlog6::RlogFile as kernel::miscdevice::MiscDevice>::open
+  291    <rlog6::RlogFile as kernel::miscdevice::MiscDevice>::show_fdinfo
+  307    <rlog6::Rlog as core::ops::drop::Drop>::drop
+  748    <rlog6::RlogFile as kernel::miscdevice::MiscDevice>::write_iter
+  895    <rlog6::Rlog as kernel::Module>::init
+  953    <rlog6::RlogFile as kernel::miscdevice::MiscDevice>::read_iter
+== functions in rlog6_c, largest last (nm --size-sort, demangled)
+   92    rlog_show_fdinfo
+  137    rlog_release
+  200    cleanup_module
+  200    rlog_exit
+  242    rlog_open
+  310    init_module
+  310    rlog_init
+  516    rlog_read_iter
+  516    rlog_write_iter
+== bytes of function code in rlog6 by where it came from
+    64 bytes in  2 functions: core
+   100 bytes in  2 functions: C glue (init_module, cleanup_module)
+  3464 bytes in  6 functions: rlog6 (our code)
+   666 bytes in  9 functions: kernel crate, instantiated for us
+== loaded: /sys/module/NAME/coresize (bytes kept after init)
+ch03_hello          12288
+ch03_hello_c        12288
+ch04_errno          12288
+ch04_errno_c        12288
+rlog5               16384
+rlog5_c             16384
+rlog6               20480
+rlog6_c             16384
+ch16_rlog6_noovf    20480
+== first instruction of each function
+-- ../ch06-locks/rlog/rlog6.ko
+push   %rbp                          0000000000000010 <<kernel::miscdevice::MiscdeviceVTable<rlog6::RlogFile>>::write_it
+push   %rbp                          0000000000000090 <<kernel::miscdevice::MiscdeviceVTable<rlog6::RlogFile>>::show_fdi
+push   %rbp                          00000000000000c0 <<kernel::miscdevice::MiscdeviceVTable<rlog6::RlogFile>>::open>:
+push   %rbp                          0000000000000110 <<kernel::miscdevice::MiscdeviceVTable<rlog6::RlogFile>>::release>
+push   %rbp                          00000000000001a0 <<kernel::miscdevice::MiscdeviceVTable<rlog6::RlogFile>>::read_ite
+push   %rbp                          0000000000000220 <<rlog6::Rlog as core::ops::drop::Drop>::drop>:
+push   %rbp                          0000000000000370 <<kernel::fmt::Adapter<&&str> as core::fmt::Display>::fmt>:
+push   %rbp                          00000000000003a0 <<kernel::fmt::Adapter<&u64> as core::fmt::Display>::fmt>:
+push   %rbp                          00000000000003c0 <<&bool as core::fmt::Debug>::fmt>:
+push   %rbp                          00000000000003e0 <<rlog6::RlogFile as kernel::miscdevice::MiscDevice>::write_iter>:
+push   %rbp                          00000000000006e0 <<rlog6::RlogFile as kernel::miscdevice::MiscDevice>::show_fdinfo>
+push   %rbp                          0000000000000820 <<rlog6::RlogFile as kernel::miscdevice::MiscDevice>::open>:
+push   %rbp                          0000000000000940 <<rlog6::RlogFile as kernel::miscdevice::MiscDevice>::read_iter>:
+push   %rbp                          0000000000000d10 <<rlog6::Rlog as kernel::Module>::init>:
+push   %rbp                          00000000000010a0 <<kernel::str::Formatter as core::fmt::Write>::write_char>:
+push   %rbp                          0000000000001150 <<kernel::str::Formatter as core::fmt::Write>::write_fmt>:
+push   %rbp                          00000000000011b1 <core::panicking::assert_failed::<bool, bool>>:
+push   %rbp                          0000000000000010 <cleanup_module>:
+push   %rbp                          0000000000000010 <init_module>:
+-- rlog6_c/rlog6_c.ko
+call   15 <rlog_show_fdinfo+0x5>     0000000000000010 <rlog_show_fdinfo>:
+call   85 <rlog_write_iter+0x5>      0000000000000080 <rlog_write_iter>:
+call   2a5 <rlog_read_iter+0x5>      00000000000002a0 <rlog_read_iter>:
+call   4c5 <rlog_open+0x5>           00000000000004c0 <rlog_open>:
+call   5d5 <rlog_release+0x5>        00000000000005d0 <rlog_release>:
+call   15 <init_module+0x5>          0000000000000010 <init_module>:
+push   %rbp                          0000000000000010 <cleanup_module>:
+== calls in rlog6 write_iter, in order
+   memset
+   _copy_from_iter
+   rust_helper_get_current
+   rust_helper_task_tgid_nr_ns
+   <kernel::time::RealTime as kernel::time::ClockSource>::ktime_get
+   memset
+   memcpy
+   memcpy
+   mutex_lock
+   rust_helper_mutex_assert_is_held
+   memcpy
+   mutex_unlock
+   __x86_return_thunk
+   core::panicking::panic_fmt
+   core::panicking::panic_const::panic_const_add_overflow
+   core::panicking::panic_const::panic_const_sub_overflow
+   core::panicking::panic_const::panic_const_add_overflow
+   core::panicking::panic_const::panic_const_add_overflow
+   core::panicking::panic_const::panic_const_add_overflow
+== calls in rlog6_c rlog_write_iter, in order
+   __fentry__
+   __check_object_size
+   _copy_from_iter
+   __task_pid_nr_ns
+   ktime_get_with_offset
+   memcpy
+   mutex_lock
+   mutex_unlock
+   __x86_return_thunk
+   __stack_chk_fail
+   __ubsan_handle_out_of_bounds
+== calls in rlog6 read_iter, in order
+   memset
+   mutex_lock
+   rust_helper_mutex_assert_is_held
+   core::fmt::write
+   <kernel::str::RawFormatter>::bytes_written
+   memcpy
+   mutex_unlock
+   _copy_to_iter
+   mutex_lock
+   rust_helper_mutex_assert_is_held
+   mutex_unlock
+   __x86_return_thunk
+   core::slice::index::slice_index_fail
+   core::slice::index::slice_index_fail
+   core::panicking::panic_fmt
+   core::panicking::panic_const::panic_const_rem_by_zero
+   core::panicking::panic_const::panic_const_add_overflow
+   core::panicking::panic_bounds_check
+   core::panicking::panic_const::panic_const_add_overflow
+   core::panicking::panic_const::panic_const_add_overflow
+== calls in rlog6_c rlog_read_iter, in order
+   __fentry__
+   mutex_lock
+   scnprintf
+   memcpy
+   mutex_unlock
+   __check_object_size
+   _copy_to_iter
+   __x86_return_thunk
+   mutex_unlock
+   __copy_overflow
+   mutex_lock
+   mutex_unlock
+   mutex_unlock
+   __stack_chk_fail
+   __fortify_panic
+== zeroing and copying in each write path (size argument in %edx)
+-- <<rlog6::RlogFile as kernel::miscdevice::MiscDevice>::write_iter>
+     43f:	mov    $0x101,%edx
+			44a: R_X86_64_PLT32	memset-0x4
+     4b5:	mov    $0x118,%edx
+			4c0: R_X86_64_PLT32	memset-0x4
+			4d2: R_X86_64_PLT32	memcpy-0x4
+     4f0:	mov    $0x100,%edx
+			4f9: R_X86_64_PLT32	memcpy-0x4
+     592:	div    %rcx
+     59b:	div    %ecx
+     5b6:	mov    $0x100,%edx
+			5bc: R_X86_64_PLT32	memcpy-0x4
+-- <rlog_write_iter>
+  e9:	rep stos %rax,%es:(%rdi)
+  f4:	rep stos %rax,%es:(%rdi)
+			1a1: R_X86_64_PLT32	memcpy-0x4
+ 1e4:	rep movsq %ds:(%rsi),%es:(%rdi)
+== panic paths in rlog6 (calls, all functions)
+      2 R_X86_64_PLT32	core::panicking::assert_failed::
+      1 R_X86_64_PLT32	core::panicking::assert_failed_inner
+      1 R_X86_64_PLT32	core::panicking::panic_bounds_check
+      7 R_X86_64_PLT32	core::panicking::panic_const::panic_const_add_overflow
+      1 R_X86_64_PLT32	core::panicking::panic_const::panic_const_rem_by_zero
+      1 R_X86_64_PLT32	core::panicking::panic_const::panic_const_sub_overflow
+      3 R_X86_64_PLT32	core::panicking::panic_fmt
+== stack frame of each write path
+rlog6 write_iter: $0x358,%rsp
+rlog6_c rlog_write_iter: $0x228,%rsp
+== kernel-image functions behind the Rust calls (/proc/kcore)
+-- rust_helper_get_current at ffffffffa1223080
+a1223080:	nopl   0x0(%rax,%rax,1)
+a1223085:	push   %rbp
+a1223086:	mov    %gs:0x2819f8a(%rip),%rax        # 0xffffffffa3a3d018
+a122308e:	mov    %rsp,%rbp
+a1223091:	pop    %rbp
+a1223092:	jmp    0xffffffffa1cb33a0   <its_return_thunk>
+-- rust_helper_task_tgid_nr_ns at ffffffffa12232e0
+a12232e0:	nopl   0x0(%rax,%rax,1)
+a12232e5:	push   %rbp
+a12232e6:	mov    %rsi,%rdx
+a12232e9:	mov    $0x1,%esi
+a12232ee:	mov    %rsp,%rbp
+a12232f1:	call   0xffffffffa09c4620   <__task_pid_nr_ns>
+a12232f6:	pop    %rbp
+a12232f7:	xor    %edx,%edx
+a12232f9:	xor    %esi,%esi
+a12232fb:	xor    %edi,%edi
+a12232fd:	ret
+-- rust_helper_mutex_assert_is_held at ffffffffa12224f0
+a12224f0:	nopl   0x0(%rax,%rax,1)
+a12224f5:	push   %rbp
+a12224f6:	mov    %rsp,%rbp
+a12224f9:	pop    %rbp
+a12224fa:	ret
+-- _RNvXs_NtCsgPTuNF2M8XD_6kernel4timeNtB4_8RealTimeNtB4_11ClockSource9ktime_get at ffffffffa122c490
+a122c490:	push   %rbp
+a122c491:	mov    %rsp,%rbp
+a122c494:	pop    %rbp
+a122c495:	jmp    0xffffffffa12233b0   <rust_helper_ktime_get_real>
+-- rust_helper_ktime_get_real at ffffffffa12233b0
+a12233b0:	nopl   0x0(%rax,%rax,1)
+a12233b5:	push   %rbp
+a12233b6:	xor    %edi,%edi
+a12233b8:	mov    %rsp,%rbp
+a12233bb:	call   0xffffffffa0accd30   <ktime_get_with_offset>
+a12233c0:	pop    %rbp
+a12233c1:	xor    %edi,%edi
+a12233c3:	jmp    0xffffffffa1cb33a0   <its_return_thunk>
+-- rust_helper_mutex_lock at ffffffffa1222460
+a1222460:	nopl   0x0(%rax,%rax,1)
+a1222465:	push   %rbp
+a1222466:	mov    %rsp,%rbp
+a1222469:	call   0xffffffffa1caa730   <mutex_lock>
+a122246e:	pop    %rbp
+a122246f:	xor    %edi,%edi
+a1222471:	ret
+-- rust_helper_spin_lock at ffffffffa1222f60
+a1222f60:	nopl   0x0(%rax,%rax,1)
+a1222f65:	push   %rbp
+a1222f66:	mov    %rsp,%rbp
+a1222f69:	call   0xffffffffa1cb1270   <_raw_spin_lock>
+a1222f6e:	pop    %rbp
+a1222f6f:	xor    %edi,%edi
+a1222f71:	ret
+-- rust_helper_spin_unlock at ffffffffa1222f90
+a1222f90:	nopl   0x0(%rax,%rax,1)
+a1222f95:	push   %rbp
+a1222f96:	mov    %rsp,%rbp
+a1222f99:	call   0xffffffffa1cb1420   <_raw_spin_unlock>
+a1222f9e:	pop    %rbp
+a1222f9f:	xor    %edi,%edi
+a1222fa1:	ret
+-- rust_helper_refcount_inc at ffffffffa1222c70
+a1222c70:	nopl   0x0(%rax,%rax,1)
+a1222c75:	push   %rbp
+a1222c76:	mov    $0x1,%eax
+a1222c7b:	mov    %rsp,%rbp
+a1222c7e:	lock xadd %eax,(%rdi)
+a1222c82:	test   %eax,%eax
+a1222c84:	je     0xffffffffa1222cb3
+a1222c86:	lea    0x1(%rax),%edx
+a1222c89:	or     %eax,%edx
+a1222c8b:	js     0xffffffffa1222c9b
+a1222c8d:	pop    %rbp
+a1222c8e:	xor    %eax,%eax
+a1222c90:	xor    %edx,%edx
+a1222c92:	xor    %esi,%esi
+a1222c94:	xor    %edi,%edi
+a1222c96:	jmp    0xffffffffa1cb33a0   <its_return_thunk>
+== functions ftrace can trace (available_filter_functions), loaded
+rlog6: 0 functions; __mcount_loc entries in the .ko: 0
+rlog6_c: 5 functions; __mcount_loc entries in the .ko: 6
+== the calls inside the helper benchmark's spin loop
+      1    rust_helper_krealloc_node_align
+      1    rust_helper___spin_lock_init
+      1    rust_helper_krealloc_node_align
+      1    rust_helper___mutex_init
+      1    rust_helper_REFCOUNT_INIT
+      3    <kernel::time::Monotonic as kernel::time::ClockSource>::ktime_get
+      1    rust_helper_refcount_inc
+      2    <kernel::time::Monotonic as kernel::time::ClockSource>::ktime_get
+      1    rust_helper_spin_lock
+      1    rust_helper_spin_assert_is_held
+      1    rust_helper_spin_unlock
+      2    <kernel::time::Monotonic as kernel::time::ClockSource>::ktime_get
+      1    mutex_lock
+      1    rust_helper_mutex_assert_is_held
+      1    mutex_unlock
+      1    <kernel::time::Monotonic as kernel::time::ClockSource>::ktime_get
+      1    kernel::print::call_printk
+      1    rust_helper_spin_lock
+      1    rust_helper_spin_assert_is_held
+      1    mutex_lock
+      1    rust_helper_mutex_assert_is_held
+      1    kernel::print::call_printk
+      1    mutex_unlock
+      1    rust_helper_spin_unlock
+      2    rust_helper_krealloc_node_align
+      1    __x86_return_thunk
+      1    core::panicking::panic_const::panic_const_sub_overflow
+      1    core::panicking::panic_const::panic_const_mul_overflow
+      1    __fentry__
+      1    __kmalloc_cache_noprof
+      1    mutex_init_generic
+      3    ktime_get
+      1    refcount_warn_saturate
+      2    ktime_get
+      1    _raw_spin_lock
+      1    _raw_spin_unlock
+      2    ktime_get
+      1    mutex_lock
+      1    mutex_unlock
+      1    ktime_get
+      2    _printk
+      1    kfree
+      1    __x86_return_thunk
+      1    refcount_warn_saturate

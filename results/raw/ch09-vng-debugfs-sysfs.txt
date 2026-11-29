@@ -1,0 +1,329 @@
+# knest1 (n2-standard-2), virtme-ng 1.22 guest booting Ubuntu's 7.0.0-44-generic (no KASAN, no lockdep), 2026-11-29; code/ch09-lifetimes/vng-tests.sh (VERBOSE=1: guest console lines carry [timestamps]; '== kernel log' is the guest's own dmesg, printed only when the guest survived)
+[   10.618909] virtme-init: starting script
+== debugfs (7.0.0-44-generic)
+[   10.860905] rlog8: loading out-of-tree module taints kernel.
+[   10.860913] rlog8: module verification failed: signature and/or required key missing - tainting kernel
+[   10.861673] rlog8: loaded: 128 slots, stats every 0 s
+hold: /sys/kernel/debug/rlog8/stats is open as fd 3
+Module                  Size  Used by
+rlog8                  45056  0
+[   11.513362] rlog8: unloading: 0 written, 0 overwritten, 0 cleared
+rmmod rlog8: succeeded
+hold: reading
+[   11.566181] BUG: unable to handle page fault for addhold: read failed: Input/output error (os error 5)
+hold: closing
+ress: ffffffffc07cd318
+[   11.569090] #PF: supervisor read access in kernel mode
+[   11.571789] #PF: error_code(0x0000) - not-present page
+[   11.574156] PGD 10447067 P4D 10447067 PUD 10449067 PMD 1d93067 PTE 0
+[   11.576775] Oops: Oops: 0000 [#1] SMP NOPTI
+[   11.578914] CPU: 0 UID: 0 PID: 243 Comm: hold Tainted: G           OE       7.0.0-44-generic #44~24.04.1-Ubuntu PREEMPT(lazy) 
+[   11.583989] Tainted: [O]=OOT_MODULE, [E]=UNSIGNED_MODULE
+[   11.587091] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[   11.592388] RIP: 0010:full_proxy_release+0x19/0x50
+[   11.594209] Code: 00 90 90 90 90 90 90 90 90 90 90 90 90 90 90 90 90 0f 1f 44 00 00 55 48 8b 46 48 48 89 e5 41 54 53 48 8b 40 78 31 db 4c 8b 20 <49> 8b 44 24 78 48 85 c0 74 07 2e 2e 2e ff d0 89 c3 4d 85 e4 74 09
+[   11.603546] RSP: 0018:ffffd0ab00787c98 EFLAGS: 00010246
+[   11.606743] RAX: ffff8f3141e48780 RBX: 0000000000000000 RCX: 0000000000000000
+[   11.611482] RDX: 0000000000000000 RSI: ffff8f3143cd7840 RDI: ffff8f3141591148
+[   11.615165] RBP: ffffd0ab00787ca8 R08: 0000000000000000 R09: ffff8f3141591148
+[   11.619134] R10: 0000000000000000 R11: 0000000000000000 R12: ffffffffc07cd2a0
+[   11.623858] R13: ffff8f3141591148 R14: ffff8f3144016920 R15: ffff8f3141538cc0
+[   11.627575] FS:  000079b9ce80b780(0000) GS:ffff8f31daddb000(0000) knlGS:0000000000000000
+[   11.631706] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[   11.634162] CR2: ffffffffc07cd318 CR3: 0000000004ced003 CR4: 0000000000372ef0
+[   11.637534] Call Trace:
+[   11.638955]  <TASK>
+[   11.639847]  __fput+0xed/0x2e0
+[   11.641636]  fput_close_sync+0x3d/0xa0
+[   11.643521]  __x64_sys_close+0x3e/0x90
+[   11.645628]  x64_sys_call+0x1b7c/0x26e0
+[   11.647612]  do_syscall_64+0xd9/0x5a0
+[   11.649565]  ? vfs_write+0x324/0x480
+[   11.651007]  ? vfs_write+0x324/0x480
+[   11.653366]  ? __handle_mm_fault+0x56a/0x760
+[   11.656555]  ? ksys_write+0x71/0xf0
+[   11.659019]  ? arch_exit_to_user_mode_prepare.isra.0+0xd/0xe0
+[   11.663577]  ? do_syscall_64+0x116/0x5a0
+[   11.667081]  ? arch_exit_to_user_mode_prepare.isra.0+0xc3/0x100
+[   11.670292]  ? irqentry_exit+0x9d/0x640
+[   11.672234]  ? clear_bhb_loop+0x70/0xc0
+[   11.673824]  entry_SYSCALL_64_after_hwframe+0x76/0x7e
+[   11.676342] RIP: 0033:0x79b9ce924984
+[   11.679030] Code: 00 f7 d8 64 89 01 48 83 c8 ff c3 66 2e 0f 1f 84 00 00 00 00 00 90 f3 0f 1e fa 80 3d c5 56 0f 00 00 74 13 b8 03 00 00 00 0f 05 <48> 3d 00 f0 ff ff 77 3c c3 0f 1f 00 55 48 89 e5 48 83 ec 10 89 7d
+[   11.692517] RSP: 002b:00007ffd2c0c4a38 EFLAGS: 00000202 ORIG_RAX: 0000000000000003
+[   11.696343] RAX: ffffffffffffffda RBX: 00007ffd2c0c4b58 RCX: 000079b9ce924984
+[   11.700129] RDX: fffffffffffffffc RSI: 000056602b7b5978 RDI: 0000000000000003
+[   11.703252] RBP: 000056602b780f60 R08: 000000000000000d R09: 000000000000000d
+[   11.706393] R10: 0101010101010100 R11: 0000000000000202 R12: 000079b9ce9a6c40
+[   11.709533] R13: 000056602b770700 R14: 000056602b7a150a R15: 00007ffd2c0c4b58
+[   11.712626]  </TASK>
+[   11.713649] Modules linked in: intel_rapl_msr intel_rapl_common intel_uncore_frequency_common joydev skx_edac_common nfit kvm_intel kvm irqbypass ghash_clmulni_intel aesni_intel rapl input_leds psmouse serio_raw mac_hid qemu_fw_cfg i2c_piix4 i2c_smbus pata_acpi overlay 9pnet_virtio virtiofs 9p 9pnet netfs [last unloaded: rlog8(OE)]
+[   11.726576] CR2: ffffffffc07cd318
+[   11.728109] ---[ end trace 0000000000000000 ]---
+[   11.730199] RIP: 0010:full_proxy_release+0x19/0x50
+[   11.730207] Code: 00 90 90 90 90 90 90 90 90 90 90 90 90 90 90 90 90 0f 1f 44 00 00 55 48 8b 46 48 48 89 e5 41 54 53 48 8b 40 78 31 db 4c 8b 20 <49> 8b 44 24 78 48 85 c0 74 07 2e 2e 2e ff d0 89 c3 4d 85 e4 74 09
+[   11.730209] RSP: 0018:ffffd0ab00787c98 EFLAGS: 00010246
+[   11.730212] RAX: ffff8f3141e48780 RBX: 0000000000000000 RCX: 0000000000000000
+[   11.730213] RDX: 0000000000000000 RSI: ffff8f3143cd7840 RDI: ffff8f3141591148
+[   11.730214] RBP: ffffd0ab00787ca8 R08: 0000000000000000 R09: ffff8f3141591148
+[   11.730215] R10: 0000000000000000 R11: 0000000000000000 R12: ffffffffc07cd2a0
+[   11.730216] R13: ffff8f3141591148 R14: ffff8f3144016920 R15: ffff8f3141538cc0
+[   11.730217] FS:  000079b9ce80b780(0000) GS:ffff8f31daddb000(0000) knlGS:0000000000000000
+[   11.730219] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[   11.730220] CR2: ffffffffc07cd318 CR3: 0000000004ced003 CR4: 0000000000372ef0
+[   11.730242] note: hold[243] exited with irqs disabled
+== kernel log
+rlog8: loading out-of-tree module taints kernel.
+rlog8: module verification failed: signature and/or required key missing - tainting kernel
+rlog8: unloading: 0 written, 0 overwritten, 0 cleared
+BUG: unable to handle page fault for address: ffffffffc07cd318
+#PF: supervisor read access in kernel mode
+#PF: error_code(0x0000) - not-present page
+PGD 10447067 P4D 10447067 PUD 10449067 PMD 1d93067 PTE 0
+Oops: Oops: 0000 [#1] SMP NOPTI
+CPU: 0 UID: 0 PID: 243 Comm: hold Tainted: G           OE       7.0.0-44-generic #44~24.04.1-Ubuntu PREEMPT(lazy) 
+Tainted: [O]=OOT_MODULE, [E]=UNSIGNED_MODULE
+Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+RIP: 0010:full_proxy_release+0x19/0x50
+Code: 00 90 90 90 90 90 90 90 90 90 90 90 90 90 90 90 90 0f 1f 44 00 00 55 48 8b 46 48 48 89 e5 41 54 53 48 8b 40 78 31 db 4c 8b 20 <49> 8b 44 24 78 48 85 c0 74 07 2e 2e 2e ff d0 89 c3 4d 85 e4 74 09
+RSP: 0018:ffffd0ab00787c98 EFLAGS: 00010246
+RAX: ffff8f3141e48780 RBX: 0000000000000000 RCX: 0000000000000000
+RDX: 0000000000000000 RSI: ffff8f3143cd7840 RDI: ffff8f3141591148
+RBP: ffffd0ab00787ca8 R08: 0000000000000000 R09: ffff8f3141591148
+R10: 0000000000000000 R11: 0000000000000000 R12: ffffffffc07cd2a0
+R13: ffff8f3141591148 R14: ffff8f3144016920 R15: ffff8f3141538cc0
+FS:  000079b9ce80b780(0000) GS:ffff8f31daddb000(0000) knlGS:0000000000000000
+CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+CR2: ffffffffc07cd318 CR3: 0000000004ced003 CR4: 0000000000372ef0
+Call Trace:
+ <TASK>
+ __fput+0xed/0x2e0
+ fput_close_sync+0x3d/0xa0
+ __x64_sys_close+0x3e/0x90
+ x64_sys_call+0x1b7c/0x26e0
+ do_syscall_64+0xd9/0x5a0
+ ? vfs_write+0x324/0x480
+ ? vfs_write+0x324/0x480
+ ? __handle_mm_fault+0x56a/0x760
+ ? ksys_write+0x71/0xf0
+ ? arch_exit_to_user_mode_prepare.isra.0+0xd/0xe0
+ ? do_syscall_64+0x116/0x5a0
+ ? arch_exit_to_user_mode_prepare.isra.0+0xc3/0x100
+ ? irqentry_exit+0x9d/0x640
+ ? clear_bhb_loop+0x70/0xc0
+ entry_SYSCALL_64_after_hwframe+0x76/0x7e
+RIP: 0033:0x79b9ce924984
+Code: 00 f7 d8 64 89 01 48 83 c8 ff c3 66 2e 0f 1f 84 00 00 00 00 00 90 f3 0f 1e fa 80 3d c5 56 0f 00 00 74 13 b8 03 00 00 00 0f 05 <48> 3d 00 f0 ff ff 77 3c c3 0f 1f 00 55 48 89 e5 48 83 ec 10 89 7d
+RSP: 002b:00007ffd2c0c4a38 EFLAGS: 00000202 ORIG_RAX: 0000000000000003
+RAX: ffffffffffffffda RBX: 00007ffd2c0c4b58 RCX: 000079b9ce924984
+RDX: fffffffffffffffc RSI: 000056602b7b5978 RDI: 0000000000000003
+RBP: 000056602b780f60 R08: 000000000000000d R09: 000000000000000d
+R10: 0101010101010100 R11: 0000000000000202 R12: 000079b9ce9a6c40
+R13: 000056602b770700 R14: 000056602b7a150a R15: 00007ffd2c0c4b58
+ </TASK>
+Modules linked in: intel_rapl_msr intel_rapl_common intel_uncore_frequency_common joydev skx_edac_common nfit kvm_intel kvm irqbypass ghash_clmulni_intel aesni_intel rapl input_leds psmouse serio_raw mac_hid qemu_fw_cfg i2c_piix4 i2c_smbus pata_acpi overlay 9pnet_virtio virtiofs 9p 9pnet netfs [last unloaded: rlog8(OE)]
+CR2: ffffffffc07cd318
+---[ end trace 0000000000000000 ]---
+RIP: 0010:full_proxy_release+0x19/0x50
+Code: 00 90 90 90 90 90 90 90 90 90 90 90 90 90 90 90 90 0f 1f 44 00 00 55 48 8b 46 48 48 89 e5 41 54 53 48 8b 40 78 31 db 4c 8b 20 <49> 8b 44 24 78 48 85 c0 74 07 2e 2e 2e ff d0 89 c3 4d 85 e4 74 09
+RSP: 0018:ffffd0ab00787c98 EFLAGS: 00010246
+RAX: ffff8f3141e48780 RBX: 0000000000000000 RCX: 0000000000000000
+RDX: 0000000000000000 RSI: ffff8f3143cd7840 RDI: ffff8f3141591148
+RBP: ffffd0ab00787ca8 R08: 0000000000000000 R09: ffff8f3141591148
+R10: 0000000000000000 R11: 0000000000000000 R12: ffffffffc07cd2a0
+R13: ffff8f3141591148 R14: ffff8f3144016920 R15: ffff8f3141538cc0
+FS:  000079b9ce80b780(0000) GS:ffff8f31daddb000(0000) knlGS:0000000000000000
+CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+CR2: ffffffffc07cd318 CR3: 0000000004ced003 CR4: 0000000000372ef0
+note: hold[243] exited with irqs disabled
+[   13.606811] virtme-init: script returned {0}
+Powering off.
+[   13.776116] ACPI: PM: Preparing to enter system sleep state S5
+[   13.776326] kvm: exiting hardware virtualization
+[   13.780829] reboot: Power down
+== (vng exit status 0)
+[   10.289289] virtme-init: starting script
+== debugfs (7.0.0-44-generic)
+[   10.517088] rlog9: loading out-of-tree module taints kernel.
+[   10.517096] rlog9: module verification failed: signature and/or required key missing - tainting kernel
+[   10.523902] rlog9: loaded: 128 slots, stats every 0 s
+hold: /sys/kernel/debug/rlog9/stats is open as fd 3
+Module                  Size  Used by
+rlog9                  49152  0
+[   11.163803] rlog9: Rlog::drop runs first
+[   11.163809] rlog9: unloading: 0 written, 0 overwritten, 0 cleared
+[   11.163812] rlog9: Rlog::drop done: DEVICE no longer holds the Arc
+[   11.163813] rlog9: dropping field _timer
+[   11.163815] rlog9: dropping field _debugfs
+[   11.163828] rlog9: Shared dropped: the last Arc is gone, the ring is freed
+[   11.163834] rlog9: dropping field _sysfs
+[   11.163838] rlog9: dropping field _misc
+rmmod rlog9: succeeded
+hold: reading
+[   11.225528] BUG: unable to handle hold: read failed: Input/output error (os error 5)
+hold: closing
+page fault for address: ffffffffc0842208
+[   11.229094] #PF: supervisor read access in kernel mode
+[   11.230933] #PF: error_code(0x0000) - not-present page
+[   11.234114] PGD 23047067 P4D 23047067 PUD 23049067 PMD 4485067 PTE 0
+[   11.237539] Oops: Oops: 0000 [#1] SMP NOPTI
+[   11.240503] CPU: 0 UID: 0 PID: 242 Comm: hold Tainted: G           OE       7.0.0-44-generic #44~24.04.1-Ubuntu PREEMPT(lazy) 
+[   11.246317] Tainted: [O]=OOT_MODULE, [E]=UNSIGNED_MODULE
+[   11.249658] Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[   11.256356] RIP: 0010:full_proxy_release+0x19/0x50
+[   11.258900] Code: 00 90 90 90 90 90 90 90 90 90 90 90 90 90 90 90 90 0f 1f 44 00 00 55 48 8b 46 48 48 89 e5 41 54 53 48 8b 40 78 31 db 4c 8b 20 <49> 8b 44 24 78 48 85 c0 74 07 2e 2e 2e ff d0 89 c3 4d 85 e4 74 09
+[   11.268663] RSP: 0018:ffffd4d1804b3b48 EFLAGS: 00010246
+[   11.272098] RAX: ffff8cc74484d880 RBX: 0000000000000000 RCX: 0000000000000000
+[   11.275881] RDX: 0000000000000000 RSI: ffff8cc742945840 RDI: ffff8cc74410a508
+[   11.282740] RBP: ffffd4d1804b3b58 R08: 0000000000000000 R09: ffff8cc74410a508
+[   11.286984] R10: 0000000000000000 R11: 0000000000000000 R12: ffffffffc0842190
+[   11.291359] R13: ffff8cc74410a508 R14: ffff8cc743e7d820 R15: ffff8cc74406ce40
+[   11.295044] FS:  00007de0f304e780(0000) GS:ffff8cc7f27db000(0000) knlGS:0000000000000000
+[   11.299384] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[   11.302475] CR2: ffffffffc0842208 CR3: 0000000004846004 CR4: 0000000000372ef0
+[   11.308087] Call Trace:
+[   11.309358]  <TASK>
+[   11.311008]  __fput+0xed/0x2e0
+[   11.312403]  fput_close_sync+0x3d/0xa0
+[   11.313969]  __x64_sys_close+0x3e/0x90
+[   11.315464]  x64_sys_call+0x1b7c/0x26e0
+[   11.317369]  do_syscall_64+0xd9/0x5a0
+[   11.319297]  ? _raw_spin_unlock_irqrestore+0x11/0x60
+[   11.321855]  ? __send_to_port+0xd3/0x140
+[   11.325656]  ? vfs_write+0x324/0x480
+[   11.328973]  ? vfs_write+0x324/0x480
+[   11.332033]  ? __handle_mm_fault+0x56a/0x760
+[   11.333869]  ? ksys_write+0x71/0xf0
+[   11.335272]  ? arch_exit_to_user_mode_prepare.isra.0+0xd/0xe0
+[   11.337519]  ? do_syscall_64+0x116/0x5a0
+[   11.339084]  ? handle_mm_fault+0x272/0x3a0
+[   11.340724]  ? arch_exit_to_user_mode_prepare.isra.0+0xc3/0x100
+[   11.343114]  ? irqentry_exit+0x9d/0x640
+[   11.344682]  ? clear_bhb_loop+0x70/0xc0
+[   11.346240]  entry_SYSCALL_64_after_hwframe+0x76/0x7e
+[   11.348268] RIP: 0033:0x7de0f3167984
+[   11.349727] Code: 00 f7 d8 64 89 01 48 83 c8 ff c3 66 2e 0f 1f 84 00 00 00 00 00 90 f3 0f 1e fa 80 3d c5 56 0f 00 00 74 13 b8 03 00 00 00 0f 05 <48> 3d 00 f0 ff ff 77 3c c3 0f 1f 00 55 48 89 e5 48 83 ec 10 89 7d
+[   11.357126] RSP: 002b:00007ffcb958a388 EFLAGS: 00000202 ORIG_RAX: 0000000000000003
+[   11.360173] RAX: ffffffffffffffda RBX: 00007ffcb958a4a8 RCX: 00007de0f3167984
+[   11.362989] RDX: fffffffffffffffc RSI: 00005cab3705b978 RDI: 0000000000000003
+[   11.366187] RBP: 00005cab37026f60 R08: 000000000000000d R09: 000000000000000d
+[   11.369020] R10: 0101010101010100 R11: 0000000000000202 R12: 00007de0f31e9c40
+[   11.371805] R13: 00005cab37016700 R14: 00005cab3704750a R15: 00007ffcb958a4a8
+[   11.374865]  </TASK>
+[   11.375850] Modules linked in: intel_rapl_msr intel_rapl_common intel_uncore_frequency_common joydev skx_edac_common nfit kvm_intel kvm irqbypass ghash_clmulni_intel aesni_intel rapl input_leds psmouse serio_raw mac_hid qemu_fw_cfg i2c_piix4 i2c_smbus pata_acpi overlay 9pnet_virtio virtiofs 9p 9pnet netfs [last unloaded: rlog9(OE)]
+[   11.386991] CR2: ffffffffc0842208
+[   11.388339] ---[ end trace 0000000000000000 ]---
+[   11.390168] RIP: 0010:full_proxy_release+0x19/0x50
+[   11.390176] Code: 00 90 90 90 90 90 90 90 90 90 90 90 90 90 90 90 90 0f 1f 44 00 00 55 48 8b 46 48 48 89 e5 41 54 53 48 8b 40 78 31 db 4c 8b 20 <49> 8b 44 24 78 48 85 c0 74 07 2e 2e 2e ff d0 89 c3 4d 85 e4 74 09
+[   11.390178] RSP: 0018:ffffd4d1804b3b48 EFLAGS: 00010246
+[   11.390180] RAX: ffff8cc74484d880 RBX: 0000000000000000 RCX: 0000000000000000
+[   11.390181] RDX: 0000000000000000 RSI: ffff8cc742945840 RDI: ffff8cc74410a508
+[   11.390183] RBP: ffffd4d1804b3b58 R08: 0000000000000000 R09: ffff8cc74410a508
+[   11.390184] R10: 0000000000000000 R11: 0000000000000000 R12: ffffffffc0842190
+[   11.390185] R13: ffff8cc74410a508 R14: ffff8cc743e7d820 R15: ffff8cc74406ce40
+[   11.390186] FS:  00007de0f304e780(0000) GS:ffff8cc7f27db000(0000) knlGS:0000000000000000
+[   11.390188] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[   11.390189] CR2: ffffffffc0842208 CR3: 0000000004846004 CR4: 0000000000372ef0
+[   11.390209] note: hold[242] exited with irqs disabled
+== kernel log
+rlog9: loading out-of-tree module taints kernel.
+rlog9: module verification failed: signature and/or required key missing - tainting kernel
+rlog9: Rlog::drop runs first
+rlog9: unloading: 0 written, 0 overwritten, 0 cleared
+rlog9: Rlog::drop done: DEVICE no longer holds the Arc
+rlog9: dropping field _timer
+rlog9: dropping field _debugfs
+rlog9: Shared dropped: the last Arc is gone, the ring is freed
+rlog9: dropping field _sysfs
+rlog9: dropping field _misc
+BUG: unable to handle page fault for address: ffffffffc0842208
+#PF: supervisor read access in kernel mode
+#PF: error_code(0x0000) - not-present page
+PGD 23047067 P4D 23047067 PUD 23049067 PMD 4485067 PTE 0
+Oops: Oops: 0000 [#1] SMP NOPTI
+CPU: 0 UID: 0 PID: 242 Comm: hold Tainted: G           OE       7.0.0-44-generic #44~24.04.1-Ubuntu PREEMPT(lazy) 
+Tainted: [O]=OOT_MODULE, [E]=UNSIGNED_MODULE
+Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+RIP: 0010:full_proxy_release+0x19/0x50
+Code: 00 90 90 90 90 90 90 90 90 90 90 90 90 90 90 90 90 0f 1f 44 00 00 55 48 8b 46 48 48 89 e5 41 54 53 48 8b 40 78 31 db 4c 8b 20 <49> 8b 44 24 78 48 85 c0 74 07 2e 2e 2e ff d0 89 c3 4d 85 e4 74 09
+RSP: 0018:ffffd4d1804b3b48 EFLAGS: 00010246
+RAX: ffff8cc74484d880 RBX: 0000000000000000 RCX: 0000000000000000
+RDX: 0000000000000000 RSI: ffff8cc742945840 RDI: ffff8cc74410a508
+RBP: ffffd4d1804b3b58 R08: 0000000000000000 R09: ffff8cc74410a508
+R10: 0000000000000000 R11: 0000000000000000 R12: ffffffffc0842190
+R13: ffff8cc74410a508 R14: ffff8cc743e7d820 R15: ffff8cc74406ce40
+FS:  00007de0f304e780(0000) GS:ffff8cc7f27db000(0000) knlGS:0000000000000000
+CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+CR2: ffffffffc0842208 CR3: 0000000004846004 CR4: 0000000000372ef0
+Call Trace:
+ <TASK>
+ __fput+0xed/0x2e0
+ fput_close_sync+0x3d/0xa0
+ __x64_sys_close+0x3e/0x90
+ x64_sys_call+0x1b7c/0x26e0
+ do_syscall_64+0xd9/0x5a0
+ ? _raw_spin_unlock_irqrestore+0x11/0x60
+ ? __send_to_port+0xd3/0x140
+ ? vfs_write+0x324/0x480
+ ? vfs_write+0x324/0x480
+ ? __handle_mm_fault+0x56a/0x760
+ ? ksys_write+0x71/0xf0
+ ? arch_exit_to_user_mode_prepare.isra.0+0xd/0xe0
+ ? do_syscall_64+0x116/0x5a0
+ ? handle_mm_fault+0x272/0x3a0
+ ? arch_exit_to_user_mode_prepare.isra.0+0xc3/0x100
+ ? irqentry_exit+0x9d/0x640
+ ? clear_bhb_loop+0x70/0xc0
+ entry_SYSCALL_64_after_hwframe+0x76/0x7e
+RIP: 0033:0x7de0f3167984
+Code: 00 f7 d8 64 89 01 48 83 c8 ff c3 66 2e 0f 1f 84 00 00 00 00 00 90 f3 0f 1e fa 80 3d c5 56 0f 00 00 74 13 b8 03 00 00 00 0f 05 <48> 3d 00 f0 ff ff 77 3c c3 0f 1f 00 55 48 89 e5 48 83 ec 10 89 7d
+RSP: 002b:00007ffcb958a388 EFLAGS: 00000202 ORIG_RAX: 0000000000000003
+RAX: ffffffffffffffda RBX: 00007ffcb958a4a8 RCX: 00007de0f3167984
+RDX: fffffffffffffffc RSI: 00005cab3705b978 RDI: 0000000000000003
+RBP: 00005cab37026f60 R08: 000000000000000d R09: 000000000000000d
+R10: 0101010101010100 R11: 0000000000000202 R12: 00007de0f31e9c40
+R13: 00005cab37016700 R14: 00005cab3704750a R15: 00007ffcb958a4a8
+ </TASK>
+Modules linked in: intel_rapl_msr intel_rapl_common intel_uncore_frequency_common joydev skx_edac_common nfit kvm_intel kvm irqbypass ghash_clmulni_intel aesni_intel rapl input_leds psmouse serio_raw mac_hid qemu_fw_cfg i2c_piix4 i2c_smbus pata_acpi overlay 9pnet_virtio virtiofs 9p 9pnet netfs [last unloaded: rlog9(OE)]
+CR2: ffffffffc0842208
+---[ end trace 0000000000000000 ]---
+RIP: 0010:full_proxy_release+0x19/0x50
+Code: 00 90 90 90 90 90 90 90 90 90 90 90 90 90 90 90 90 0f 1f 44 00 00 55 48 8b 46 48 48 89 e5 41 54 53 48 8b 40 78 31 db 4c 8b 20 <49> 8b 44 24 78 48 85 c0 74 07 2e 2e 2e ff d0 89 c3 4d 85 e4 74 09
+RSP: 0018:ffffd4d1804b3b48 EFLAGS: 00010246
+RAX: ffff8cc74484d880 RBX: 0000000000000000 RCX: 0000000000000000
+RDX: 0000000000000000 RSI: ffff8cc742945840 RDI: ffff8cc74410a508
+RBP: ffffd4d1804b3b58 R08: 0000000000000000 R09: ffff8cc74410a508
+R10: 0000000000000000 R11: 0000000000000000 R12: ffffffffc0842190
+R13: ffff8cc74410a508 R14: ffff8cc743e7d820 R15: ffff8cc74406ce40
+FS:  00007de0f304e780(0000) GS:ffff8cc7f27db000(0000) knlGS:0000000000000000
+CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+CR2: ffffffffc0842208 CR3: 0000000004846004 CR4: 0000000000372ef0
+note: hold[242] exited with irqs disabled
+[   13.272654] virtme-init: script returned {0}
+Powering off.
+[   13.456328] ACPI: PM: Preparing to enter system sleep state S5
+[   13.456438] kvm: exiting hardware virtualization
+[   13.460940] reboot: Power down
+== (vng exit status 0)
+[   10.183861] virtme-init: starting script
+== sysfs (7.0.0-44-generic)
+[   10.464759] rlog8: loading out-of-tree module taints kernel.
+[   10.464767] rlog8: module verification failed: signature and/or required key missing - tainting kernel
+[   10.471136] rlog8: loaded: 128 slots, stats every 0 s
+hold: /sys/class/misc/rlog/limit is open as fd 3
+[   11.048035] rlog8: unloading: 0 written, 0 overwritten, 0 cleared
+rmmod rlog8: succeeded
+hold: reading
+hold: read failed: No such device (os error 19)
+hold: closing
+hold: closed
+== kernel log
+rlog8: loading out-of-tree module taints kernel.
+rlog8: module verification failed: signature and/or required key missing - tainting kernel
+rlog8: unloading: 0 written, 0 overwritten, 0 cleared
+[   13.152358] virtme-init: script returned {0}
+Powering off.
+[   13.345250] ACPI: PM: Preparing to enter system sleep state S5
+[   13.345342] kvm: exiting hardware virtualization
+[   13.350348] reboot: Power down
+== (vng exit status 0)

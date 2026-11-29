@@ -1,0 +1,41 @@
+# knest2 (n2-standard-4), test kernel 7.0 in vng 1.22, 2 vCPUs, 2 GB; 2026-11-29
+$ guest/kunit-ring.sh
+== insmod ring/ringtest.ko
+[   28.362535] ringtest: loading out-of-tree module taints kernel.
+[   28.369579] KTAP version 1
+[   28.369597] 1..1
+[   28.369991]     KTAP version 1
+[   28.369997]     # Subtest: ringtest
+[   28.370002]     # speed: normal
+[   28.370019]     1..4
+[   28.370706]     # empty_ring_pops_nothing.speed: normal
+[   28.370726]     ok 1 empty_ring_pops_nothing
+[   28.371109]     # pops_oldest_first.speed: normal
+[   28.371127]     ok 2 pops_oldest_first
+[   28.371523]     # full_ring_keeps_newest.speed: normal
+[   28.371539]     ok 3 full_ring_keeps_newest
+[   28.371935]     # wraps_many_times.speed: normal
+[   28.371953]     ok 4 wraps_many_times
+[   28.371967] # ringtest: pass:4 fail:0 skip:0 total:4
+[   28.371983] # Totals: pass:4 fail:0 skip:0 total:4
+[   28.371997] ok 1 ringtest
+== insmod ring/ringtest-bug.ko
+[   28.568514] KTAP version 1
+[   28.568524] 1..1
+[   28.568822]     KTAP version 1
+[   28.568828]     # Subtest: ringtest
+[   28.568832]     # speed: normal
+[   28.568848]     1..4
+[   28.569697]     # empty_ring_pops_nothing.speed: normal
+[   28.569720]     ok 1 empty_ring_pops_nothing
+[   28.570370]     # pops_oldest_first.speed: normal
+[   28.570402]     ok 2 pops_oldest_first
+[   28.570714]     # full_ring_keeps_newest: ASSERTION FAILED at ringtest.rs:94
+                   Expected r.pop() == Some(3) to be true, but is false
+[   28.571124]     # full_ring_keeps_newest.speed: normal
+[   28.571200]     not ok 3 full_ring_keeps_newest
+[   28.571796]     # wraps_many_times.speed: normal
+[   28.571825]     ok 4 wraps_many_times
+[   28.571853] # ringtest: pass:3 fail:1 skip:0 total:4
+[   28.571876] # Totals: pass:3 fail:1 skip:0 total:4
+[   28.571901] not ok 1 ringtest

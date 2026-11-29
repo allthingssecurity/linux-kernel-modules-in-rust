@@ -1,0 +1,32 @@
+# kmod2 (e2-standard-2, us-central1-a), Ubuntu 24.04, kernel 7.0.0-44-generic, 2026-11-29
+# command: cd ~/code/ch16-cost && ./time.sh   (under flock ~/.vm.lock)
+# 7.0.0-44-generic 2 CPUs, 7934 MB
+ch03-first/hello run 1: 2.34 s wall, 1.80 s user, 0.56 s sys, 194056 KB peak
+ch03-first/hello run 2: 2.32 s wall, 1.77 s user, 0.57 s sys, 194060 KB peak
+ch03-first/hello run 3: 2.35 s wall, 1.79 s user, 0.58 s sys, 193940 KB peak
+ch03-first/hello_c run 1: 2.52 s wall, 1.95 s user, 0.59 s sys, 78264 KB peak
+ch03-first/hello_c run 2: 2.51 s wall, 1.93 s user, 0.59 s sys, 78552 KB peak
+ch03-first/hello_c run 3: 2.54 s wall, 1.95 s user, 0.60 s sys, 78580 KB peak
+ch06-locks/rlog run 1: 2.75 s wall, 2.15 s user, 0.63 s sys, 220120 KB peak
+ch06-locks/rlog run 2: 2.78 s wall, 2.14 s user, 0.67 s sys, 220116 KB peak
+ch06-locks/rlog run 3: 2.74 s wall, 2.19 s user, 0.58 s sys, 220120 KB peak
+./rlog6_c run 1: 2.63 s wall, 2.09 s user, 0.56 s sys, 86716 KB peak
+./rlog6_c run 2: 2.67 s wall, 2.07 s user, 0.62 s sys, 86644 KB peak
+./rlog6_c run 3: 2.65 s wall, 2.07 s user, 0.60 s sys, 86788 KB peak
+== each compiler call, one build each
+-- ../ch03-first/hello
+      1 gcc:0.48s:70936KB
+      1 gcc:0.51s:70960KB
+      1 rustc:0.36s:194064KB
+-- ../ch03-first/hello_c
+      1 gcc:0.49s:70964KB
+      1 gcc:0.49s:70976KB
+      1 gcc:0.52s:78488KB
+-- ../ch06-locks/rlog
+      1 gcc:0.48s:70868KB
+      1 gcc:0.53s:70684KB
+      1 rustc:0.78s:220120KB
+-- rlog6_c
+      1 gcc:0.48s:70816KB
+      1 gcc:0.50s:70920KB
+      1 gcc:0.66s:86764KB

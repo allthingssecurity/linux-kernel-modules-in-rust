@@ -1,0 +1,51 @@
+# kvnest2 (n2-standard-4), chapter 14 test kernel 7.0 (#5) in vng 1.22 (2 vCPUs, 4 GiB via knest.sh), 2026-11-29
+# ch13 ./knest.sh ./knest-real.sh: matches results/raw/ch13-knest-real.txt apart from dates and one 'greatest stack depth' line.
+##### ch13 ./knest.sh ./knest-real.sh
+# guest kernel 7.0.0: chapter 14 test kernel
+== Binder at boot
+rust_binder: Loaded Rust Binder.
+CONFIG_RUST_PHYLIB_ABSTRACTIONS=y
+CONFIG_AX88796B_PHY=m
+CONFIG_AX88796B_RUST_PHY=y
+# CONFIG_ANDROID_BINDER_IPC is not set
+CONFIG_ANDROID_BINDER_IPC_RUST=y
+CONFIG_ANDROID_BINDER_DEVICES="binder,hwbinder,vndbinder"
+nodev	binder
+binder /dev/binderfs binder rw,relatime,max=1048576,stats=global 0 0
+total 0
+crw------- 1 root root 241, 1 Nov 29 07:53 binder
+crw------- 1 root root 241, 0 Nov 29 07:53 binder-control
+drwxr-xr-x 3 root root      0 Nov 29 07:53 binder_logs
+drwxr-xr-x 2 root root      0 Nov 29 07:53 features
+crw------- 1 root root 241, 2 Nov 29 07:53 hwbinder
+crw------- 1 root root 241, 3 Nov 29 07:53 vndbinder
+== a device of our own, binderctl built from the same source
+added /dev/binderfs/kmodbook: char 241:4
+/dev/binderfs/kmodbook: protocol version 8
+crw------- 1 root root 241, 1 Nov 29 07:53 binder
+crw------- 1 root root 241, 0 Nov 29 07:53 binder-control
+drwxr-xr-x 3 root root      0 Nov 29 07:53 binder_logs
+drwxr-xr-x 2 root root      0 Nov 29 07:53 features
+crw------- 1 root root 241, 2 Nov 29 07:53 hwbinder
+crw------- 1 root root 241, 4 Nov 29 07:53 kmodbook
+crw------- 1 root root 241, 3 Nov 29 07:53 vndbinder
+binder stats:
+== the Rust Asix PHY driver
+filename:       /lib/modules/7.0.0/kernel/drivers/net/phy/ax88796b_rust.ko
+author:         FUJITA Tomonori <fujita.tomonori@gmail.com>
+description:    Rust Asix PHYs driver
+license:        GPL
+name:           ax88796b_rust
+alias:          mdio:00000000001110110001100001100001
+alias:          mdio:00000000001110110001100010000001
+alias:          mdio:0000000000111011000110000100????
+ax88796b_rust: 102 symbols, 43 Rust (_RN...)
+Module                  Size  Used by
+ax88796b_rust          20480  0
+Asix Electronics AX88772A
+Asix Electronics AX88772C
+Asix Electronics AX88796B
+rmmod ax88796b_rust: ok
+virtme-init: udev is done
+virtme-init: Setting hostname to virtme-ng...
+virtme-init: starting script

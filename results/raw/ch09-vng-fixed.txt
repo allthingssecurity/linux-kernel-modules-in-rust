@@ -1,0 +1,72 @@
+# knest1 (n2-standard-2), virtme-ng 1.22 guest booting Ubuntu's 7.0.0-44-generic (no KASAN, no lockdep), 2026-11-29; code/ch09-lifetimes/vng-tests.sh (VERBOSE=1: guest console lines carry [timestamps]; '== kernel log' is the guest's own dmesg, printed only when the guest survived)
+[   10.510255] virtme-init: starting script
+== fixed (7.0.0-44-generic)
+[   10.765491] rlog9: loading out-of-tree module taints kernel.
+[   10.765500] rlog9: module verification failed: signature and/or required key missing - tainting kernel
+[   10.768655] rlog9: loaded: 128 slots, stats every 0 s
+Module                  Size  Used by
+rlog9                  49152  1
+rmmod: ERROR: Module rlog9 is in use
+0 1795921405.362599643 240 first
+rmmod: ERROR: Module rlog9 is in use
+rlog9                  49152  0
+[   12.565188] rlog9: Rlog::drop runs first
+[   12.565194] rlog9: unloading: 1 written, 0 overwritten, 0 cleared
+[   12.565198] rlog9: Rlog::drop done: DEVICE no longer holds the Arc
+[   12.565199] rlog9: dropping field _timer
+[   12.565201] rlog9: dropping field _debugfs
+[   12.565219] rlog9: Shared dropped: the last Arc is gone, the ring is freed
+[   12.565224] rlog9: dropping field _sysfs
+[   12.565227] rlog9: dropping field _misc
+rmmod rlog9: succeeded
+== kernel log
+rlog9: loading out-of-tree module taints kernel.
+rlog9: module verification failed: signature and/or required key missing - tainting kernel
+rlog9: Rlog::drop runs first
+rlog9: unloading: 1 written, 0 overwritten, 0 cleared
+rlog9: Rlog::drop done: DEVICE no longer holds the Arc
+rlog9: dropping field _timer
+rlog9: dropping field _debugfs
+rlog9: Shared dropped: the last Arc is gone, the ring is freed
+rlog9: dropping field _sysfs
+rlog9: dropping field _misc
+[   12.639204] virtme-init: script returned {0}
+Powering off.
+[   12.847569] ACPI: PM: Preparing to enter system sleep state S5
+[   12.847669] kvm: exiting hardware virtualization
+[   12.852877] reboot: Power down
+== (vng exit status 0)
+[   10.567489] virtme-init: starting script
+== modget (7.0.0-44-generic)
+[   10.825166] rlog9: loading out-of-tree module taints kernel.
+[   10.825174] rlog9: module verification failed: signature and/or required key missing - tainting kernel
+[   10.825950] rlog9: loaded: 128 slots, stats every 0 s
+Module                  Size  Used by
+rlog9                  49152  1
+rmmod: ERROR: Module rlog9 is in use
+[   10.954662] rlog9: Rlog::drop runs first
+[   10.954667] rlog9: unloading: 0 written, 0 overwritten, 0 cleared
+[   10.954670] rlog9: Rlog::drop done: DEVICE no longer holds the Arc
+[   10.954671] rlog9: dropping field _timer
+[   10.954672] rlog9: dropping field _debugfs
+[   10.954689] rlog9: Shared dropped: the last Arc is gone, the ring is freed
+[   10.954694] rlog9: dropping field _sysfs
+[   10.954698] rlog9: dropping field _misc
+rmmod rlog9: succeeded
+== kernel log
+rlog9: loading out-of-tree module taints kernel.
+rlog9: module verification failed: signature and/or required key missing - tainting kernel
+rlog9: Rlog::drop runs first
+rlog9: unloading: 0 written, 0 overwritten, 0 cleared
+rlog9: Rlog::drop done: DEVICE no longer holds the Arc
+rlog9: dropping field _timer
+rlog9: dropping field _debugfs
+rlog9: Shared dropped: the last Arc is gone, the ring is freed
+rlog9: dropping field _sysfs
+rlog9: dropping field _misc
+[   11.018777] virtme-init: script returned {0}
+Powering off.
+[   11.188735] ACPI: PM: Preparing to enter system sleep state S5
+[   11.188827] kvm: exiting hardware virtualization
+[   11.193899] reboot: Power down
+== (vng exit status 0)

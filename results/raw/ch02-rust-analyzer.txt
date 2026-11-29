@@ -1,0 +1,60 @@
+# kmod1 (e2-standard-2), Ubuntu 24.04, kernel 7.0.0-44-generic, 2026-11-29 (rust-1.97-analyzer installed with apt; SRC = upstream v7.0 sparse checkout)
+$ sh ~/code/ch02-lab/ra.sh
+make: Entering directory '/usr/src/linux-headers-7.0.0-44-generic'
+make[1]: Entering directory '/home/user/ra-probe'
+make[1]: Leaving directory '/home/user/ra-probe'
+make: Leaving directory '/usr/src/linux-headers-7.0.0-44-generic'
+sysroot as generated: /usr/src/rustc-1.91.1
+core                 ok
+alloc                ok
+std                  ok
+proc_macro           ok
+compiler_builtins    MISSING
+proc_macro2          MISSING
+quote                MISSING
+syn                  MISSING
+macros               MISSING
+build_error          MISSING
+pin_init_internal    MISSING
+pin_init             MISSING
+ffi                  MISSING
+bindings             MISSING
+uapi                 MISSING
+kernel               MISSING
+generate_rust_target ok
+rustdoc_test_builder ok
+rustdoc_test_gen     ok
+rust_hello           ok
+rewritten: crates under /home/user/src/linux-7.0/rust/ sysroot /usr/lib/rust-1.91
+$ sh ~/code/ch02-lab/ra-check.sh
+rust-analyzer 1.97.1
+  3555 Error        bindings
+  2379 Error        uapi
+  1013 Error        kernel
+   190 Error        syn
+    93 WeakWarning  proc_macro2
+    87 WeakWarning  syn
+    81 Error        proc_macro2
+    56 WeakWarning  kernel
+    50 Error        macros
+    40 Error        pin_init_internal
+    37 Warning      kernel
+    21 Error        rustdoc_test_gen
+    11 Error        generate_rust_target
+    11 Error        pin_init
+     8 Error        quote
+     7 Error        rustdoc_test_builder
+     5 Error        rust_hello
+     4 WeakWarning  pin_init
+     3 WeakWarning  compiler_builtins
+     2 WeakWarning  pin_init_internal
+     2 WeakWarning  quote
+     1 WeakWarning  bindings
+     1 WeakWarning  macros
+== in rust_hello.rs:
+Error Ra("macro-error", Error) from LineCol { line: 16, col: 8 } to LineCol { line: 16, col: 16 }: proc macro server error: Cannot create expander for /usr/src/linux-headers-7.0.0-44-generic/rust/libmacros.so: mismatched ABI expected: `rustc 1.97.1 (8bab26f4f 2026-07-14) (built from a source tarball)`, got `rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball)`
+Error Ra("macro-error", Error) from LineCol { line: 23, col: 8 } to LineCol { line: 23, col: 16 }: proc macro server error: Cannot create expander for /usr/src/linux-headers-7.0.0-44-generic/rust/libmacros.so: mismatched ABI expected: `rustc 1.97.1 (8bab26f4f 2026-07-14) (built from a source tarball)`, got `rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball)`
+Error Ra("macro-error", Error) from LineCol { line: 4, col: 0 } to LineCol { line: 4, col: 6 }: proc macro server error: Cannot create expander for /usr/src/linux-headers-7.0.0-44-generic/rust/libmacros.so: mismatched ABI expected: `rustc 1.97.1 (8bab26f4f 2026-07-14) (built from a source tarball)`, got `rustc 1.91.1 (ed61e7d7e 2025-11-07) (built from a source tarball)`
+Error SyntaxError from LineCol { line: 16, col: 8 } to LineCol { line: 16, col: 16 }: Syntax Error in Expansion: expected expression
+Error SyntaxError from LineCol { line: 23, col: 8 } to LineCol { line: 23, col: 16 }: Syntax Error in Expansion: expected expression
+
