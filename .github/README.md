@@ -37,6 +37,19 @@ Every program here ran on real Google Cloud VMs. `results/raw/` holds the output
 | `results/raw/` | all | the real outputs quoted in the book |
 | `results/verify/` | all | reruns on fresh VMs and on the free e2-micro |
 
+## Before you start
+
+- **Your laptop (macOS or Linux):** a terminal, git, and Google's `gcloud` CLI (`brew install --cask gcloud-cli` on
+  macOS, Google's apt repository on Ubuntu/Debian, or Cloud Shell, which has both). No Rust and no compiler: modules
+  are built on the VM, by the exact rustc that built its kernel.
+- **Google Cloud:** an account with billing, a project of your own (`gcloud config set project ...`), and the
+  Compute Engine API switched on (`gcloud services enable compute.googleapis.com`). Set a budget alert.
+- **The lab VM:** Ubuntu's generic 7.0 kernel with its headers and Rust crates, rustc 1.91 and bindgen 0.65 from
+  Ubuntu's packages, gcc, fio, strace, perf and bpftrace, all installed by `code/lab/setup-vm.sh` and
+  `code/lab/rust-kernel.sh`. The QEMU chapters add QEMU and virtme-ng on an N2 VM (`code/lab/nest-vm.sh`).
+
+The book's "Before you start" section covers each step and what to delete when you stop. Chapter 2 builds the lab.
+
 ## Running the lab
 
 You need a Google Cloud account and `gcloud` (Cloud Shell works). The scripts use the project `gcloud` uses now
